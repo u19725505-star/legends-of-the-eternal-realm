@@ -21,6 +21,7 @@ import { REALMS } from '../../js/data/realms.js';
 import { CHAMPIONS, PLAYABLE_IDS, ABILITY_SLOTS } from '../../js/data/champions.js';
 import { DIFFICULTIES } from '../../js/data/progression-data.js';
 import { createRng } from '../../js/core/util.js';
+import { createAI } from '../../js/game/ai.js';
 
 const DT = 1 / 60;
 const SLOTS = ['basic', ...ABILITY_SLOTS];
@@ -32,7 +33,7 @@ const REALM_IDS = REALMS.map((r) => r.id);
 function parseArgs(argv) {
   const o = {
     seeds: 6, baseSeed: 1000, realms: REALM_IDS, difficulties: DIFF_IDS, shard: [0, 1],
-    json: null, merge: null, verify: 0, quiet: false, noRecords: false, help: false,
+    json: null, merge: null, verify: 0, quiet: false, noRecords: false, help: false, legacySides: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -44,6 +45,7 @@ function parseArgs(argv) {
     else if (a === '--shard') o.shard = next().split('/').map(Number); // e.g. 1/4 (0-based index / total)
     else if (a === '--json') o.json = next();
     else if (a === '--no-records') o.noRecords = true;
+    else if (a === '--legacy-sides') o.legacySides = true;
     else if (a === '--verify') o.verify = Number(next());
     else if (a === '--quiet') o.quiet = true;
     else if (a === '--merge') { o.merge = []; while (argv[i + 1] && !argv[i + 1].startsWith('--')) o.merge.push(next()); }
@@ -53,6 +55,7 @@ function parseArgs(argv) {
   for (const r of o.realms) if (!REALM_IDS.includes(r)) throw new Error(`Unknown realm: ${r}`);
   for (const d of o.difficulties) if (!DIFF_IDS.includes(d)) throw new Error(`Unknown difficulty: ${d}`);
   if (!(o.seeds >= 1)) throw new Error('--seeds must be >= 1');
+  if (!o.legacySides && o.seeds % 2) { console.error(`Note: paired side-swap mode needs an even --seeds; rounding ${o.seeds} up to ${o.seeds + 1}.`); o.seeds += 1; }
   if (!(o.shard.length === 2 && o.shard[0] >= 0 && o.shard[0] < o.shard[1])) throw new Error('--shard must be k/n with 0 <= k < n');
   return o;
 }
@@ -65,6 +68,8 @@ const HELP = `balance-sim: headless AI-vs-AI Relic simulation (outside npm test)
   --shard k/n        run only every n-th match starting at k (0-based) so shards can run in parallel
   --json FILE        write { meta, summary, records } as JSON
   --no-records       omit per-match records from the JSON
+  --legacy-sides     reproduce the ORIGINAL (Step 1) asymmetric set-up: fixed team-0 roles, shuffled team-1 roles, no swapped pairs
+                     (default is the balanced paired design: each seed pair plays the same two compositions on both sides)
   --merge F1 F2 ...  skip simulating; merge the records of shard JSON files and report
   --verify N         re-run the first N matches and confirm identical outcomes (determinism check)
   --quiet            only print the final tables`;
@@ -77,8 +82,33 @@ function hashStr(s) {
   return h >>> 0;
 }
 
+const ROLE_SET = ['objective', 'aggressive', 'defensive'];
+
+/**
+ * Balanced (paired) descriptor. Cell indices 2k and 2k+1 form a PAIR that shares one seed, two team compositions (A, B),
+ * one role assignment and one spawn-slot assignment; in the second half the compositions swap sides. Within a match both
+ * teams use the SAME role set and the SAME spawn-slot permutation by slot index, so the only things that differ between
+ * team 0 and team 1 are the champions, the side of the arena, and the (game-defined) difficulty scaling of team 1.
+ */
+function describePaired(baseSeed, realmId, difficulty, index) {
+  const pair = index >> 1;
+  const swapped = (index & 1) === 1;
+  const seed = (hashStr(`${baseSeed}|${realmId}|${difficulty}|pair${pair}`)) >>> 0;
+  const rng = createRng(seed ^ 0x9e3779b9);
+  const compA = rng.shuffle(PLAYABLE_IDS).slice(0, 3);
+  const compB = rng.shuffle(PLAYABLE_IDS).slice(0, 3); // may overlap compA, as the two real teams may
+  const roles = rng.shuffle(ROLE_SET);
+  const spawnPerm = rng.shuffle([0, 1, 2]);
+  return {
+    seed, realmId, difficulty, index, pair, swapped, paired: true, roles, spawnPerm,
+    comps: swapped ? [compB, compA] : [compA, compB], // comps[team] = champions on that team, in slot order
+    player: (swapped ? compB : compA)[0],
+  };
+}
+
 /** Deterministic match descriptor for one cell index. */
-function describeMatch(baseSeed, realmId, difficulty, index) {
+function describeMatch(baseSeed, realmId, difficulty, index, legacy = false) {
+  if (!legacy) return describePaired(baseSeed, realmId, difficulty, index);
   const seed = (hashStr(`${baseSeed}|${realmId}|${difficulty}|${index}`)) >>> 0;
   const rng = createRng(seed ^ 0x9e3779b9);
   // The player slot rotates through all seven champions so each is evenly represented there.
@@ -103,6 +133,24 @@ function finiteProblem(m) {
   return null;
 }
 
+/**
+ * Equalises the two sides AFTER the Match is built, using only the game's own createAI and unit fields (no game code is
+ * changed): same role per slot index on both teams, same spawn slot per slot index, the same per-slot AI random stream,
+ * and the 'player' flag mirrored onto team 1's slot 0 (enemy AI scores/hunts the flagged unit, which otherwise only team 0 has).
+ * Difficulty is NOT touched: team 0 uses ally (Warrior) AI and team 1 uses the match difficulty, exactly as the game does.
+ */
+function applyBalancedSetup(m, desc) {
+  [m.units.slice(0, 3), m.units.slice(3, 6)].forEach((units, team) => units.forEach((u, k) => {
+    const diff = team === 0 ? m.difficulties.ally : m.difficulty;
+    u.ai = createAI(desc.roles[k], diff, createRng((desc.seed ^ hashStr(`ai-slot-${k}`)) >>> 0));
+    const spawn = m.arena.spawns[team][desc.spawnPerm[k]];
+    u.spawnIndex = desc.spawnPerm[k];
+    u.x = spawn.x;
+    u.y = spawn.y;
+    u.isPlayer = k === 0;
+  }));
+}
+
 function runMatch(desc) {
   const rec = {
     ...desc, ok: true, error: null, invalid: null, winner: null, reason: null, duration: 0,
@@ -113,10 +161,17 @@ function runMatch(desc) {
   const unitCasts = new Map(); // unit id -> slot -> count
   let m;
   try {
-    m = new Match({
-      realmId: desc.realmId, arena: REALMS.find((r) => r.id === desc.realmId).arena, playerChampId: desc.player,
-      allyChamps: desc.allies, enemyChamps: desc.enemies, seed: desc.seed, difficulty: desc.difficulty, autopilot: true,
-    });
+    const arena = REALMS.find((r) => r.id === desc.realmId).arena;
+    m = desc.paired
+      ? new Match({
+        realmId: desc.realmId, arena, playerChampId: desc.comps[0][0], allyChamps: desc.comps[0].slice(1), enemyChamps: desc.comps[1],
+        seed: desc.seed, difficulty: desc.difficulty, autopilot: true,
+      })
+      : new Match({
+        realmId: desc.realmId, arena, playerChampId: desc.player,
+        allyChamps: desc.allies, enemyChamps: desc.enemies, seed: desc.seed, difficulty: desc.difficulty, autopilot: true,
+      });
+    if (desc.paired) applyBalancedSetup(m, desc);
     const cap = Math.ceil((m.config.timeLimit + m.config.countdown + 30) / DT);
     let ticks = 0;
     let contested = 0;
@@ -165,8 +220,9 @@ function runMatch(desc) {
     rec.progress = m.relic.progress.map((v) => Number(v.toFixed(3)));
     rec.kills = [m.teamStat(0, 'kills'), m.teamStat(1, 'kills')];
     for (const k of Object.keys(rec.statusSeconds)) rec.statusSeconds[k] = Number(rec.statusSeconds[k].toFixed(2));
-    rec.units = m.units.map((u) => ({
-      champId: u.champId, team: u.team, isPlayerSlot: u.isPlayer, casts: unitCasts.get(u.id) || {}, kills: u.stats.kills, deaths: u.stats.deaths,
+    rec.units = m.units.map((u, i) => ({
+      champId: u.champId, team: u.team, slot: i % 3, comp: desc.paired ? ((u.team === 0) !== desc.swapped ? 'A' : 'B') : null,
+      isPlayerSlot: i % 3 === 0 && (desc.paired || u.team === 0), casts: unitCasts.get(u.id) || {}, kills: u.stats.kills, deaths: u.stats.deaths,
       damage: Math.round(u.stats.damage), healing: Math.round(u.stats.healing), captureSeconds: Number(u.stats.captureSeconds.toFixed(1)),
     }));
   } catch (err) {
@@ -261,10 +317,40 @@ function castTable(recs) {
   return out;
 }
 
+/**
+ * Side-swap analysis over complete pairs (both halves ok). Per pair c = number of halves won by TEAM 0 (0, 1 or 2):
+ * c=2 team 0 won both halves (the side/position decided it), c=0 team 1 won both, c=1 the same composition won both halves
+ * (the champions decided it). Team-0 win rate = mean(c)/2 with a cluster-robust 95% interval (pairs are the independent units).
+ */
+function pairedSide(recs) {
+  const groups = new Map();
+  for (const r of recs) {
+    if (!r.paired || !r.ok) continue;
+    const k = `${r.realmId}|${r.difficulty}|${r.pair}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  }
+  const cs = [];
+  for (const g of groups.values()) if (g.length === 2) cs.push(g.reduce((s, r) => s + (r.winner === 0 ? 1 : 0), 0));
+  const n = cs.length;
+  if (!n) return { pairs: 0 };
+  const xs = cs.map((c) => c / 2);
+  const mu = mean(xs);
+  const sd = n > 1 ? Math.sqrt(xs.reduce((s, v) => s + (v - mu) ** 2, 0) / (n - 1)) : 0;
+  return {
+    pairs: n, team0Both: cs.filter((c) => c === 2).length, team1Both: cs.filter((c) => c === 0).length, sameCompBoth: cs.filter((c) => c === 1).length,
+    team0Rate: 100 * mu, ciHalf: 100 * 1.96 * (sd / Math.sqrt(n)),
+  };
+}
+
 function summarise(recs, meta) {
   const warrior = recs.filter((r) => r.difficulty === 'warrior');
   return {
     meta,
+    paired: {
+      byDifficulty: Object.fromEntries([...bucket(recs, (r) => r.difficulty)].map(([k, v]) => [k, pairedSide(v)])),
+      warriorByRealm: Object.fromEntries([...bucket(warrior, (r) => r.realmId)].map(([k, v]) => [k, pairedSide(v)])),
+    },
     overall: endings(recs),
     byRealm: Object.fromEntries([...bucket(recs, (r) => r.realmId)].map(([k, v]) => [k, endings(v)])),
     byDifficulty: Object.fromEntries([...bucket(recs, (r) => r.difficulty)].map(([k, v]) => [k, endings(v)])),
@@ -308,8 +394,15 @@ function report(recs, S, opts) {
   L.push(`Matches simulated: ${recs.length} (errors/non-terminating: ${recs.length - ok.length}). Digest of outcomes: ${S.digest}`);
   L.push(`Realms: ${S.meta.realms.join(', ')}`);
   L.push(`Difficulties: ${S.meta.difficulties.join(', ')}; seeds per realm x difficulty cell: ${S.meta.seedsPerCell}; base seed: ${S.meta.baseSeed}`);
-  L.push('Every match: 3v3, fixed 1/60 s step, autopilot (the player slot is AI-driven), player champion rotated across all 7,');
-  L.push('2 allies and 3 enemies drawn at random from the roster (seeded; enemies may share a champion with allies, as in the real game).');
+  L.push(`Design: ${S.meta.design || 'legacy-sides'}.`);
+  if (S.meta.design === 'balanced-pairs') {
+    L.push('Every match: 3v3, fixed 1/60 s step, autopilot (the player slot is AI-driven). Matches come in PAIRS that share one seed: two compositions A and B');
+    L.push('(3 distinct champions each, drawn from the roster; A and B may overlap) play once as A=team0/B=team1 and once swapped. Both teams in a match use the SAME');
+    L.push('role per slot index (a shuffle of objective/aggressive/defensive), the SAME spawn-slot per slot index, the same per-slot AI random stream, and the player flag');
+    L.push('(which enemy AI prioritises) is mirrored onto team 1 slot 0. Roles/spawns are applied after Match construction with the game\'s own createAI; no game code changed.');
+  } else {
+    L.push('LEGACY set-up (Step 1 baseline): player champion rotated across all 7, 2 allies and 3 enemies drawn at random; team 0 roles fixed, team 1 shuffled; no swapped pairs.');
+  }
   L.push('Difficulty scales ONLY the enemy team (health, damage, AI reaction/aim/ability rate); allies always use Warrior AI.');
   L.push('Team 0 = player side; team 1 = Hollow Court. "timer%" = matches ending on the 6:00 clock (reasons: time / time-kills / time-damage).');
   L.push('frozen = neither Relic meter changed; contested = both teams inside; noGain = nobody\'s meter grew. Longest stretch per match, then max over matches.');
@@ -383,10 +476,24 @@ function report(recs, S, opts) {
   if (!bad.length) L.push(`None: ${ok.length}/${recs.length} matches ended normally; no NaN/Infinity/out-of-range unit or Relic state detected (checked every 0.5 s of simulated time and at the end).`);
   else for (const r of bad) L.push(`${r.realmId}/${r.difficulty}#${r.index} seed=${r.seed}: ${r.error || r.invalid}`);
 
-  L.push(sec('8. KNOWN CONFOUNDS IN THE SETUP (not changed in this task)'));
-  L.push('Team 0 (player side) and team 1 differ even at Warrior with equal stats: team 0 roles are fixed (player/autopilot = objective, ally 1 = objective, ally 2 = defensive) while team 1 roles are a shuffle of objective/aggressive/defensive; spawn points also differ per side.');
-  L.push('So raw win% mixes champion strength with side/role effects; use "vs side baseline" and the per-side columns. Difficulty changes ONLY team 1, so team-0 win% by difficulty measures difficulty strength, not fairness.');
-  L.push('The player slot is AI-driven (objective role, Warrior AI), so human play is not represented.');
+  if (S.meta.design === 'balanced-pairs') {
+    L.push(sec('8. SIDE-SWAP (PAIRED) ANALYSIS: is the setup fair between team 0 and team 1?'));
+    const prow = (label, p) => (p.pairs
+      ? [label, p.pairs, `${p.team0Rate.toFixed(0)}% ±${p.ciHalf.toFixed(0)}`, `${p.team0Both} (${fmtPct(p.team0Both, p.pairs)})`, `${p.team1Both} (${fmtPct(p.team1Both, p.pairs)})`, `${p.sameCompBoth} (${fmtPct(p.sameCompBoth, p.pairs)})`]
+      : [label, 0, '-', '-', '-', '-']);
+    const PH = ['group', 'pairs', 'team0 win% (pair-level ±95CI)', 'team0 won both halves', 'team1 won both halves', 'same composition won both'];
+    L.push(table(PH, [...Object.entries(S.paired.byDifficulty).map(([k, v]) => prow(`difficulty ${k}`, v)), ...Object.entries(S.paired.warriorByRealm).map(([k, v]) => prow(`warrior ${k}`, v))], ['l', 'r', 'r', 'r', 'r', 'r']));
+    L.push('Fair side-balance at equal difficulty (warrior) means team0 win% ~50% and team0-both ~ team1-both. "same composition won both" = the champions decided the pair, not the side.');
+    L.push('At initiate/legend only team 1 is scaled by the game (health, damage, AI), so team 0 win% there measures difficulty strength, not fairness.');
+    L.push(sec('8b. REMAINING CONFOUNDS (not changed)'));
+    L.push('Game code (not touched here) still treats team 0 as the player side: arena obstacles/terrain may not be mirror-symmetric, tie-breaks favour team 0 on an exact damage tie (never observed), and Moonveil/Verdant etc. hazards are placed once for the arena.');
+    L.push('Difficulty scales only team 1 by design. The player slot is AI-driven, so human play is not represented.');
+  } else {
+    L.push(sec('8. KNOWN CONFOUNDS IN THE SETUP (legacy design)'));
+    L.push('Team 0 (player side) and team 1 differ even at Warrior with equal stats: team 0 roles are fixed (player/autopilot = objective, ally 1 = objective, ally 2 = defensive) while team 1 roles are a shuffle of objective/aggressive/defensive; spawn points also differ per side; only team 0 has the "player" unit that enemy AI hunts.');
+    L.push('So raw win% mixes champion strength with side/role effects; use "vs side baseline" and the per-side columns. Difficulty changes ONLY team 1, so team-0 win% by difficulty measures difficulty strength, not fairness.');
+    L.push('The player slot is AI-driven (objective role, Warrior AI), so human play is not represented.');
+  }
 
   L.push(sec('9. SAMPLE SIZES'));
   L.push(`Total matches ${recs.length}; per realm ${[...bucket(recs, (r) => r.realmId)].map(([k, v]) => `${k}=${v.length}`).join(' ')}`);
@@ -421,11 +528,12 @@ async function main() {
     meta = { ...first, merged: o.merge };
   } else {
     const jobs = [];
-    for (const realmId of o.realms) for (const difficulty of o.difficulties) for (let i = 0; i < o.seeds; i++) jobs.push(describeMatch(o.baseSeed, realmId, difficulty, i));
+    for (const realmId of o.realms) for (const difficulty of o.difficulties) for (let i = 0; i < o.seeds; i++) jobs.push(describeMatch(o.baseSeed, realmId, difficulty, i, o.legacySides));
     const mine = jobs.filter((_, i) => i % o.shard[1] === o.shard[0]);
     meta = {
       commit: gitInfo(), node: process.version, baseSeed: o.baseSeed, seedsPerCell: o.seeds, realms: o.realms, difficulties: o.difficulties,
       shard: o.shard, timeStep: DT, matchConfig: MATCH_CONFIG, generated: new Date().toISOString(),
+      design: o.legacySides ? 'legacy-sides' : 'balanced-pairs',
     };
     if (!o.quiet) console.error(`Simulating ${mine.length} matches (${o.realms.length} realms x ${o.difficulties.length} difficulties x ${o.seeds} seeds, shard ${o.shard.join('/')})...`);
     let done = 0;
