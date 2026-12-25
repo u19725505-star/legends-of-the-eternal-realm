@@ -266,7 +266,7 @@ Most simulated matches end by Relic capture instead of the 6:00 timer, without k
 - Adjust AI circle behaviour in `js/game/ai.js` so contested stalemates resolve.
 - Add tests: capture-share band, no long frozen Relic, existing Relic tests still pass.
 
-###   Step 3: Champion balance audit and experiment infrastructure (audit only, no balance changes)
+### ✓ Step 3: Champion balance audit and experiment infrastructure (audit only, no balance changes)
 The Step 3 audit report exists, the new instrumentation reproduces the accepted Step 2 digest, and large-sample champion experiments have been run and written up. No champion, AI or config value is changed.
 
 - Refactor `tests/tools/balance-sim.mjs` to export its setup helpers behind a main guard; confirm digest `cb624939` (Step 2 config) and `8c3cf954` (`--config baseCaptureRate=2.2`) are unchanged.

@@ -13,9 +13,14 @@
  * pacing, NOT human balance. The game's own `Match` and AI are used unmodified; nothing here changes gameplay.
  * Determinism: every match derives its seed and its team compositions from (base seed, realm, difficulty, index)
  * with the game's `createRng`, so the same arguments always reproduce the same numbers (see --verify).
+ *
+ * The setup helpers (describeMatch, buildMatch, runMatch, digestOf, statistics helpers) are exported so other tools,
+ * for example tests/tools/champion-audit.mjs, reuse exactly the same matches. The CLI only runs when this file is the entry point.
  */
 import { writeFileSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { Match, MATCH_CONFIG } from '../../js/game/match.js';
 import { REALMS } from '../../js/data/realms.js';
 import { CHAMPIONS, PLAYABLE_IDS, ABILITY_SLOTS } from '../../js/data/champions.js';
@@ -23,9 +28,9 @@ import { DIFFICULTIES } from '../../js/data/progression-data.js';
 import { createRng } from '../../js/core/util.js';
 import { createAI } from '../../js/game/ai.js';
 
-const DT = 1 / 60;
+export const DT = 1 / 60;
 let CONFIG_OVERRIDE = {}; // set from --config; passed to every Match
-const SLOTS = ['basic', ...ABILITY_SLOTS];
+export const SLOTS = ['basic', ...ABILITY_SLOTS];
 const DIFF_IDS = Object.keys(DIFFICULTIES);
 const REALM_IDS = REALMS.map((r) => r.id);
 
@@ -85,13 +90,13 @@ const HELP = `balance-sim: headless AI-vs-AI Relic simulation (outside npm test)
 
 /* --------------------------- simulation --------------------------- */
 
-function hashStr(s) {
+export function hashStr(s) {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
   return h >>> 0;
 }
 
-const ROLE_SET = ['objective', 'aggressive', 'defensive'];
+export const ROLE_SET = ['objective', 'aggressive', 'defensive'];
 
 /**
  * Balanced (paired) descriptor. Cell indices 2k and 2k+1 form a PAIR that shares one seed, two team compositions (A, B),
@@ -99,7 +104,7 @@ const ROLE_SET = ['objective', 'aggressive', 'defensive'];
  * teams use the SAME role set and the SAME spawn-slot permutation by slot index, so the only things that differ between
  * team 0 and team 1 are the champions, the side of the arena, and the (game-defined) difficulty scaling of team 1.
  */
-function describePaired(baseSeed, realmId, difficulty, index) {
+export function describePaired(baseSeed, realmId, difficulty, index) {
   const pair = index >> 1;
   const swapped = (index & 1) === 1;
   const seed = (hashStr(`${baseSeed}|${realmId}|${difficulty}|pair${pair}`)) >>> 0;
@@ -116,7 +121,7 @@ function describePaired(baseSeed, realmId, difficulty, index) {
 }
 
 /** Deterministic match descriptor for one cell index. */
-function describeMatch(baseSeed, realmId, difficulty, index, legacy = false) {
+export function describeMatch(baseSeed, realmId, difficulty, index, legacy = false) {
   if (!legacy) return describePaired(baseSeed, realmId, difficulty, index);
   const seed = (hashStr(`${baseSeed}|${realmId}|${difficulty}|${index}`)) >>> 0;
   const rng = createRng(seed ^ 0x9e3779b9);
@@ -127,7 +132,7 @@ function describeMatch(baseSeed, realmId, difficulty, index, legacy = false) {
   return { seed, realmId, difficulty, index, player, allies, enemies };
 }
 
-function finiteProblem(m) {
+export function finiteProblem(m) {
   const bad = (v) => typeof v !== 'number' || !Number.isFinite(v);
   for (const u of m.units) {
     for (const k of ['x', 'y', 'hp', 'maxHp', 'facing', 'speed']) if (bad(u[k])) return `${u.champId}.${k}=${u[k]}`;
@@ -148,7 +153,7 @@ function finiteProblem(m) {
  * and the 'player' flag mirrored onto team 1's slot 0 (enemy AI scores/hunts the flagged unit, which otherwise only team 0 has).
  * Difficulty is NOT touched: team 0 uses ally (Warrior) AI and team 1 uses the match difficulty, exactly as the game does.
  */
-function applyBalancedSetup(m, desc) {
+export function applyBalancedSetup(m, desc) {
   [m.units.slice(0, 3), m.units.slice(3, 6)].forEach((units, team) => units.forEach((u, k) => {
     const diff = team === 0 ? m.difficulties.ally : m.difficulty;
     u.ai = createAI(desc.roles[k], diff, createRng((desc.seed ^ hashStr(`ai-slot-${k}`)) >>> 0));
@@ -160,7 +165,28 @@ function applyBalancedSetup(m, desc) {
   }));
 }
 
-function runMatch(desc) {
+/** Builds the Match for a descriptor exactly as runMatch does (paired descriptors also get the balanced role/spawn set-up). */
+export function buildMatch(desc, config = CONFIG_OVERRIDE) {
+  const arena = REALMS.find((r) => r.id === desc.realmId).arena;
+  const m = desc.paired
+    ? new Match({
+      realmId: desc.realmId, arena, playerChampId: desc.comps[0][0], allyChamps: desc.comps[0].slice(1), enemyChamps: desc.comps[1],
+      seed: desc.seed, difficulty: desc.difficulty, autopilot: true, config,
+    })
+    : new Match({
+      realmId: desc.realmId, arena, playerChampId: desc.player,
+      allyChamps: desc.allies, enemyChamps: desc.enemies, seed: desc.seed, difficulty: desc.difficulty, autopilot: true, config,
+    });
+  if (desc.paired) applyBalancedSetup(m, desc);
+  return m;
+}
+
+/**
+ * Runs one match to its end and returns the record. `observer` is optional and read-only: `onTick(match)` is called after
+ * every update (before the event list is cleared) and `onEnd(match, rec)` once at the end. They must not mutate the match.
+ * `onStart(match)` is called once after construction and may adjust the set-up for an experiment (for example clearing the player flag).
+ */
+export function runMatch(desc, observer = null, config = CONFIG_OVERRIDE) {
   const rec = {
     ...desc, ok: true, error: null, invalid: null, winner: null, reason: null, duration: 0,
     progress: [0, 0], kills: [0, 0], longestContested: 0, longestFrozen: 0, longestNoGain: 0, longestIdle: 0,
@@ -170,17 +196,8 @@ function runMatch(desc) {
   const unitCasts = new Map(); // unit id -> slot -> count
   let m;
   try {
-    const arena = REALMS.find((r) => r.id === desc.realmId).arena;
-    m = desc.paired
-      ? new Match({
-        realmId: desc.realmId, arena, playerChampId: desc.comps[0][0], allyChamps: desc.comps[0].slice(1), enemyChamps: desc.comps[1],
-        seed: desc.seed, difficulty: desc.difficulty, autopilot: true, config: CONFIG_OVERRIDE,
-      })
-      : new Match({
-        realmId: desc.realmId, arena, playerChampId: desc.player,
-        allyChamps: desc.allies, enemyChamps: desc.enemies, seed: desc.seed, difficulty: desc.difficulty, autopilot: true, config: CONFIG_OVERRIDE,
-      });
-    if (desc.paired) applyBalancedSetup(m, desc);
+    m = buildMatch(desc, config);
+    if (observer && observer.onStart) observer.onStart(m);
     const cap = Math.ceil((m.config.timeLimit + m.config.countdown + 30) / DT);
     let ticks = 0;
     let contested = 0;
@@ -191,6 +208,7 @@ function runMatch(desc) {
     let prev1 = 0;
     while (m.state !== 'ended' && ticks++ < cap) {
       m.update(DT, null);
+      if (observer && observer.onTick) observer.onTick(m);
       for (const e of m.events) {
         if ((e.type === 'cast' || e.type === 'basic') && e.unit) {
           const slot = e.type === 'basic' ? 'basic' : e.slot;
@@ -234,6 +252,7 @@ function runMatch(desc) {
       isPlayerSlot: i % 3 === 0 && (desc.paired || u.team === 0), casts: unitCasts.get(u.id) || {}, kills: u.stats.kills, deaths: u.stats.deaths,
       damage: Math.round(u.stats.damage), healing: Math.round(u.stats.healing), captureSeconds: Number(u.stats.captureSeconds.toFixed(1)),
     }));
+    if (observer && observer.onEnd) observer.onEnd(m, rec);
   } catch (err) {
     rec.ok = false;
     rec.error = String(err && err.stack ? err.stack.split('\n').slice(0, 3).join(' | ') : err);
@@ -242,7 +261,7 @@ function runMatch(desc) {
 }
 
 /** Order-independent fingerprint of the outcomes (so merged shards match a single run). */
-const digestOf = (recs) => {
+export const digestOf = (recs) => {
   const keys = recs.map((r) => `${r.realmId}|${r.difficulty}|${r.index}|${r.winner}|${r.reason}|${r.duration}|${r.progress}|${r.kills}`).sort();
   let h = 0;
   for (const k of keys) h = (Math.imul(h ^ hashStr(k), 16777619)) >>> 0;
@@ -251,20 +270,20 @@ const digestOf = (recs) => {
 
 /* --------------------------- aggregation --------------------------- */
 
-const pct = (n, d) => (d ? (100 * n) / d : 0);
-const fmtPct = (n, d) => (d ? `${pct(n, d).toFixed(0)}%` : '-');
-const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0);
-const quantile = (a, q) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1) + 0.5))]; };
+export const pct = (n, d) => (d ? (100 * n) / d : 0);
+export const fmtPct = (n, d) => (d ? `${pct(n, d).toFixed(0)}%` : '-');
+export const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0);
+export const quantile = (a, q) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1) + 0.5))]; };
 /** Wilson 95% interval half-width in percentage points, so readers see how noisy a rate is. */
-const ci = (n, d) => {
+export const ci = (n, d) => {
   if (!d) return 0;
   const z = 1.96; const p = n / d;
   const den = 1 + (z * z) / d;
   return (100 * (z * Math.sqrt((p * (1 - p)) / d + (z * z) / (4 * d * d)))) / den;
 };
-const rate = (n, d) => (d ? `${pct(n, d).toFixed(0)}% ±${ci(n, d).toFixed(0)}` : '-');
+export const rate = (n, d) => (d ? `${pct(n, d).toFixed(0)}% ±${ci(n, d).toFixed(0)}` : '-');
 
-function bucket(recs, keyFn) {
+export function bucket(recs, keyFn) {
   const out = new Map();
   for (const r of recs) { const k = keyFn(r); if (!out.has(k)) out.set(k, []); out.get(k).push(r); }
   return out;
@@ -374,13 +393,13 @@ function summarise(recs, meta) {
 
 /* ----------------------------- reporting ----------------------------- */
 
-const pad = (v, w, left = false) => (left ? String(v).padStart(w) : String(v).padEnd(w));
-function table(headers, rows, aligns = []) {
+export const pad = (v, w, left = false) => (left ? String(v).padStart(w) : String(v).padEnd(w));
+export function table(headers, rows, aligns = []) {
   const widths = headers.map((h, i) => Math.max(String(h).length, ...rows.map((r) => String(r[i]).length)));
   const line = (cells) => cells.map((c, i) => pad(c, widths[i], aligns[i] === 'r')).join('  ');
   return [line(headers), line(widths.map((w) => '-'.repeat(w))), ...rows.map(line)].join('\n');
 }
-const sec = (t) => `\n=== ${t} ===`;
+export const sec = (t) => `\n=== ${t} ===`;
 
 function endingRow(label, e) {
   return [
@@ -514,7 +533,7 @@ function report(recs, S, opts) {
 
 /* ------------------------------- main ------------------------------- */
 
-function gitInfo() {
+export function gitInfo() {
   try { return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return 'unknown'; }
 }
 
@@ -554,7 +573,7 @@ async function main() {
     }
     if (o.verify > 0) {
       const n = Math.min(o.verify, recs.length);
-      const again = mine.slice(0, n).map(runMatch);
+      const again = mine.slice(0, n).map((d) => runMatch(d));
       const same = digestOf(again) === digestOf(recs.slice(0, n))
         && again.every((r, i) => JSON.stringify(r.units) === JSON.stringify(recs[i].units) && JSON.stringify(r.statusSeconds) === JSON.stringify(recs[i].statusSeconds));
       console.log(`DETERMINISM CHECK: re-ran ${n} matches -> ${same ? 'IDENTICAL outcomes and cast counts' : 'MISMATCH (simulation is not deterministic!)'}`);
@@ -570,4 +589,6 @@ async function main() {
   if (recs.some((r) => !r.ok || r.invalid)) process.exitCode = process.exitCode || 1;
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main().catch((e) => { console.error(e); process.exit(1); });
+}
