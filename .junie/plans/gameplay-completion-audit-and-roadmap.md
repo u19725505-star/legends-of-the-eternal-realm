@@ -164,7 +164,7 @@ The audit findings are written up and the numbers behind them can be reproduced 
 - Run it on a larger sample (more seeds, shuffled compositions, three difficulties) and record the results.
 - Add a status table (Complete / Incomplete / Partial / Placeholder / Missing / Not verified) to `docs/GAME_DESIGN.md` and `docs/TEST_PLAN.md`; make no release-ready claim.
 
-###   Step 2: Fix Relic pacing and stalemates (Roadmap A1, D3)
+### ✓ Step 2: Fix Relic pacing and stalemates (Roadmap A1, D3)
 Most simulated matches end by Relic capture instead of the 6:00 timer, without kills becoming the win condition.
 
 - Tune `MATCH_CONFIG` in `js/game/match.js` (capture rate, stack bonus, drain, decay) using the harness.

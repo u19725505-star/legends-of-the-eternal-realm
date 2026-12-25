@@ -24,6 +24,7 @@ import { createRng } from '../../js/core/util.js';
 import { createAI } from '../../js/game/ai.js';
 
 const DT = 1 / 60;
+let CONFIG_OVERRIDE = {}; // set from --config; passed to every Match
 const SLOTS = ['basic', ...ABILITY_SLOTS];
 const DIFF_IDS = Object.keys(DIFFICULTIES);
 const REALM_IDS = REALMS.map((r) => r.id);
@@ -33,7 +34,7 @@ const REALM_IDS = REALMS.map((r) => r.id);
 function parseArgs(argv) {
   const o = {
     seeds: 6, baseSeed: 1000, realms: REALM_IDS, difficulties: DIFF_IDS, shard: [0, 1],
-    json: null, merge: null, verify: 0, quiet: false, noRecords: false, help: false, legacySides: false,
+    json: null, merge: null, verify: 0, quiet: false, noRecords: false, help: false, legacySides: false, config: {},
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -46,6 +47,13 @@ function parseArgs(argv) {
     else if (a === '--json') o.json = next();
     else if (a === '--no-records') o.noRecords = true;
     else if (a === '--legacy-sides') o.legacySides = true;
+    else if (a === '--config') {
+      for (const kv of next().split(',')) {
+        const [k, v] = kv.split('=');
+        if (!(k in MATCH_CONFIG) || !Number.isFinite(Number(v))) throw new Error(`Bad --config entry: ${kv} (keys: ${Object.keys(MATCH_CONFIG).join(', ')})`);
+        o.config[k] = Number(v);
+      }
+    }
     else if (a === '--verify') o.verify = Number(next());
     else if (a === '--quiet') o.quiet = true;
     else if (a === '--merge') { o.merge = []; while (argv[i + 1] && !argv[i + 1].startsWith('--')) o.merge.push(next()); }
@@ -68,6 +76,7 @@ const HELP = `balance-sim: headless AI-vs-AI Relic simulation (outside npm test)
   --shard k/n        run only every n-th match starting at k (0-based) so shards can run in parallel
   --json FILE        write { meta, summary, records } as JSON
   --no-records       omit per-match records from the JSON
+  --config k=v,...   override MATCH_CONFIG values for an experiment without editing the game (e.g. baseCaptureRate=3,idleDecay=0.3)
   --legacy-sides     reproduce the ORIGINAL (Step 1) asymmetric set-up: fixed team-0 roles, shuffled team-1 roles, no swapped pairs
                      (default is the balanced paired design: each seed pair plays the same two compositions on both sides)
   --merge F1 F2 ...  skip simulating; merge the records of shard JSON files and report
@@ -165,11 +174,11 @@ function runMatch(desc) {
     m = desc.paired
       ? new Match({
         realmId: desc.realmId, arena, playerChampId: desc.comps[0][0], allyChamps: desc.comps[0].slice(1), enemyChamps: desc.comps[1],
-        seed: desc.seed, difficulty: desc.difficulty, autopilot: true,
+        seed: desc.seed, difficulty: desc.difficulty, autopilot: true, config: CONFIG_OVERRIDE,
       })
       : new Match({
         realmId: desc.realmId, arena, playerChampId: desc.player,
-        allyChamps: desc.allies, enemyChamps: desc.enemies, seed: desc.seed, difficulty: desc.difficulty, autopilot: true,
+        allyChamps: desc.allies, enemyChamps: desc.enemies, seed: desc.seed, difficulty: desc.difficulty, autopilot: true, config: CONFIG_OVERRIDE,
       });
     if (desc.paired) applyBalancedSetup(m, desc);
     const cap = Math.ceil((m.config.timeLimit + m.config.countdown + 30) / DT);
@@ -408,7 +417,7 @@ function report(recs, S, opts) {
   L.push('frozen = neither Relic meter changed; contested = both teams inside; noGain = nobody\'s meter grew. Longest stretch per match, then max over matches.');
   L.push('Win rates show a Wilson 95% interval in percentage points: with small n treat differences inside the interval as noise.');
   L.push('This measures AI-team balance, not human balance. No human, browser or device was involved.');
-  L.push(`MATCH_CONFIG: ${JSON.stringify(MATCH_CONFIG)}`);
+  L.push(`MATCH_CONFIG: ${JSON.stringify({ ...MATCH_CONFIG, ...(S.meta.configOverride || {}) })}${Object.keys(S.meta.configOverride || {}).length ? `  (experiment override ${JSON.stringify(S.meta.configOverride)} on top of the game's ${JSON.stringify(MATCH_CONFIG)})` : ''}`);
   L.push(`DIFFICULTIES (enemy only): ${Object.values(DIFFICULTIES).map((d) => `${d.id}{hp x${d.health}, dmg x${d.damage}, react ${d.react}, aimErr ${d.aimError}, abilityRate ${d.abilityRate}}`).join(' ')}`);
 
   L.push(sec('1. RELIC CAPTURE vs TIMER ENDINGS, DURATION, FROZEN RELIC (overall / per realm / per difficulty)'));
@@ -527,12 +536,13 @@ async function main() {
     recs = recs.filter((r) => { const k = `${r.realmId}|${r.difficulty}|${r.index}`; if (seen.has(k)) return false; seen.add(k); return true; });
     meta = { ...first, merged: o.merge };
   } else {
+    CONFIG_OVERRIDE = o.config;
     const jobs = [];
     for (const realmId of o.realms) for (const difficulty of o.difficulties) for (let i = 0; i < o.seeds; i++) jobs.push(describeMatch(o.baseSeed, realmId, difficulty, i, o.legacySides));
     const mine = jobs.filter((_, i) => i % o.shard[1] === o.shard[0]);
     meta = {
       commit: gitInfo(), node: process.version, baseSeed: o.baseSeed, seedsPerCell: o.seeds, realms: o.realms, difficulties: o.difficulties,
-      shard: o.shard, timeStep: DT, matchConfig: MATCH_CONFIG, generated: new Date().toISOString(),
+      shard: o.shard, timeStep: DT, matchConfig: { ...MATCH_CONFIG, ...o.config }, configOverride: o.config, generated: new Date().toISOString(),
       design: o.legacySides ? 'legacy-sides' : 'balanced-pairs',
     };
     if (!o.quiet) console.error(`Simulating ${mine.length} matches (${o.realms.length} realms x ${o.difficulties.length} difficulties x ${o.seeds} seeds, shard ${o.shard.join('/')})...`);

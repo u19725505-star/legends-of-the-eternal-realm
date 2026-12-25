@@ -1,0 +1,196 @@
+
+=== METHODOLOGY ===
+Matches simulated: 630 (errors/non-terminating: 0). Digest of outcomes: ac8bc52e
+Realms: dawnspire, moonveil, verdant, cinderfall, stormcrown, stillwater, ironhold
+Difficulties: initiate, warrior, legend; seeds per realm x difficulty cell: 30; base seed: 1000
+Design: balanced-pairs.
+Every match: 3v3, fixed 1/60 s step, autopilot (the player slot is AI-driven). Matches come in PAIRS that share one seed: two compositions A and B
+(3 distinct champions each, drawn from the roster; A and B may overlap) play once as A=team0/B=team1 and once swapped. Both teams in a match use the SAME
+role per slot index (a shuffle of objective/aggressive/defensive), the SAME spawn-slot per slot index, the same per-slot AI random stream, and the player flag
+(which enemy AI prioritises) is mirrored onto team 1 slot 0. Roles/spawns are applied after Match construction with the game's own createAI; no game code changed.
+Difficulty scales ONLY the enemy team (health, damage, AI reaction/aim/ability rate); allies always use Warrior AI.
+Team 0 = player side; team 1 = Hollow Court. "timer%" = matches ending on the 6:00 clock (reasons: time / time-kills / time-damage).
+frozen = neither Relic meter changed; contested = both teams inside; noGain = nobody's meter grew. Longest stretch per match, then max over matches.
+Win rates show a Wilson 95% interval in percentage points: with small n treat differences inside the interval as noise.
+This measures AI-team balance, not human balance. No human, browser or device was involved.
+MATCH_CONFIG: {"timeLimit":360,"countdown":3.5,"baseCaptureRate":3.2,"stackBonus":0.45,"drainFactor":1.2,"idleDecay":0.6}  (experiment override {"baseCaptureRate":3.2} on top of the game's {"timeLimit":360,"countdown":3.5,"baseCaptureRate":2.2,"stackBonus":0.45,"drainFactor":1.2,"idleDecay":0.6})
+DIFFICULTIES (enemy only): initiate{hp x0.9, dmg x0.8, react 0.42, aimErr 0.3, abilityRate 0.55} warrior{hp x1, dmg x1, react 0.28, aimErr 0.16, abilityRate 0.85} legend{hp x1.12, dmg x1.12, react 0.17, aimErr 0.07, abilityRate 1}
+
+=== 1. RELIC CAPTURE vs TIMER ENDINGS, DURATION, FROZEN RELIC (overall / per realm / per difficulty) ===
+group    n  relic%  timer%  time/kills/dmg  team0 win% ±95CI  dur mean  median  min-max  maxContest s  maxFrozen s  maxNoGain s  maxIdle s  time% cont/idle/t0/t1  timer-end meter win/lose  bad
+-----  ---  ------  ------  --------------  ----------------  --------  ------  -------  ------------  -----------  -----------  ---------  ---------------------  ------------------------  ---
+ALL    630     83%     17%         107/2/0            51% ±4       180     152   24-360          15.2         15.2         15.2       13.5            20/18/32/31                      49/8    0
+
+=== 2. BY REALM (all difficulties pooled) ===
+group        n  relic%  timer%  time/kills/dmg  team0 win% ±95CI  dur mean  median  min-max  maxContest s  maxFrozen s  maxNoGain s  maxIdle s  time% cont/idle/t0/t1  timer-end meter win/lose  bad
+----------  --  ------  ------  --------------  ----------------  --------  ------  -------  ------------  -----------  -----------  ---------  ---------------------  ------------------------  ---
+dawnspire   90     82%     18%          16/0/0           48% ±10       188     163   24-360          15.2         15.2         15.2       10.5            21/20/30/30                      35/9    0
+moonveil    90     84%     16%          13/1/0           56% ±10       177     138   26-360          13.3         13.3         13.3       11.5            18/20/32/31                      43/9    0
+verdant     90     80%     20%          18/0/0           50% ±10       182     165   27-360          12.8         13.9         13.9        9.4            20/18/31/30                      62/5    0
+cinderfall  90     87%     13%          12/0/0           51% ±10       175     156   33-360          15.1         15.1         15.1        9.6            20/17/32/31                      55/8    0
+stormcrown  90     84%     16%          14/0/0           49% ±10       171     144   27-360          11.7         11.7         13.5       13.5            18/19/31/32                      46/7    0
+stillwater  90     77%     23%          21/0/0           54% ±10       189     156   29-360          13.4         13.4         13.4        9.8            22/16/31/31                      52/8    0
+ironhold    90     84%     16%          13/1/0           51% ±10       182     162   34-360          12.4         12.4         12.4        9.2            18/19/33/30                     47/13    0
+
+=== 3. BY DIFFICULTY (all realms pooled) ===
+group       n  relic%  timer%  time/kills/dmg  team0 win% ±95CI  dur mean  median  min-max  maxContest s  maxFrozen s  maxNoGain s  maxIdle s  time% cont/idle/t0/t1  timer-end meter win/lose  bad
+--------  ---  ------  ------  --------------  ----------------  --------  ------  -------  ------------  -----------  -----------  ---------  ---------------------  ------------------------  ---
+initiate  210     91%      9%          19/0/0            91% ±4       150     122   27-360          13.4         13.9         14.3       12.4            20/18/43/19                      56/8    0
+warrior   210     73%     27%          55/2/0            50% ±7       218     198   27-360          15.2         15.2         15.2       13.5            20/18/30/31                      44/9    0
+legend    210     84%     16%          33/0/0            13% ±5       173     144   24-360          13.3         13.3         13.5       13.5            18/18/22/41                      53/8    0
+
+=== 3b. REALM x DIFFICULTY cells ===
+group                 n  relic%  timer%  time/kills/dmg  team0 win% ±95CI  dur mean  median  min-max  maxContest s  maxFrozen s  maxNoGain s  maxIdle s  time% cont/idle/t0/t1  timer-end meter win/lose  bad
+-------------------  --  ------  ------  --------------  ----------------  --------  ------  -------  ------------  -----------  -----------  ---------  ---------------------  ------------------------  ---
+dawnspire/initiate   30     93%      7%           2/0/0           87% ±12       148     133   37-360          11.2         11.2         14.3       10.5            21/18/42/19                     31/16    0
+dawnspire/warrior    30     70%     30%           9/0/0           47% ±17       224     211   35-360          15.2         15.2         15.2        8.8            20/21/27/31                      32/6    0
+dawnspire/legend     30     83%     17%           5/0/0           10% ±11       194     200   24-360          12.3         12.3         12.3        8.2            21/20/20/40                     44/10    0
+moonveil/initiate    30     97%      3%           1/0/0           100% ±6       124     101   29-360          10.1         10.1         10.1        7.9            17/19/46/18                      86/0    0
+moonveil/warrior     30     77%     23%           6/1/0           57% ±17       220     198   49-360          10.0         10.0         10.0        8.8            19/18/29/33                     33/13    0
+moonveil/legend      30     80%     20%           6/0/0           10% ±11       188     173   26-360          13.3         13.3         13.3       11.5            17/21/21/41                      47/6    0
+verdant/initiate     30     87%     13%           4/0/0           93% ±10       160     131   27-360          11.6         13.9         13.9        8.3            21/17/42/20                      78/4    0
+verdant/warrior      30     67%     33%          10/0/0           47% ±17       225     216   39-360          12.8         12.8         12.8        9.4            20/19/31/30                      51/7    0
+verdant/legend       30     87%     13%           4/0/0           10% ±11       160     140   36-360          11.0         13.1         13.1        8.7            20/18/21/41                      72/3    0
+cinderfall/initiate  30     90%     10%           3/0/0           83% ±13       160     163   33-360          11.2         11.2         11.2        7.8            23/16/39/21                      49/3    0
+cinderfall/warrior   30     90%     10%           3/0/0           53% ±17       183     162   53-360          15.1         15.1         15.1        7.3            22/15/32/31                     61/11    0
+cinderfall/legend    30     80%     20%           6/0/0           17% ±13       182     145   39-360           9.7          9.7          9.7        9.6            16/18/25/41                      55/9    0
+stormcrown/initiate  30     83%     17%           5/0/0           90% ±11       143     102   34-360           6.0          6.0         12.4       12.4            16/20/45/19                      51/8    0
+stormcrown/warrior   30     83%     17%           5/0/0           47% ±17       200     182   27-360          11.7         11.7         13.5       13.5            18/19/29/33                      39/7    0
+stormcrown/legend    30     87%     13%           4/0/0           10% ±11       169     148   36-360           8.7          8.7         13.5       13.5            18/19/20/43                      49/5    0
+stillwater/initiate  30     93%      7%           2/0/0            97% ±8       168     154   37-360          13.4         13.4         13.4        9.8            24/18/40/19                     56/10    0
+stillwater/warrior   30     53%     47%          14/0/0           50% ±17       258     313   59-360          12.1         12.1         12.1        6.4            23/15/30/32                      47/6    0
+stillwater/legend    30     83%     17%           5/0/0           17% ±13       140     106   29-360           8.7          8.7          8.7        7.9            19/15/24/42                     63/11    0
+ironhold/initiate    30     93%      7%           2/0/0           90% ±11       148     103   34-360          12.1         12.1         12.1        9.2            19/19/44/18                     41/16    0
+ironhold/warrior     30     70%     30%           8/1/0           47% ±17       219     242   37-360          12.4         12.4         12.4        8.8            18/20/31/31                     51/13    0
+ironhold/legend      30     90%     10%           3/0/0           17% ±13       177     152   50-360           7.9          7.9          7.9        7.6            16/19/25/40                     36/10    0
+
+=== 4a. CHAMPION WIN RATE PER APPEARANCE, WARRIOR ONLY (no difficulty buff on either side; the cleanest balance view) ===
+champion  role             appearances  win% ±CI  vs side baseline  as team0  as team1  player slot  kills  deaths   damage  healing  capture s
+--------  ---------------  -----------  --------  ----------------  --------  --------  -----------  -----  ------  -------  -------  ---------
+Auren     Guardian                 178    65% ±7             +15pp   62% ±10    69% ±9      71% ±11    2.9     3.8   7580.6   5586.4       30.4
+Nyriel    Assassin                 190    39% ±7             -11pp   40% ±10   38% ±10      36% ±11    3.9     4.2   8917.2      0.0       23.9
+Thorne    Warden                   194    54% ±7              +4pp   56% ±10   52% ±10      45% ±13    1.3     2.1   5441.5   4647.9       31.6
+Sorrel    Ranged Damage            182    44% ±7              -6pp   44% ±10   44% ±10      53% ±15    3.5     1.7  11287.0      0.0       36.1
+Zephyra   Elemental Mage           174    43% ±7              -7pp   39% ±10   47% ±10      50% ±12    3.1     3.4   9861.3      0.0       34.3
+Ilyra     Support                  160    37% ±7             -13pp   34% ±10   40% ±10      40% ±12    0.7     1.9   2983.5   9509.4       24.6
+Dunmar    Heavy Frontline          182    67% ±7             +17pp    70% ±9   64% ±10      56% ±11    3.8     2.7   8398.3   1999.5       30.3
+("vs side baseline" = mean(win - expected win for that side alone), in percentage points, which removes the team-0/team-1 asymmetry (see section 8). kills/deaths/damage/healing/capture are per appearance.)
+
+=== 4b. CHAMPION WIN RATE PER APPEARANCE, ALL DIFFICULTIES POOLED (enemy buff/nerf confounds this: Legend enemies are tougher, Initiate easier) ===
+champion  role             appearances  win% ±CI  vs side baseline  as team0  as team1  player slot  kills  deaths  damage  healing  capture s
+--------  ---------------  -----------  --------  ----------------  --------  --------  -----------  -----  ------  ------  -------  ---------
+Auren     Guardian                 544    59% ±4              +9pp    62% ±6    57% ±6       60% ±7    2.4     3.2  6225.3   4645.8       25.2
+Nyriel    Assassin                 512    44% ±4              -6pp    45% ±6    43% ±6       42% ±7    3.5     3.6  7624.4      0.0       21.0
+Thorne    Warden                   552    52% ±4              +2pp    52% ±6    51% ±6       49% ±7    1.1     1.8  4736.5   3936.1       27.4
+Sorrel    Ranged Damage            558    46% ±4              -4pp    45% ±6    47% ±6       46% ±8    3.0     1.5  9485.5      0.0       28.6
+Zephyra   Elemental Mage           554    47% ±4              -3pp    48% ±6    45% ±6       48% ±7    2.5     2.6  8020.7      0.0       28.4
+Ilyra     Support                  552    44% ±4              -6pp    44% ±6    44% ±6       46% ±7    0.6     1.7  2483.3   8006.5       22.2
+Dunmar    Heavy Frontline          508    59% ±4              +9pp    65% ±6    54% ±6       58% ±7    3.0     2.3  7052.4   1686.9       24.6
+
+=== 4c. CHAMPION WIN RATE, INITIATE ONLY ===
+champion  role             appearances  win% ±CI  vs side baseline  as team0  as team1  player slot  kills  deaths  damage  healing  capture s
+--------  ---------------  -----------  --------  ----------------  --------  --------  -----------  -----  ------  ------  -------  ---------
+Auren     Guardian                 196    56% ±7              +6pp    98% ±3    13% ±7      52% ±14    2.0     2.7  4852.8   3893.1       20.8
+Nyriel    Assassin                 158    47% ±8              -3pp    91% ±6     4% ±5      48% ±14    3.1     3.0  5958.2      0.0       17.1
+Thorne    Warden                   164    51% ±8              +1pp    90% ±7    11% ±7      56% ±14    0.9     1.5  3881.8   3186.5       23.5
+Sorrel    Ranged Damage            176    44% ±7              -6pp    86% ±7     2% ±4      44% ±12    2.6     1.2  6970.9      0.0       22.1
+Zephyra   Elemental Mage           196    46% ±7              -4pp    88% ±7     5% ±5      45% ±12    2.1     2.0  6436.5      0.0       23.5
+Ilyra     Support                  198    49% ±7              -1pp    88% ±6    10% ±6      47% ±11    0.5     1.3  1902.0   6662.7       19.4
+Dunmar    Heavy Frontline          172    56% ±7              +6pp    99% ±3    14% ±7      58% ±11    2.2     1.7  5281.3   1376.2       20.8
+
+=== 4c. CHAMPION WIN RATE, WARRIOR ONLY ===
+champion  role             appearances  win% ±CI  vs side baseline  as team0  as team1  player slot  kills  deaths   damage  healing  capture s
+--------  ---------------  -----------  --------  ----------------  --------  --------  -----------  -----  ------  -------  -------  ---------
+Auren     Guardian                 178    65% ±7             +15pp   62% ±10    69% ±9      71% ±11    2.9     3.8   7580.6   5586.4       30.4
+Nyriel    Assassin                 190    39% ±7             -11pp   40% ±10   38% ±10      36% ±11    3.9     4.2   8917.2      0.0       23.9
+Thorne    Warden                   194    54% ±7              +4pp   56% ±10   52% ±10      45% ±13    1.3     2.1   5441.5   4647.9       31.6
+Sorrel    Ranged Damage            182    44% ±7              -6pp   44% ±10   44% ±10      53% ±15    3.5     1.7  11287.0      0.0       36.1
+Zephyra   Elemental Mage           174    43% ±7              -7pp   39% ±10   47% ±10      50% ±12    3.1     3.4   9861.3      0.0       34.3
+Ilyra     Support                  160    37% ±7             -13pp   34% ±10   40% ±10      40% ±12    0.7     1.9   2983.5   9509.4       24.6
+Dunmar    Heavy Frontline          182    67% ±7             +17pp    70% ±9   64% ±10      56% ±11    3.8     2.7   8398.3   1999.5       30.3
+
+=== 4c. CHAMPION WIN RATE, LEGEND ONLY ===
+champion  role             appearances  win% ±CI  vs side baseline  as team0  as team1  player slot  kills  deaths   damage  healing  capture s
+--------  ---------------  -----------  --------  ----------------  --------  --------  -----------  -----  ------  -------  -------  ---------
+Auren     Guardian                 170    58% ±7              +8pp    21% ±9    94% ±5      56% ±13    2.3     3.1   6388.8   4528.9       24.8
+Nyriel    Assassin                 164    45% ±8              -5pp     5% ±5    85% ±8      44% ±12    3.6     3.4   7731.8      0.0       21.4
+Thorne    Warden                   194    51% ±7              +1pp    15% ±7    86% ±7      49% ±11    1.2     1.9   4754.0   3857.9       26.5
+Sorrel    Ranged Damage            200    49% ±7              -1pp    10% ±6    88% ±6      45% ±13    3.1     1.5  10059.1      0.0       27.6
+Zephyra   Elemental Mage           184    50% ±7              +0pp    13% ±7    87% ±7      48% ±14    2.4     2.5   7967.5      0.0       28.0
+Ilyra     Support                  194    45% ±7              -5pp     7% ±5    82% ±8      50% ±11    0.6     1.9   2664.0   8138.4       23.2
+Dunmar    Heavy Frontline          154    54% ±8              +4pp    19% ±9    88% ±7      61% ±13    3.1     2.4   7440.0   1664.6       22.0
+
+=== 5. ABILITY CAST COUNTS (total casts over all matches; per-appearance mean in brackets; "never" = zero casts in all matches) ===
+champion  appearances           basic            a1           a2           a3         ult
+--------  -----------  --------------  ------------  -----------  -----------  ----------
+Auren             544    45474 (83.6)   7398 (13.6)  6575 (12.1)  7413 (13.6)  2035 (3.7)
+Nyriel            512   61133 (119.4)  10422 (20.4)  9283 (18.1)  6457 (12.6)  2150 (4.2)
+Thorne            552   82661 (149.7)   8722 (15.8)  6295 (11.4)  7306 (13.2)  1592 (2.9)
+Sorrel            558  117250 (210.1)  13815 (24.8)  5910 (10.6)  6446 (11.6)  2056 (3.7)
+Zephyra           554   87891 (158.6)   9180 (16.6)  9412 (17.0)  7373 (13.3)  1757 (3.2)
+Ilyra             552   89996 (163.0)  10164 (18.4)  8115 (14.7)  5874 (10.6)  1273 (2.3)
+Dunmar            508    42604 (83.9)   7840 (15.4)  6007 (11.8)  5713 (11.2)  1816 (3.6)
+Ability names: Auren[a1=Aegis of Morning, a2=Shield Bash, a3=Sunbrand Pulse, ult=Daybreak Bastion]; Nyriel[a1=Crescent Throw, a2=Lunar Step, a3=Veil of Shadows, ult=Eclipse Barrage]; Thorne[a1=Entangling Roots, a2=Verdant Mending, a3=Briarfield, ult=Heart of the Grove]; Sorrel[a1=Piercing Cinderbolt, a2=Smouldering Snare, a3=Flare Dash, ult=Pyre Salvo]; Zephyra[a1=Rime Lattice, a2=Chain Lightning, a3=Cinder Burst, ult=Tempest Crown]; Ilyra[a1=Lifetide Verse, a2=Riptide Pull, a3=Shield Wave, ult=Choir of the Deep]; Dunmar[a1=Anvil Slam, a2=Grapple Chain, a3=Forgeheart Bulwark, ult=Anvil Descent]
+
+=== 5b. SHARE OF APPEARANCES IN WHICH EACH SLOT WAS CAST AT LEAST ONCE ===
+champion  basic    a1    a2    a3   ult
+--------  -----  ----  ----  ----  ----
+Auren      100%  100%  100%  100%  100%
+Nyriel     100%  100%  100%  100%  100%
+Thorne     100%  100%  100%  100%  100%
+Sorrel     100%  100%   99%   99%  100%
+Zephyra    100%  100%  100%  100%  100%
+Ilyra      100%  100%  100%  100%   94%
+Dunmar     100%  100%  100%  100%  100%
+(Counted per unit: the denominator is every appearance of that champion; a champion on both teams in one match counts as two appearances.)
+
+=== 6. FROZEN RELIC, LONGEST STRETCHES ===
+Longest frozen (neither meter changed):
+  15.2 s  dawnspire/warrior#14 seed=2707821522 (time t=360s p=10,11)
+  15.1 s  cinderfall/warrior#7 seed=1428468543 (time t=360s p=87,9)
+  13.9 s  verdant/initiate#10 seed=2362344268 (relic t=230.92s p=100,0)
+  13.4 s  stillwater/initiate#8 seed=1887429112 (time t=360s p=70,0)
+  13.3 s  moonveil/legend#3 seed=3545334961 (relic t=203.78s p=0,100)
+Longest contested (both teams in circle):
+  15.2 s  dawnspire/warrior#14 seed=2707821522 (time t=360s p=10,11)
+  15.1 s  cinderfall/warrior#7 seed=1428468543 (time t=360s p=87,9)
+  13.4 s  stillwater/initiate#8 seed=1887429112 (time t=360s p=70,0)
+  13.3 s  moonveil/legend#3 seed=3545334961 (relic t=203.78s p=0,100)
+  12.8 s  verdant/warrior#2 seed=1149939249 (relic t=171.57s p=0,100)
+Longest no-gain (nobody's meter grew):
+  15.2 s  dawnspire/warrior#14 seed=2707821522 (time t=360s p=10,11)
+  15.1 s  cinderfall/warrior#7 seed=1428468543 (time t=360s p=87,9)
+  14.3 s  dawnspire/initiate#18 seed=187077651 (time t=360s p=10,34)
+  13.9 s  verdant/initiate#10 seed=2362344268 (relic t=230.92s p=100,0)
+  13.5 s  stormcrown/warrior#10 seed=2799756589 (time t=360s p=42,12)
+Distribution of per-match longest frozen stretch: median 4.8 s, p90 8.8 s, p99 12.8 s, max 15.2 s
+Distribution of per-match longest no-gain stretch: median 5.4 s, p90 9.1 s, p99 13.4 s, max 15.2 s
+
+=== 7. INVALID STATES AND ERRORS ===
+None: 630/630 matches ended normally; no NaN/Infinity/out-of-range unit or Relic state detected (checked every 0.5 s of simulated time and at the end).
+
+=== 8. SIDE-SWAP (PAIRED) ANALYSIS: is the setup fair between team 0 and team 1? ===
+group                pairs  team0 win% (pair-level ±95CI)  team0 won both halves  team1 won both halves  same composition won both
+-------------------  -----  -----------------------------  ---------------------  ---------------------  -------------------------
+difficulty initiate    105                         91% ±4               87 (83%)                 0 (0%)                   18 (17%)
+difficulty warrior     105                         50% ±5               14 (13%)               15 (14%)                   76 (72%)
+difficulty legend      105                         13% ±4                 0 (0%)               78 (74%)                   27 (26%)
+warrior dawnspire       15                        47% ±12                 1 (7%)                2 (13%)                   12 (80%)
+warrior moonveil        15                        57% ±13                3 (20%)                 1 (7%)                   11 (73%)
+warrior verdant         15                        47% ±12                 1 (7%)                2 (13%)                   12 (80%)
+warrior cinderfall      15                        53% ±12                2 (13%)                 1 (7%)                   12 (80%)
+warrior stormcrown      15                        47% ±12                 1 (7%)                2 (13%)                   12 (80%)
+warrior stillwater      15                        50% ±19                4 (27%)                4 (27%)                    7 (47%)
+warrior ironhold        15                        47% ±15                2 (13%)                3 (20%)                   10 (67%)
+Fair side-balance at equal difficulty (warrior) means team0 win% ~50% and team0-both ~ team1-both. "same composition won both" = the champions decided the pair, not the side.
+At initiate/legend only team 1 is scaled by the game (health, damage, AI), so team 0 win% there measures difficulty strength, not fairness.
+
+=== 8b. REMAINING CONFOUNDS (not changed) ===
+Game code (not touched here) still treats team 0 as the player side: arena obstacles/terrain may not be mirror-symmetric, tie-breaks favour team 0 on an exact damage tie (never observed), and Moonveil/Verdant etc. hazards are placed once for the arena.
+Difficulty scales only team 1 by design. The player slot is AI-driven, so human play is not represented.
+
+=== 9. SAMPLE SIZES ===
+Total matches 630; per realm dawnspire=90 moonveil=90 verdant=90 cinderfall=90 stormcrown=90 stillwater=90 ironhold=90
+Per difficulty initiate=210 warrior=210 legend=210
+Champion appearances (warrior) auren=178 nyriel=190 thorne=194 sorrel=182 zephyra=174 ilyra=160 dunmar=182
+Wall time: 44.0 s

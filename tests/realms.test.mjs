@@ -139,6 +139,7 @@ const firstOf = (arena, type) => arena.terrain.find((t) => t.type === type);
 
 test('Dawnspire: Sunburst warns, then hurls every champion out of the Relic circle', () => {
   const m = realmMatch('dawnspire');
+  m.config.baseCaptureRate = 0.5; // isolate the Sunburst from pacing: a lone capturer must not win before the first burst (30 s)
   freezeOthers(m);
   place(m.player, 0, 0);
   let sawWarning = false;
