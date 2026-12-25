@@ -1,0 +1,13 @@
+{
+  "name": "legends-of-the-eternal-realm",
+  "version": "1.0.0",
+  "description": "Legends of the Eternal Realm — Chapter I: First Awakening. An original browser action-strategy game (HTML5 Canvas, ES modules).",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/",
+    "check": "node tests/check-syntax.mjs"
+  }
+}
