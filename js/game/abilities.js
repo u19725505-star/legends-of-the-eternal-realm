@@ -26,8 +26,18 @@ export function aimAt(unit, tx, ty) {
 
 /** Builds an aim object from a unit and a direction. */
 export function aimDir(unit, dx, dy, reach = 300) {
-  const l = Math.hypot(dx, dy) || 1;
+  let l = Math.hypot(dx, dy);
+  if (!(l > 1e-6)) { dx = Math.cos(unit.facing || 0); dy = Math.sin(unit.facing || 0); l = 1; } // zero-length aim: keep facing
   return { dx: dx / l, dy: dy / l, tx: unit.x + (dx / l) * reach, ty: unit.y + (dy / l) * reach };
+}
+
+/** Guards against corrupt aim values (NaN / missing / zero-length): falls back to the unit's facing. */
+function safeAim(u, aim) {
+  if (aim && Number.isFinite(aim.dx) && Number.isFinite(aim.dy) && Number.isFinite(aim.tx) && Number.isFinite(aim.ty)
+    && Math.hypot(aim.dx, aim.dy) > 1e-6) return aim;
+  const dx = Math.cos(u.facing || 0);
+  const dy = Math.sin(u.facing || 0);
+  return { dx, dy, tx: u.x + dx * 300, ty: u.y + dy * 300 };
 }
 
 function clampedPoint(u, aim, range) {
@@ -66,6 +76,7 @@ function pickEnemyInCone(match, u, aim, range) {
 
 export function basicAttack(match, u, aim) {
   if (!canAct(u) || u.cd.basic > 0) return false;
+  aim = safeAim(u, aim);
   const b = u.champ.basic;
   u.facing = Math.atan2(aim.dy, aim.dx);
   u.cd.basic = b.cooldown;
@@ -419,6 +430,7 @@ export function abilityReady(u, slot) {
 export function castAbility(match, u, slot, aim) {
   if (!ABILITY_SLOTS.includes(slot)) return false;
   if (!abilityReady(u, slot)) return false;
+  aim = safeAim(u, aim);
   const def = u.champ.abilities[slot];
   const impl = IMPLS[def.id];
   if (!impl) throw new Error(`Ability not implemented: ${def.id}`);

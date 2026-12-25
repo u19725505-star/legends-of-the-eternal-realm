@@ -208,3 +208,49 @@ test('audio / quality settings persist across sessions', () => {
     [0.2, 0.5, 0.1, 'low', false, 'ironhold', true],
   );
 });
+
+test('valid-JSON saves with damaged field types are repaired instead of crashing the game', () => {
+  const base = createDefaultSave();
+  const damaged = {
+    profileString: { profile: 'x' },
+    profileNull: { profile: null },
+    masteryArray: { mastery: [] },
+    masteryEntryNull: { mastery: { auren: null, dunmar: 'x' } },
+    historyString: { history: 'abc' },
+    historyNullEntries: { history: [null, 5, { won: true }] },
+    statsNumber: { stats: 5 },
+    statsText: { stats: { matches: 'lots', wins: null, kills: -4 } },
+    xpText: { profile: { name: 7, xp: 'abc' } },
+    cosmeticsBad: { cosmetics: { owned: 'x', equipped: null } },
+    realmsBad: { realms: [] },
+    codexBad: { codex: 'x' },
+    settingsBad: { settings: 7 },
+    achievementsArray: { achievements: [] },
+  };
+  for (const [name, patch] of Object.entries(damaged)) {
+    const backend = new MockBackend();
+    backend.setItem(SAVE_KEY, JSON.stringify({ ...base, ...patch }));
+    const p = prog(backend);
+    assert.doesNotThrow(() => p.recordMatch(result({ champion: 'dunmar', realm: 'stormcrown' })), name);
+    const d = p.data;
+    assert.equal(typeof d.profile.name, 'string', name);
+    assert.ok(Number.isFinite(d.profile.xp) && d.profile.xp > 0, name);
+    assert.ok(Array.isArray(d.history) && d.history.every((h) => h && typeof h === 'object'), name);
+    assert.ok(Array.isArray(d.cosmetics.owned), name);
+    assert.ok(d.stats.matches >= 1, name);
+    for (const id of PLAYABLE_IDS) assert.ok(Number.isFinite(d.mastery[id].xp), `${name}/${id}`);
+    assert.ok(p.levelInfo.level >= 1, name);
+  }
+});
+
+test('repairing a save keeps well-formed data and a pending daily-challenge date key', () => {
+  const backend = new MockBackend();
+  const p1 = prog(backend);
+  p1.recordMatch(result({ champion: 'ilyra', realm: 'stillwater' }));
+  const key = p1.data.challenges.dateKey;
+  assert.ok(key, 'challenges were rolled for today');
+  const p2 = prog(backend);
+  assert.equal(p2.data.challenges.dateKey, key);
+  assert.equal(p2.data.mastery.ilyra.matches, 1);
+  assert.equal(p2.data.realms.stillwater.matches, 1);
+});

@@ -98,7 +98,7 @@ ES modules require HTTP (opening `index.html` from `file://` will not work). Any
 ```bash
 npm ci               # dev-only tooling (jsdom) for the browser-flow test; the game has no dependencies
 npm run check        # syntax + import check
-npm test             # 94 tests (needs Node >= 22.22)
+npm test             # 97 tests (needs Node >= 22.22)
 ```
 
 Append `?debug` to the URL to expose `window.__eternalRealm` for experiments.
@@ -107,17 +107,22 @@ Append `?debug` to the URL to expose `window.__eternalRealm` for experiments.
 
 The site is plain static files at the repository root with relative paths, so it runs from the project sub-path.
 
-1. **Branch mode (currently enabled):** Settings → Pages → *Deploy from a branch* → `main` / `(root)`. Every push to `main` is published by GitHub.
+1. **Branch mode (currently enabled; confirmed via the GitHub API: `build_type: legacy`, source `main` `/`):** Settings → Pages → *Deploy from a branch* → `main` / `(root)`.
+   Every push to `main` is published by GitHub itself. **Passing tests do not gate this publish** — the workflow below runs in parallel and can only report a problem after the fact.
 2. **Actions mode (optional):** Settings → Pages → Source: *GitHub Actions*, then create the repository variable `PAGES_MODE` = `actions`.
    The `deploy` job in `.github/workflows/pages.yml` then publishes `index.html`, `css`, `js`, `assets` after the tests pass.
 
 On every push the workflow runs `npm run check` and `npm test`, then (branch mode) `tests/tools/verify-live.mjs` fetches the live site and every
-module it imports. See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment).
+module it imports (this proves the files are served, not that the game runs in a browser). Only the optional Actions mode makes the `deploy` job depend on the tests.
+See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment).
 
 ## Testing — what was and was not verified
 
-- **Automated (94 tests):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
+- **Automated (97 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
   Relic capture/contest/drain, win/loss, respawn, progression, save migration, tutorial, static consistency and a simulated-browser (jsdom) walk through the whole UI.
+- **Release audit:** valid-JSON saves with wrongly typed fields (profile, stats, mastery, history, cosmetics, codex …) used to crash match recording and are now
+  repaired on load; corrupt or zero-length aim values are sanitised before any attack or ability. Both have regression tests, and a stress run of all seven champions
+  in all seven realms with hostile aim input produced no non-finite state.
 - **Rendering:** the real renderer was run on a real canvas implementation and the output inspected (not committed).
 - **Not tested:** real iPad Safari, iPhone, Android or desktop browsers, real-device performance and audio, human-played balance.
   The checklist is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). No screenshots are included because none were taken in a real browser.

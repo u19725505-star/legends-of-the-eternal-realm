@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 import { CHAMPIONS, PLAYABLE_IDS, ABILITY_SLOTS } from '../js/data/champions.js';
 import { Match } from '../js/game/match.js';
-import { aimAt, basicAttack, castAbility } from '../js/game/abilities.js';
+import { aimAt, aimDir, basicAttack, castAbility } from '../js/game/abilities.js';
 import { addStatus, dealDamage, hasStatus, totalShield, TEMPER_MAX } from '../js/game/combat.js';
 import { DT, allies, enemies, freezeOthers, place, startedMatch, step } from './helpers.mjs';
 
@@ -349,4 +349,31 @@ test('Ilyra AI heals hurt allies and revives fallen ones', () => {
   let revived = false;
   for (let i = 0; i < 60 * 4 && !revived; i++) { m.update(DT, null); for (const ev of m.events) if (ev.type === 'respawn' && ev.revived) revived = true; m.events.length = 0; }
   assert.ok(revived, 'AI Ilyra used Choir of the Deep on the fallen ally');
+});
+
+test('corrupt or degenerate aim values never corrupt the match (every champion, every slot)', () => {
+  for (const id of PLAYABLE_IDS) {
+    const m = startedMatch(id);
+    const p = m.player;
+    const aims = [
+      undefined,
+      { dx: NaN, dy: 3, tx: NaN, ty: 3 },
+      { dx: 0, dy: 0, tx: p.x, ty: p.y },
+      aimDir(p, 0, 0),
+      aimAt(p, p.x, p.y),
+      aimAt(p, p.x + 1e6, p.y - 1e6),
+    ];
+    for (const aim of aims) {
+      for (const slot of ABILITY_SLOTS) {
+        for (const k of Object.keys(p.cd)) p.cd[k] = 0;
+        assert.doesNotThrow(() => castAbility(m, p, slot, aim), `${id}/${slot}`);
+        p.cd.basic = 0;
+        assert.doesNotThrow(() => basicAttack(m, p, aim), `${id}/basic`);
+        step(m, 0.3);
+        for (const u of m.units) {
+          assert.ok([u.x, u.y, u.hp, u.facing].every(Number.isFinite), `${id}/${slot}: ${u.id} went non-finite`);
+        }
+      }
+    }
+  }
 });

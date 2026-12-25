@@ -95,19 +95,36 @@ export class SaveStore {
     }
   }
 
-  /** Fills in keys added after the save was written, without touching existing values. */
+  /**
+   * Fills in keys added after the save was written and repairs values of the wrong type
+   * (valid JSON with a damaged shape, e.g. `"profile": "x"` or `"history": 5`) with defaults,
+   * without touching well-formed existing values.
+   */
   mergeDefaults(data) {
     const base = this.createDefault();
-    const fill = (target, defaults) => {
-      for (const k of Object.keys(defaults)) {
-        if (target[k] === undefined) target[k] = defaults[k];
-        else if (defaults[k] && typeof defaults[k] === 'object' && !Array.isArray(defaults[k]) && typeof target[k] === 'object' && target[k] !== null) {
-          fill(target[k], defaults[k]);
-        }
+    const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    const repair = (value, def) => {
+      if (value === undefined || value === null) return def;
+      if (def === null) return value; // optional slot (e.g. a date key that is null until first use)
+      if (Array.isArray(def)) return Array.isArray(value) ? value : def;
+      if (isObj(def)) {
+        if (!isObj(value)) return def;
+        for (const k of Object.keys(def)) value[k] = repair(value[k], def[k]);
+        return value;
       }
-      return target;
+      if (typeof def === 'number') return Number.isFinite(value) && value >= 0 ? value : def;
+      return typeof value === typeof def ? value : def;
     };
-    return fill(data, base);
+    const merged = repair(isObj(data) ? data : {}, base);
+    // Map-like sections hold one object per champion / realm: replace broken entries with defaults.
+    for (const section of ['mastery', 'realms']) {
+      for (const k of Object.keys(base[section] || {})) merged[section][k] = repair(merged[section][k], base[section][k]);
+    }
+    if (Array.isArray(merged.history)) merged.history = merged.history.filter(isObj);
+    if (merged.cosmetics && Array.isArray(merged.cosmetics.owned)) {
+      merged.cosmetics.owned = merged.cosmetics.owned.filter((id) => typeof id === 'string');
+    }
+    return merged;
   }
 
   save() {
