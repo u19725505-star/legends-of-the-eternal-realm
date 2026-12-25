@@ -134,6 +134,100 @@ Each item gives: status | files | what is missing | recommended implementation |
 **G3. Deployment truth (C).** Pages is deploy-from-branch; tests do not gate publishing. Keep README accurate.
 **G4. Documentation.** Update README, `docs/TEST_PLAN.md`, `docs/GAME_DESIGN.md` with a status table matching this audit. Do not add a release-ready declaration.
 
+# Step 3 Audit and Experiment Plan
+
+Scope: **audit and experiment plan only.** No champion stat, ability, cooldown, damage, health or AI change, no change to Relic pacing (`MATCH_CONFIG`, accepted Step 2 value `baseCaptureRate: 3.4`), tutorial, progression or match duration. Nothing is committed or pushed. The Step 2 reports in `docs/reports/balance/` and `docs/reports/step2-relic-pacing.md` stay untouched (the new work only adds files). Evidence is AI-vs-AI simulation only; no human, real browser or device is involved.
+
+### 1. Champion role and ability inventory
+Source: `js/data/champions.js` (stats, basics, ability descriptions), `js/game/abilities.js` (behaviour per ability id), `ABILITY_AI` in `js/game/ai.js`. Basic DPS = damage / cooldown. Numeric ability values (damage, shield, heal, durations) will be extracted into the report from `abilities.js`; they are not restated here.
+
+| Champion | Intended role | HP | Speed | Radius | Basic (DPS) | a1 / a2 / a3 / ult (cooldown s) |
+|---|---|---|---|---|---|---|
+| Auren | Guardian: shields, stun, holds the Relic | 1000 | 205 | 21 | melee 46 / 0.68 s (68) | Aegis shield (11) / Shield Bash stun (8) / Sunbrand Pulse knockback+slow (9) / Daybreak Bastion (55) |
+| Nyriel | Assassin: blink, burst | 860 | 265 | 17 | melee 41 / 0.42 s (98) | Crescent Throw pierce+slow (4.5) / Lunar Step blink +60% next basic (7) / Veil stealth+speed (12) / Eclipse Barrage teleport 6 strikes (55) |
+| Thorne | Warden: control, healing | 940 | 220 | 20 | ranged 33 / 0.74 s (45) | Entangling Roots (9) / Verdant Mending heal+HoT (12) / Briarfield slow+DoT (11) / Heart of the Grove (65) |
+| Sorrel | Ranged damage | 790 | 220 | 18 | ranged 40 / 0.6 s (67) + burn 2 s x 9 dps | Piercing Cinderbolt (6) / Smouldering Snare trap (9) / Flare Dash (8) / Pyre Salvo (55) |
+| Zephyra | Elemental mage: status combos | 760 | 210 | 18 | ranged 34 / 0.7 s (49) | Rime Lattice chill (8) / Chain Lightning shock (7) / Cinder Burst burn (9) / Tempest Crown (65) |
+| Ilyra | Support: heal, shield, revive | 820 | 215 | 18 | ranged 28 / 0.8 s (35), heals allies for 26 | Lifetide Verse (8) / Riptide Pull (10) / Shield Wave (12) / Choir of the Deep incl. revive (70) |
+| Dunmar | Heavy frontline: tempered-plate stacks | 1180 | 190 | 25 | melee 58 / 0.95 s (61) | Anvil Slam (9) / Grapple Chain (10) / Forgeheart Bulwark (12) / Anvil Descent (60) |
+
+Static observations (not conclusions): Dunmar has the most HP (1180) and Zephyra the least (760); Nyriel has the highest basic DPS (98) and speed; Ilyra the lowest basic DPS (35). Whether an assassin's burst or a support's heal and shield output converts into Relic wins depends on circle presence, which is not the same as raw output.
+
+### 2. Existing metrics and missing instrumentation
+**Already recorded** (`tests/tools/balance-sim.mjs`, `unit.stats` in `js/game/combat.js`): ending reason, winner, duration, Relic state times and longest contested/frozen/no-gain/idle stretches, per-unit cast counts per slot (from `cast`/`basic` events), kills, deaths, assists, damage dealt, damage taken, healing, `captureSeconds`, `contestSeconds`, ultimates cast, non-finite state checks.
+
+**Not recorded, needed to separate usage from effectiveness:**
+| Gap | Why it matters | How (default: harness only, no game change) |
+|---|---|---|
+| Damage per ability slot | Cast count is not effect. The `damage` event has only `kind` (`hit`, `basic`, `ability`) and `src`. | Attribute by tracking each unit's last cast slot and in-flight projectile/zone origin; this is approximate for zones and projectiles. An exact version needs an optional `ability` tag on `dealDamage` opts: **non-behavioural, but a game-file edit, so it needs explicit approval.** |
+| Hit rate / hits per cast | A fired skillshot that misses still counts as a cast. | Count `damage` events per cast window; projectile `hit` vs `projectileEnd` events. |
+| Crowd-control applied (seconds, targets) | Auren stun, Thorne roots, Zephyra chill/shock, Ilyra pull are the champions' main contribution. | Diff statuses on enemies each tick (type, duration) and credit by status source if available; otherwise by nearest caster. |
+| Shield absorbed, effective healing vs overheal | `stats.healing` counts only gained HP; absorbed damage is in the `damage` event (`absorbed`) but not credited to the shield giver. | Use `shield` and `damage.absorbed` events and the shield source field. |
+| Time in circle, circle share, time alive, first-death time | Shows whether a champion wins by Relic presence or by tankiness; `captureSeconds` exists but is not reported per champion. | Report existing `captureSeconds`/`contestSeconds` per champion; sample alive-time from unit state every tick. |
+| Cooldown utilisation | Casts / (alive time / cooldown) is a usage measure that is independent of effect. | Derived from casts and alive time. |
+| Relic contribution | Meter progress gained/denied while a champion is in the circle. | Sample the Relic meters while the champion stands inside. |
+| Role and slot in the output | Champion results must be reported per AI role (objective / aggressive / defensive) and per slot. | Already in the match description; add to records. |
+| Pairwise and composition effects | Which champions win against which, and with which teammates. | Record both compositions per match (already in the description) and analyse offline. |
+
+**Refactor needed:** `balance-sim.mjs` runs `main()` at import and exports nothing. The new tool needs its setup code (composition draw, paired sides, role and spawn application). Plan: add exports plus a `process.argv[1]` main guard, then run the Step 2 command and confirm the digest is unchanged (`cb624939`; `8c3cf954` with `--config baseCaptureRate=2.2`).
+
+### 3. Current balance observations (Warrior only, Step 2 final run, paired design)
+Sample: 105 pairs (210 matches) at Warrior, 160 to 194 appearances per champion, 95% interval about ±7 pp. Realm cells are 30 matches (about ±17 pp). Data: `docs/reports/balance/step1.5-balanced-630.txt`, `step2-final-630.txt`.
+
+| Champion | Step 1.5 (rate 2.2), vs side baseline | Step 2 (rate 3.4), vs side baseline |
+|---|---|---|
+| Dunmar | +14 pp | +16 pp |
+| Auren | +12 pp | +12 pp |
+| Thorne | +3 pp | +5 pp |
+| Sorrel | -2 pp | -5 pp |
+| Zephyra | -6 pp | -5 pp |
+| Ilyra | -8 pp | -13 pp |
+| Nyriel | -14 pp | -12 pp |
+
+Reading: Dunmar and Auren above, Nyriel and Ilyra below, with intervals of about ±7 pp that exclude zero only for those four (marginally for Ilyra's Step 1.5 value). Thorne, Sorrel and Zephyra are not distinguishable from neutral. **The two columns use the same 630 seeds, so agreement between them is not independent confirmation.** Step 2 raised capture speed, which may favour champions that hold the circle. Cast coverage: every slot is cast in at least 94% of appearances, so "the AI never uses it" is not supported; this says nothing about effectiveness.
+
+The earlier "Auren 100%" figure came from 14 matches and is superseded.
+
+### 4. Why a gap may not be champion strength (confounders to separate)
+1. **Role assignment.** Roles (objective, aggressive, defensive) are shuffled per pair and applied by slot, so a champion's results mix with the role the AI gives it. A melee tank on the objective role may do better than a ranged mage in the same role purely from AI behaviour (`RETREAT_HP`, `AGGRO_RANGE` per role in `ai.js`).
+2. **Team composition.** Each team has 3 distinct champions. Raw champion win rates include teammates and opponents; Ilyra and Thorne's value depends on who they heal. Duplicates across teams are possible but not within a team, unlike the real game.
+3. **The "player" flag.** Slot 0 on both teams is flagged as the player (extra target score, hunted by aggressive AI), so a champion in slot 0 gets focused. This is mirrored on both sides but may hit squishy champions harder.
+4. **Realm mechanics.** Lava, mist, currents, vents and storms favour some kits (mobility, ranged, tankiness). Realm cells are too small to tell.
+5. **AI quality per champion.** `ABILITY_AI` is hand-written per champion; a weak Nyriel could be a weak script, not a weak kit. A human would use blink and veil differently from the script. Auren's and Dunmar's kits are simpler to script well.
+6. **Relic pacing interaction.** Capture rates reward standing in the circle; the champion's own damage matters less.
+7. **Difficulty scaling.** Only team 1 is scaled, so Initiate and Legend are not usable for champion fairness; Warrior is the measurement bed. Legend is a sanity check only.
+8. **Statistical noise.** At ±7 pp most gaps below about 10 pp are not established.
+
+### 5. Proposed controlled experiments
+All use the existing paired design (each pair plays both compositions on both sides, same roles and spawn slots per slot index, per-slot random streams), Warrior difficulty, base seed 1000 (and a second base seed for replication), full 6:00 clock. A 630-match run takes about 41 s, so large samples are cheap.
+
+- **E0, instrumentation validation.** Run the refactored harness with the new recorders on the Step 2 sample. Pass: digest `cb624939` unchanged; new totals reconcile (sum of per-slot damage equals `stats.damage` within tolerance; shield credit plus absorbed matches). Deterministic rerun with `--verify`.
+- **E1, large baseline.** Warrior only, about 600 pairs (1,200 matches) per base seed, 2 base seeds. This gives about 1,000 appearances per champion per run and about ±3 pp. Pre-register an agreed band (proposal: adjusted win rate between 45% and 55%) and report every champion with its interval.
+- **E2, role stratification.** Report champion x role (objective / aggressive / defensive), and run a forced-role variant (all slots on the same role, then one run per role) to see how much of each champion's result is role-driven. Does not change AI code; roles are assigned by the harness as now.
+- **E3, counterfactual swap (strongest causal test).** For each base match (composition, roles, spawns, seed fixed), replace the champion in one slot with each of the 7 champions in turn, on both sides. The difference in win rate between champions in the same slot of the same match isolates the champion effect from composition, role and map. The duplicate rule needs a decision: allow it for the swap only, flagged in the report.
+- **E4, composition adjustment.** Offline logistic regression on E1 records: win ~ champion presence on team 0 minus presence on team 1 (+ realm, role). Gives adjusted champion coefficients and pairwise synergies without new simulation.
+- **E5, realm x champion.** Use E1 counts stratified by realm (about 85 pairs per realm after E1) and flag only interactions larger than the interval.
+- **E6, effectiveness profile.** From E0 instrumentation on E1 data: per champion damage per cast and per slot, hit rate, CC seconds applied, shield absorbed and effective healing per cast, time in circle and circle share, alive time, deaths per minute, cooldown utilisation. Pair each ability's usage (casts) with its effect to show where heavy use is not useful (for example an ability cast often with low hit rate or low effective output).
+- **E7, side-effect check for the slot-0 "player" flag.** One variant without the flag on both sides. Does not change gameplay code if the harness can clear the flag; if it cannot, state that and skip.
+- **E8, Legend sanity run.** The same E1 design on Legend only for rank consistency (not for fairness).
+
+### 6. Recommended order
+E0 (instrumentation, no behaviour change) then E1 (large baseline and bands) then E2 and E4 (cheap: roles and regression on E1 data) then E3 (counterfactual) then E6 (effectiveness) then E5/E7/E8. Decide the tuning proposal only after E1 to E4 agree; each tuning candidate is a later, separate approval and changes one lever at a time.
+
+### 7. Risks and limitations of the AI-vs-AI simulation
+- The player slot is AI-driven, so skill-dependent kits (Nyriel's blink and veil timing, Sorrel's aim and kiting, Zephyra's combos, Ilyra's positioning) are measured at script quality, not human quality. Win rate here is not human balance.
+- Warrior AI uses the same scripts on all sides; a champion's AI script, role behaviour and the champion's stats cannot be separated by win rate alone (E3 and E6 help; a human test is needed to finish the job).
+- Compositions have distinct champions per team and all 3 roles present. Real matches can have duplicates and any mix.
+- Realm and difficulty effects are in the same sample; realm cells are small unless E1 is run.
+- Ability attribution from events is approximate for zones and projectiles unless the optional `ability` event tag is approved.
+- Interval widths assume independent matches; pair-level analysis is used for sides, and the two baseline columns above share seeds.
+- The simulation does not include the real input path (touch, aiming), latency, frame rate or fun. Nothing here is a real-browser or device result.
+
+### 8. Decisions needed from the reviewer
+1. Approve the target band for adjusted Warrior win rate (proposed 45% to 55%).
+2. Approve (or decline) the minimal non-behavioural `ability` tag on damage events for exact per-ability attribution; the default plan works without it.
+3. Allow duplicate champions on one team for E3 only.
+
 # Testing
 
 ### Validation approach
@@ -172,13 +266,22 @@ Most simulated matches end by Relic capture instead of the 6:00 timer, without k
 - Adjust AI circle behaviour in `js/game/ai.js` so contested stalemates resolve.
 - Add tests: capture-share band, no long frozen Relic, existing Relic tests still pass.
 
-###   Step 3: Balance champions and complete champion AI (B1-B3)
-Every champion's win rate sits in an agreed band and the AI uses all four of its abilities.
+###   Step 3: Champion balance audit and experiment infrastructure (audit only, no balance changes)
+The Step 3 audit report exists, the new instrumentation reproduces the accepted Step 2 digest, and large-sample champion experiments have been run and written up. No champion, AI or config value is changed.
 
-- Improve Nyriel and Sorrel `ABILITY_AI` before nerfing Auren; then tune numbers in `js/data/champions.js` and `js/game/abilities.js`.
-- Add harness-based tests that each champion's AI casts every slot.
-- Check ability feedback events in `js/render/fx.js` and add any missing cues.
-- Keep `tests/champions.test.mjs` green.
+- Refactor `tests/tools/balance-sim.mjs` to export its setup helpers behind a main guard; confirm digest `cb624939` (Step 2 config) and `8c3cf954` (`--config baseCaptureRate=2.2`) are unchanged.
+- Add `tests/tools/champion-audit.mjs` (outside `npm test`) with the E0 to E8 recorders: damage per slot, hit rate, CC seconds, shield absorbed, effective healing, circle time, alive time, cooldown utilisation, champion x role and champion x realm tables, composition regression inputs.
+- Run E0 and E1 (about 1,200 Warrior matches per base seed, 2 base seeds), then E2 to E4; run E3 and E6 as time allows.
+- Write `docs/reports/step3-champion-audit.md` (inventory, metrics and gaps, observations with sample sizes and intervals, experiments, order, limits) and keep raw output under `docs/reports/balance/step3-*`.
+- Add only guard tests that do not depend on balance outcomes (harness reconciles with `unit.stats`, deterministic rerun). Run `node --check`, `npm run check`, `npm test` (109 tests must still pass). Do not commit or push. Stop and wait for approval.
+
+###   Step 3B: Apply approved champion balance changes (only after the Step 3 report is approved)
+Champion win rates sit in the approved band and the AI uses all four abilities usefully.
+
+- Change one lever at a time, chosen from the approved evidence; re-run the same seeds after each change.
+- Improve a champion's `ABILITY_AI` before nerfing a stat if E3 and E6 point to script weakness.
+- Add harness-based guard tests with loose bands; keep `tests/champions.test.mjs` green.
+- Check ability feedback events in `js/render/fx.js`.
 
 ###   Step 4: Complete realm distinction and hazard-aware AI (C1-C3)
 Each realm measurably plays differently and the AI handles its hazards.
