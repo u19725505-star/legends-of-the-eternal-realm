@@ -5,7 +5,7 @@ Nothing here claims real iPad Safari / iPhone / Android testing — that has **n
 
 ## 1. Automated checks (`npm test`, Node ≥ 22.22)
 
-`npm ci && npm test` runs 94 tests (`node --test tests/`). `npm run check` syntax-checks every file and imports every
+`npm ci && npm test` runs 94 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
 headless module. The same commands run in CI on every push (`.github/workflows/pages.yml`).
 
 | Suite | Tests | What it covers |

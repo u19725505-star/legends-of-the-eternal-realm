@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.mjs",
     "check": "node tests/check-syntax.mjs",
     "verify-live": "node tests/tools/verify-live.mjs",
     "screenshots": "node tests/tools/render-screenshots.mjs"
