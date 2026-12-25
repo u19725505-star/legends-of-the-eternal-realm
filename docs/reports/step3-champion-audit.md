@@ -1,6 +1,6 @@
 # Step 3 report: champion balance audit and experiment results
 
-Status: **audit and experiment infrastructure complete, awaiting review. Nothing is committed or pushed.** No champion stat, ability, cooldown, damage, health, AI decision, `MATCH_CONFIG` value (accepted Step 2 `baseCaptureRate: 3.4`), tutorial, progression system or match duration was changed. All evidence is **AI-vs-AI simulation with the player slot driven by the AI**. No human, real browser or real device was involved, and none of the win rates below describe human-player balance. The game is not declared finished.
+Status: **audit and experiment infrastructure complete and independently re-verified (section 14); the report was corrected after that review. Committed on the feature branch of draft PR #1; not merged.** No champion stat, ability, cooldown, damage, health, AI decision, `MATCH_CONFIG` value (accepted Step 2 `baseCaptureRate: 3.4`), tutorial, progression system or match duration was changed. All evidence is **AI-vs-AI simulation with the player slot driven by the AI**. No human, real browser or real device was involved, and none of the win rates below describe human-player balance. The game is not declared finished.
 
 ## 1. What was built
 
@@ -33,7 +33,7 @@ The plain `balance-sim.mjs --seeds 30` run still gives `cb624939` after the refa
 |---|---|---|
 | Casts per slot, cooldown utilisation | exact | `cast` and `basic` events, alive time from unit state |
 | Basic-attack damage, burn damage, zone damage | exact | the `kind` carried on every damage event |
-| Instant ability damage in the cast tick | exact (about 28% of ability damage) | event order: damage events precede their `cast` event |
+| Instant ability damage in the cast tick | exact (28.8% of ability damage in E1: 9.94 M of 34.46 M) | event order: damage events precede their `cast` event |
 | Delayed ability damage (projectiles, dashes, delayed zones, channels; about 72%) | **approximate** | credited to the unit's most recent ability cast within 12 s. Two abilities in flight at once can be mixed up. |
 | "Casts with at least one hit", hit events per cast | approximate | same attribution |
 | Effective healing, shield granted | exact | `heal` and `shield` events (and `stats.healing`) |
@@ -117,7 +117,7 @@ All seven intervals exclude 0 and the ordering matches E1. By role, Ilyra's swap
 
 ## 8. E4: composition-adjusted effect (logistic regression on all 2,408 E1 matches, cluster-robust by pair)
 
-| Champion | Centred log-odds | Approximate win effect |
+| Champion | Centred log-odds | Approximate win effect (25 x log-odds) |
 |---|---|---|
 | Dunmar | +1.121 | +28.0 ±3.6 pp |
 | Auren | +1.093 | +27.3 ±3.5 |
@@ -127,7 +127,7 @@ All seven intervals exclude 0 and the ordering matches E1. By role, Ilyra's swap
 | Sorrel | -0.702 | -17.5 ±3.4 |
 | Nyriel | -0.958 | -23.9 ±3.5 |
 
-The side intercept is 49.0% (log-odds -0.042, SE 0.046), so sides are even. The ranking matches E1 and E3, so teammates and opponents are not what separates the champions at the roster level. The descriptive teammate and opponent tables (section E4b of `step3-analysis.txt`, no intervals) hint at larger differences for specific pairings (for example Nyriel with Sorrel 20%, Dunmar against Nyriel 81%), but those cells have about 180 to 320 pairs and are hypothesis-generating only.
+The "approximate win effect" is 25 x the log-odds, a linearisation that is only accurate near 50%. For the large coefficients it overstates the exact logistic change from 50% by about 2 to 3 pp (exact: Dunmar +25.4, Auren +24.9, Nyriel -22.3, Thorne +11.8, Sorrel -16.9, Ilyra -16.8, Zephyra -8.3); the log-odds are the quantity to trust. The side intercept is 49.0% (log-odds -0.042, SE 0.046), so sides are even. The ranking matches E1 and E3, so teammates and opponents are not what separates the champions at the roster level. The descriptive teammate and opponent tables (section E4b of `step3-analysis.txt`, no intervals) hint at larger differences for specific pairings (for example Nyriel with Sorrel 20%, Dunmar against Nyriel 81%), but those cells have about 180 to 320 pairs and are hypothesis-generating only.
 
 ## 9. E6: effectiveness profile versus usage (E1 data, 14,448 appearances; per-appearance means, cluster-robust ±95%)
 
@@ -147,12 +147,12 @@ Observations (not conclusions):
 - **Auren:** 73% of the shields he grants are absorbed (4,006 of 5,474). Dunmar's ultimate averages 233 damage per cast and 1.7 targets.
 - **Ilyra:** about 80% of her damage is basic attacks; her a1, a3 and ultimate average 0.6 damage per cast or less (support effects). Her heal and shield output is the largest of the roster, but it is not reflected in a win rate at the roster level.
 - The "relic gain" and "drain" shares (65 to 93 per appearance) are similar across champions because they are shared by presence. Circle time is the more informative measure.
-- Zephyra's Chain Lightning (a2) is the one ability with exact same-tick damage that is high (118 per cast, 89% same-tick).
+- Abilities whose damage is (almost) entirely same-tick, so mostly exact: Auren's a3 (79 per cast, 100%), Dunmar's a1 (83, 100%) and Zephyra's Chain Lightning a2 (118, 89%, still labelled approximate in the table because it is below the 90% cut-off). All other ability damage is approximate.
 Complete tables: `docs/reports/balance/step3-analysis.txt` (E6a, E6b, E6c).
 
 ## 10. E5, E7, E8
 
-- **E5 champion x realm** (about 70 to 100 pairs per cell, about ±8 to 10 pp): the ranking holds in almost every realm. Notable cells: Dawnspire is Sorrel's weakest (28), Stillwater is Nyriel's best (39), Ironhold is Thorne's weakest (51, interval includes 50). With 49 cells, two or three would exclude 50 by chance alone, so single-cell differences are not established.
+- **E5 champion x realm** (about 70 to 100 pairs per cell, about ±8 to 10 pp): the ranking holds in almost every realm. Notable cells: Dawnspire is Sorrel's weakest (28), Stillwater is Nyriel's best (39), Ironhold is Thorne's weakest (51, interval includes 50). 42 of 49 cells exclude 50%, simply because the champions differ from 50% overall; that is not evidence of realm effects. The relevant question is whether a champion's cell differs from that champion's own pooled rate, and with intervals of about ±8 to 10 pp almost none do, so single-cell realm differences are not established.
 - **E7, player flag cleared on both teams** (same 1,204 pairs): all seven adjusted rates stay within about 3 pp of E1 (Auren 74.2, Dunmar 73.2, Nyriel 30.9). The slot-0 "player" targeting bias is not what drives the ranking.
 - **E8, Legend** (team 1 buffed in both halves of every pair): the ranking is nearly unchanged (Nyriel last again; Auren and Dunmar first), but the range compresses (Auren 62.7, Nyriel 38.6) because the buffed side wins more halves, which turns pairs into 50% splits. This is a ranking-consistency check only.
 
@@ -195,3 +195,22 @@ npm test            # 115 tests, 115 pass (109 existing + 6 new)
 ```
 
 Runs used commit `3a4e693` plus the uncommitted tool edits. Total simulation time was roughly 25 minutes on 2 CPU cores.
+
+## 14. Independent verification (review pass after Step 3)
+
+Done with `tests/tools/verify-step3-report.mjs` (new, outside `npm test`; own pair, swap, ratio and logistic code that shares nothing with `champion-audit.mjs`) plus re-runs of the existing tools:
+
+| Item | Result |
+|---|---|
+| E0 digests | Re-run: `balance-sim.mjs --seeds 30` gives `cb624939`; with `--config baseCaptureRate=2.2` gives `8c3cf954`; 630 matches each, 0 errors. |
+| Saved analysis | `--analyze docs/reports/balance/step3-raw-*.json.gz` regenerates `step3-analysis.txt` byte for byte. |
+| E1 | All seven adjusted rates, intervals, pair counts (1,204 pairs, 2,408 matches), per-seed values, team-0 win 49.3%, 0 invalid states: identical. |
+| E2a/E2b | Identical (champion x role cells, three forced-role runs). |
+| E3 | "All variants" and "excluding same-team duplicates" columns and the per-role cells reproduce; 840 complete bases, 5,880 matches. Note: the no-duplicate column re-centres on the non-duplicate variants of each base (not on all seven), which is why a naive recomputation gives slightly different values. |
+| E4 | Independent unregularised logistic fit reproduces every centred coefficient and the 49.0% side intercept. Cluster-robust intervals were not independently recomputed. |
+| E5, E6, E7, E8 | Cell values, circle shares, deaths per minute, damage, healing, shield figures, E7 and E8 tables: identical. |
+| Exact attribution share | 28.8% of ability damage is same-tick (exact); disclosed in sections 3 and 11. |
+
+Corrections made to this report in the review: the stale "nothing is committed" status, the E4 effect column (now explained and with exact conversions), the claim that Zephyra's Chain Lightning was the only mostly-exact ability, the misleading "by chance" remark about E5 cells, and the exact-share figure (28.8% rather than "about 28%"). No experiment number changed.
+
+Not verified by this pass: the simulation's per-event instrumentation beyond the E0 reconciliation checks (damage, healing and shield totals against `unit.stats`), the cluster-robust standard errors of E4, and anything about human play.
