@@ -157,7 +157,7 @@ Real iPad Safari, iPhone, Android and desktop-browser play; touch feel; frame ra
 
 # Delivery Steps
 
-###   Step 1: Deliver the audit and build a balance/pacing harness
+### ✓ Step 1: Deliver the audit and build a balance/pacing harness
 The audit findings are written up and the numbers behind them can be reproduced with a committed tool.
 
 - Turn the scratch 98-match simulation into `tests/tools/balance-sim.mjs` (outside `npm test`): capture vs timeout share, win rate per champion, realm and difficulty, ability cast counts, longest frozen-Relic stretch.
