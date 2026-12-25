@@ -11,7 +11,8 @@
  *  - Dead champions cannot hold the circle and respawn at their ward.
  */
 
-import { ARENA, TEAM_PLAYER, TEAM_ENEMY } from './arena.js';
+import { ARENA, TEAM_PLAYER, TEAM_ENEMY, getArena } from './arena.js';
+import { initRealm, updateRealm } from './realm-mechanics.js';
 import { CHAMPIONS, PLAYABLE_IDS } from '../data/champions.js';
 import { DIFFICULTIES } from '../data/progression-data.js';
 import {
@@ -42,7 +43,8 @@ export class Match {
    * @param {boolean} [opts.autopilot] let the AI also drive the player (tests / demos)
    */
   constructor(opts) {
-    this.arena = opts.arena || ARENA;
+    this.arena = opts.arena || (opts.realmId ? getArena(opts.realmId) : ARENA);
+    this.realmId = opts.realmId || (this.arena === ARENA ? 'dawnspire' : this.arena.id);
     this.config = { ...MATCH_CONFIG, ...(opts.config || {}) };
     this.difficultyId = DIFFICULTIES[opts.difficulty] ? opts.difficulty : 'warrior';
     this.difficulty = DIFFICULTIES[this.difficultyId];
@@ -65,6 +67,7 @@ export class Match {
     this.autopilot = !!opts.autopilot;
     this.setupTeams(opts);
     this.setupWards();
+    initRealm(this);
   }
 
   nextId() { return this.idCounter++; }
@@ -91,7 +94,7 @@ export class Match {
     this.player = player;
     this.units.push(player);
 
-    const allyChamps = PLAYABLE_IDS.filter((id) => id !== opts.playerChampId);
+    const allyChamps = opts.allyChamps || rng.shuffle(PLAYABLE_IDS.filter((id) => id !== opts.playerChampId)).slice(0, 2);
     const allyRoles = ['objective', 'defensive'];
     allyChamps.slice(0, 2).forEach((champId, i) => {
       const s = this.arena.spawns[0][i + 1];
@@ -100,7 +103,7 @@ export class Match {
       this.units.push(u);
     });
 
-    const enemyChamps = rng.shuffle(PLAYABLE_IDS);
+    const enemyChamps = (opts.enemyChamps || rng.shuffle(PLAYABLE_IDS)).slice(0, 3);
     const enemyRoles = rng.shuffle(['objective', 'aggressive', 'defensive']);
     enemyChamps.forEach((champId, i) => {
       const s = this.arena.spawns[1][i];
@@ -166,6 +169,7 @@ export class Match {
     resolveUnitCollisions(this);
     updateProjectiles(this, dt);
     updateZones(this, dt);
+    updateRealm(this, dt);
     this.updateRelic(dt);
     this.checkEnd();
   }
@@ -303,6 +307,7 @@ export class Match {
       reason,
       duration: this.time,
       champion: this.playerChampId,
+      realm: this.realmId,
       difficulty: this.difficultyId,
       kills: p.stats.kills,
       deaths: p.stats.deaths,
@@ -313,6 +318,7 @@ export class Match {
       captureSeconds: p.stats.captureSeconds,
       contestSeconds: p.stats.contestSeconds,
       ultimatesCast: p.stats.ultimatesCast,
+      revives: p.stats.revives,
       abilitiesCast: p.stats.abilitiesCast,
       teamKills: [this.teamStat(0, 'kills'), this.teamStat(1, 'kills')],
       attunement: [Math.round(this.relic.progress[0]), Math.round(this.relic.progress[1])],

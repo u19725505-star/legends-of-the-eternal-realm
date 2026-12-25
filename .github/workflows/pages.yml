@@ -1,10 +1,16 @@
-# Deploys the static game to GitHub Pages (free) on every push to main.
-# The site is plain HTML/CSS/JS: there is no build step, we just publish the files.
-name: Deploy to GitHub Pages
+# CI + GitHub Pages for Legends of the Eternal Realm (free, static site: no build step).
+#
+# Publishing modes (Settings -> Pages):
+#  * "Deploy from a branch" (main, / root)  <- the mode currently enabled. GitHub itself publishes every
+#    push to main ("pages build and deployment"); this workflow tests the code and then verifies the live site.
+#  * "GitHub Actions"  <- optional. Set the repository variable PAGES_MODE=actions to also run the `deploy`
+#    job below, which publishes a clean copy of the static files after the tests pass.
+name: Test and publish to GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -13,7 +19,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,12 +29,31 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Run headless test-suite
+          node-version: 24
+      - name: Install test tooling (jsdom, dev-only; the game itself has no dependencies)
+        run: npm ci --no-audit --no-fund
+      - name: Syntax and import check
+        run: npm run check
+      - name: Run test-suite (game rules, AI, realms, progression, static checks, jsdom browser flow)
         run: npm test
 
+  # Waits for GitHub's branch publishing to finish and proves every file of the game is served.
+  verify-live:
+    needs: test
+    if: github.event_name != 'pull_request' && vars.PAGES_MODE != 'actions'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Crawl the live site (index.html, CSS, favicon and every ES module)
+        run: node tests/tools/verify-live.mjs "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" --expect 'screen-realms' --retries 18 --delay 20
+
+  # Opt-in: only when Pages "Source" is set to GitHub Actions and PAGES_MODE=actions.
   deploy:
     needs: test
+    if: github.event_name != 'pull_request' && vars.PAGES_MODE == 'actions'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -36,9 +61,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-        with:
-          # Turns Pages on (source: GitHub Actions) the first time, if the token is allowed to.
-          enablement: true
       - name: Stage static site
         run: |
           mkdir _site
@@ -48,3 +70,5 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the deployed site
+        run: node tests/tools/verify-live.mjs "${{ steps.deployment.outputs.page_url }}" --expect 'screen-realms' --retries 6 --delay 10

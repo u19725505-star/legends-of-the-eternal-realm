@@ -44,7 +44,12 @@ export const COSMETICS = [
   { id: 'title_vanguard', type: 'title', name: 'Dawn Vanguard', desc: 'Reach player level 5.', color: null, unlock: { kind: 'level', value: 5 } },
   { id: 'title_relicbearer', type: 'title', name: 'Relicbearer', desc: 'Attune the Relic.', color: null, unlock: { kind: 'achievement', value: 'relic_attuned' } },
   { id: 'title_unbroken', type: 'title', name: 'The Unbroken', desc: 'Win a match without falling.', color: null, unlock: { kind: 'achievement', value: 'flawless' } },
-  { id: 'title_trinity', type: 'title', name: 'Trinity Walker', desc: 'Play every champion.', color: null, unlock: { kind: 'achievement', value: 'awakened_trio' } },
+  { id: 'title_trinity', type: 'title', name: 'Trinity Walker', desc: 'Play a match with three champions.', color: null, unlock: { kind: 'achievement', value: 'awakened_trio' } },
+  { id: 'title_sevenfold', type: 'title', name: 'Sevenfold Sworn', desc: 'Play every champion.', color: null, unlock: { kind: 'achievement', value: 'sevenfold' } },
+  { id: 'title_realmwalker', type: 'title', name: 'Realm Walker', desc: 'Win in three realms.', color: null, unlock: { kind: 'achievement', value: 'realm_walker' } },
+  { id: 'title_eternal', type: 'title', name: 'Eternal Champion', desc: 'Win in all seven realms.', color: null, unlock: { kind: 'achievement', value: 'realm_master' } },
+  { id: 'skin_stormglass', type: 'skin', name: 'Stormglass', desc: 'Crackling blue-white tint.', color: '#9fe6ff', unlock: { kind: 'achievement', value: 'realm_walker' } },
+  { id: 'trail_tide', type: 'trail', name: 'Tide Foam', desc: 'A wake of sea foam.', color: '#8ff5ea', unlock: { kind: 'achievement', value: 'sevenfold' } },
 ];
 
 export const DEFAULT_EQUIPPED = { skin: 'skin_default', trail: 'trail_none', title: 'title_awakened' };
@@ -80,6 +85,11 @@ export const ACHIEVEMENTS = [
   { id: 'legend_slain', name: 'Legend of Legends', desc: 'Win a match on Legend difficulty.', check: (p, r) => r.won && r.difficulty === 'legend' },
   { id: 'ultimate', name: 'Ultimate Power', desc: 'Cast your ultimate 3 times in one match.', check: (p, r) => r.ultimatesCast >= 3 },
   { id: 'streak3', name: 'On a Roll', desc: 'Win 3 matches in a row.', check: (p) => p.stats.bestStreak >= 3 },
+  { id: 'sevenfold', name: 'Sevenfold Oath', desc: 'Play a match with every one of the seven champions.', check: (p) => Object.values(p.mastery).filter((m) => m.matches > 0).length >= 7 },
+  { id: 'realm_walker', name: 'Realm Walker', desc: 'Win in three different realms.', check: (p) => Object.values(p.realms || {}).filter((r) => r.wins > 0).length >= 3 },
+  { id: 'realm_master', name: 'Master of the Seven', desc: 'Win in all seven realms.', check: (p) => Object.values(p.realms || {}).filter((r) => r.wins > 0).length >= 7 },
+  { id: 'resurrection', name: 'Not Today', desc: 'Revive an ally with Ilyra\'s Choir of the Deep.', check: (p, r) => r.revives >= 1 },
+  { id: 'unbreakable', name: 'Unbreakable', desc: 'Take 4,000 damage in one match and still win.', check: (p, r) => r.won && r.damageTaken >= 4000 },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -95,6 +105,7 @@ export const CHALLENGE_POOL = [
   { id: 'ch_play3', name: 'Warm Up', desc: 'Play 3 matches.', target: 3, xp: 70, metric: () => 1 },
   { id: 'ch_ult2', name: 'Unleash Power', desc: 'Cast your ultimate 2 times.', target: 2, xp: 60, metric: (r) => r.ultimatesCast },
   { id: 'ch_assist5', name: 'Team Player', desc: 'Earn 5 assists.', target: 5, xp: 70, metric: (r) => r.assists },
+  { id: 'ch_realm', name: 'Realm Wanderer', desc: 'Complete a match outside Dawnspire Reach.', target: 1, xp: 80, metric: (r) => (r.realm && r.realm !== 'dawnspire' ? 1 : 0) },
   { id: 'ch_nodeath', name: 'Untouchable', desc: 'Finish a match with no deaths.', target: 1, xp: 100, metric: (r) => (r.deaths === 0 ? 1 : 0) },
 ];
 

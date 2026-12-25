@@ -16,8 +16,10 @@ export class FxSystem {
     this.rings = [];
     this.slashes = [];
     this.floaters = [];
+    this.bolts = [];
     this.shake = 0;
     this.lowQuality = false;
+    this.shakeEnabled = true;
   }
 
   clear() {
@@ -25,10 +27,18 @@ export class FxSystem {
     this.rings.length = 0;
     this.slashes.length = 0;
     this.floaters.length = 0;
+    this.bolts.length = 0;
     this.shake = 0;
   }
 
-  addShake(v) { this.shake = Math.min(1, Math.max(this.shake, v)); }
+  addShake(v) { if (this.shakeEnabled === false) return; this.shake = Math.min(1, Math.max(this.shake, v)); }
+
+  /** Lightning polyline (world points) that fades quickly. */
+  addBolt(pts, color = '#ffffff', life = 0.22) {
+    if (!pts || pts.length < 2) return;
+    if (this.bolts.length > 16) this.bolts.shift();
+    this.bolts.push({ pts: pts.map((p) => ({ x: p.x, y: p.y })), color, life, max: life });
+  }
 
   spark(x, y, color, count = 6, speed = 160, life = 0.4, size = 3) {
     if (this.lowQuality) count = Math.ceil(count / 2);
@@ -142,6 +152,18 @@ export class FxSystem {
         case 'burst':
           this.ring(ev.zone.x, ev.zone.y, ev.zone.r, ev.zone.color, { life: 0.5, width: 7, from: 0.3 });
           this.spark(ev.zone.x, ev.zone.y, ev.zone.color, 22, 260, 0.6, 4);
+          if (ev.zone.style === 'strike') {
+            this.addBolt([{ x: ev.zone.x + 40, y: ev.zone.y - 420 }, { x: ev.zone.x, y: ev.zone.y }], '#e6f6ff');
+            if (Math.hypot(ev.zone.x - player.x, ev.zone.y - player.y) < 600) this.addShake(0.35);
+          } else if (ev.zone.style === 'vent' || ev.zone.style === 'sunburst') {
+            if (Math.hypot(ev.zone.x - player.x, ev.zone.y - player.y) < 600) this.addShake(0.3);
+          }
+          break;
+        case 'bolt':
+          this.addBolt(ev.pts, ev.color);
+          break;
+        case 'quake':
+          if (Math.hypot(ev.x - player.x, ev.y - player.y) < 700) this.addShake(ev.power || 0.4);
           break;
         case 'channelTick':
           this.ring(ev.unit.x, ev.unit.y, ev.radius, ev.color, { life: 0.25, width: 4, from: 0.3 });
@@ -169,6 +191,8 @@ export class FxSystem {
     this.rings = this.rings.filter((r) => r.life > 0);
     for (const s of this.slashes) s.life -= dt;
     this.slashes = this.slashes.filter((s) => s.life > 0);
+    for (const b of this.bolts) b.life -= dt;
+    this.bolts = this.bolts.filter((b) => b.life > 0);
     for (const f of this.floaters) { f.life -= dt; f.y += f.vy * dt; f.vy *= 0.94; }
     this.floaters = this.floaters.filter((f) => f.life > 0);
   }

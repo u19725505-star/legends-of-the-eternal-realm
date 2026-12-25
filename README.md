@@ -1,150 +1,142 @@
 # Legends of the Eternal Realm
-### Chapter I: First Awakening
+### Chapter I: First Awakening — Complete Edition
 
-An original fantasy action-strategy game that runs directly in your browser. Pick a champion, lead your team into the
-Observatory of First Light and **capture and defend the Astral Relic** against the Hollow Court.
+An original fantasy action-strategy game for the browser. Pick one of **seven champions**, choose one of **seven realms**
+and fight a 3 v 3 battle for the **Astral Relic**. Built with HTML5 Canvas 2D and plain JavaScript ES modules: no
+frameworks, no backend, no paid services, no purchases — free to build, host and play.
 
 **Play:** https://u19725505-star.github.io/legends-of-the-eternal-realm/
 
-Free, no accounts, no purchases, no tracking. Built with HTML5, CSS3, JavaScript ES modules and Canvas 2D — no
-frameworks, no build step, no backend. Progress is stored only in your browser (LocalStorage).
-
-> **Status:** first playable release. Automated and simulated-browser tests pass; it has **not yet been tested on
-> real iPad/iPhone/Android hardware** (see [docs/TEST_PLAN.md](docs/TEST_PLAN.md)). Screenshots are not included because
-> none were captured from a real browser.
-
----
+> All characters, lore, art (drawn procedurally on canvas), sounds (synthesised with WebAudio) and interfaces are original.
+> The game takes broad inspiration from the engagement loops of champion-based action games without copying any of them.
 
 ## Story
 
-The Eternal Realm is seven worlds braided around a single heart of light: the **Eternal Core**. Then came the
-**First Fracture**. The Core cracked, the realms drifted, and the seven factions began to quarrel over what should be done
-with the power spilling from the wound — seal it, hide it, heal it, forge it, study it, sing to it, or simply hold it.
+The Eternal Realm is seven worlds braided around a single heart of light: the **Eternal Core**. The **First Fracture** cracked it,
+the realms drifted, and seven factions now quarrel over what to do with the power spilling out: seal it (Dawn Vigil), hide it (Moonveil Circle),
+let it heal the world (Rootbound Wardens), forge it into a weapon (Ember Concord), study it (Tempest Conclave), sing it back to harmony
+(Choir of Still Water) or simply hold it (Ironhold Bastion). Shards of the Core — **Astral Relics** — hover in every realm, and the
+**Hollow Court**, those emptied by the Fracture, drains them dry. You are a newly awakened champion.
 
-You awaken as a new champion in **Dawnspire Reach**. In the shattered orrery of the **Observatory of First Light** an
-**Astral Relic** — a shard of the Core — still hovers. The **Hollow Court**, people emptied by the Fracture, have come to
-drain it. Chapter I is the first of seven realms; the architecture is built for the rest.
+## Gameplay overview
 
-## Gameplay overview — ASTRAL RELIC: Capture and Defend
+- **Mode: Astral Relic — Capture and Defend (3 v 3).** You and two AI allies against three AI champions.
+- Stand in the Relic circle with no enemy inside to attune it; reach **100 %** to win. Both teams inside = contested. At 6:00 the higher
+  attunement wins; ties are broken by kills, then damage. Kills otherwise clear the circle and buy time. Dead champions respawn at their ward.
+- Opponents use the same cooldowns and crowd control as you, in three roles (objective, aggressive, defensive), retreat when hurt,
+  avoid hazards and dodge telegraphed attacks. Three difficulties: Initiate, Warrior, Legend.
+- A guided **tutorial** teaches movement, the Relic, attacks, abilities and the ultimate.
 
-* 3 v 3 top-down arena combat: you and two AI allies against three AI Hollow Court champions.
-* Stand in the **Relic circle** with no enemy inside to attune the Relic (more champions = faster). Both teams inside =
-  **contested**. Reach **100 %** to win; if time (6:00) runs out the higher attunement wins.
-* **Kills never win the match** — they clear the circle and buy tempo. Fallen champions respawn at their ward after a few
-  seconds; wards heal friends and scorch intruders.
-* Three difficulty levels (Initiate, Warrior, Legend) tune only the *enemy* team.
+### Seven champions (all playable)
 
-## Champions
+| Champion | Role | Identity |
+| --- | --- | --- |
+| **Auren** — Dawnwarden | Guardian | Shields, stuns, holds the Relic |
+| **Nyriel** — Moonlit Edge | Assassin | Blink, burst, vanish |
+| **Thorne** — Rootbound Keeper | Warden | Roots, thorns, healing |
+| **Sorrel Vance** — Cinder Marksman | Ranged Damage | Longest reach, burn, traps, Pyre Salvo |
+| **Zephyra Voss** — Stormbinder | Elemental Mage | Chill → Shock → Burn combos, storm ultimate |
+| **Ilyra** — Tidesinger | Support | Heals, pulls, shields, **revives a fallen ally** |
+| **Dunmar Holdfast** — Hearthforged Colossus | Heavy Frontline | Tempered Plate armour, grapple, leap-slam |
 
-| Champion | Role | Playable | Identity |
-| --- | --- | --- | --- |
-| **Auren — Dawnwarden** | Guardian | ✅ | Shields allies, stuns on contact, holds the circle |
-| **Nyriel — Moonlit Edge** | Assassin | ✅ | Blink, stealth, burst; ultimate teleports and shreds a target |
-| **Thorne — Rootbound Keeper** | Warden | ✅ | Roots, briars and healing; turns the circle into a thicket |
-| Sorrel Vance — Cinder Marksman | Ranged damage | designed only | Long-range fire |
-| Zephyra Voss — Stormbinder | Elemental mage | designed only | Combo elements |
-| Ilyra — Tidesinger | Support | designed only | Shields and revive |
-| Dunmar Holdfast — Hearthforged Colossus | Heavy frontline | designed only | Armour and leaps |
+Full kits: [`docs/CHAMPION_ROSTER.md`](docs/CHAMPION_ROSTER.md).
 
-Each playable champion has a basic attack, three abilities, an ultimate, stats, cooldowns and movement characteristics.
-Full details: [docs/CHAMPION_ROSTER.md](docs/CHAMPION_ROSTER.md). The four unfinished champions are shown as "Awakening
-soon" and cannot be selected.
+### Seven realms (all playable, each with its own rule)
+
+| Realm | Mechanic |
+| --- | --- |
+| Dawnspire Reach | **Sunburst Pulse** — the Relic periodically hurls everyone out of the circle |
+| Moonveil Marches | **Moonmist** — mist banks cloak champions until they attack |
+| Rootbound Wilds | **Overgrowth** — slowing brambles, healing blooms |
+| Cinderfall Expanse | **Molten Pools** — lava that burns and cuts the lanes |
+| Stormcrown Peaks | **Lightning Storm** — telegraphed strikes that stun both teams |
+| Stillwater Deep | **Tidal Currents** — swirls and streams carry champions |
+| Ironhold Deeps | **Forge Vents** — telegraphed eruptions with knock-back, dense walls |
+
+Design details: [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
 
 ## Controls
 
 | | Desktop | Touch (iPad / phone) |
 | --- | --- | --- |
-| Move | `W A S D` / arrow keys | Drag on the left half (floating joystick) |
-| Aim | Mouse | Auto-aim at the nearest enemy; drag from a button to aim manually |
-| Basic attack | Left click / `Space` (hold) | Hold the big attack button |
-| Abilities | `Q` `E` `F` (or `1` `2` `3`), right-click = 2nd ability | Tap an ability button (drag to aim) |
-| Ultimate | `R` (or `4`) | Orange ultimate button |
-| Pause | `Esc` / `P` | Pause button (the game also auto-pauses when you leave the tab) |
+| Move | `W A S D` / arrows | drag on the left side (floating joystick) |
+| Aim | mouse | auto-aims at the nearest enemy; drag from a button to aim manually |
+| Basic attack | left click / `Space` (hold) | hold the big attack button |
+| Abilities | `Q` `E` `F` (or `1` `2` `3`) | tap the ability buttons |
+| Ultimate | `R` (or `4`) | the glowing top button |
+| Pause | `Esc` / `P` | pause button (also auto-pauses when you leave the tab) |
 
-Scrolling, pinch-zoom and text selection are only blocked while a match is running; menus behave normally.
+Zoom, scrolling and text selection are blocked only while a match is running.
 
 ## Features
 
-* Seven designed champions, three fully playable, with distinct procedural silhouettes and animations.
-* A real objective mode: capture, contest, drain, time-out rules, respawns, results screen with statistics.
-* Role-based AI (objective / aggressive / defensive) with target selection, retreat, steering and ability use.
-* Combat systems: cones, projectiles, zones, dashes, blinks, channels, shields, healing, stun/root/slow, knock-back, stealth.
-* Procedural Canvas 2D art: atmospheric arena, cracked orrery, glowing Relic, spell effects, particles, screen shake, minimap.
-* Procedural WebAudio sound effects and ambience (no audio files).
-* Local progression: profile, XP/levels, champion mastery, match history, statistics, 12 achievements, daily challenges,
-  unlockable cosmetics (tint / footstep trail / title) — visual only.
-* Versioned, migration-ready LocalStorage save with corruption backup and in-memory fallback.
-* Lore codex with the seven realms, seven factions and the Hollow Court.
+- Title screen, realm select (live previews), champion select with full ability descriptions, realm introductions, loading tips.
+- HUD: health, shields, status effects, cooldown rings, objective bars, timer, score, minimap, relic pointer, announcer, respawn timer.
+- Pause menu, victory / defeat presentation, results with scoreboard and XP breakdown.
+- **Progression** (local, versioned LocalStorage): profile, XP/levels, mastery for all seven champions, 17 achievements, daily challenges,
+  cosmetic tints/trails/titles (visual only), match history, per-realm records, Lore Codex that unlocks realm chronicles as you visit them.
+- **Settings:** master / effects / ambience volume, mute, visual-effects quality (Auto/High/Low), screen shake, default difficulty,
+  save export / import, backup restore, reset.
+- Save migration (v1 → v2) and recovery from corrupt data.
+- Procedural art and effects, synthesised audio with a different ambience per realm, responsive layouts for desktop, iPad and phones (landscape recommended).
 
 ## Technical architecture
 
-Plain ES modules, no dependencies. The simulation (`js/game/`) is pure JavaScript with no DOM access and is unit-tested in
-Node; rendering, audio, input and UI are separate modules that consume simulation events.
-
-```
-index.html · css/style.css · assets/favicon.svg
-js/main.js                game loop, navigation, lifecycle
-js/core/    util · storage · input · audio
-js/data/    champions · lore · progression-data
-js/game/    arena · combat · abilities · ai · match        (pure simulation)
-js/systems/ progression
-js/render/  renderer · champion-art · fx
-js/ui/      ui (screens + HUD)
-tests/      node:test suites, jsdom smoke test, render tool
-docs/       design, architecture, test plan, roster
-```
-
-See [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) and [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
+Pure-simulation `game/` modules (no DOM, run in Node), data-driven `data/` (champions, realms, lore, progression), `render/` (Canvas 2D),
+`ui/` (DOM screens), `core/` (input, audio, storage) and `main.js` wiring. See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md).
 
 ## Run locally
-
-ES modules need an HTTP server (opening `index.html` via `file://` is blocked by browsers):
 
 ```bash
 git clone https://github.com/u19725505-star/legends-of-the-eternal-realm.git
 cd legends-of-the-eternal-realm
-python3 -m http.server 8080      # or: npm start / npx serve
-# open http://localhost:8080
+npm start            # python3 -m http.server 8080  ->  http://localhost:8080
 ```
 
-### Tests
+ES modules require HTTP (opening `index.html` from `file://` will not work). Any static server works.
 
 ```bash
-npm test                          # Node >= 20; no install needed for the core suites
-npm install --no-save jsdom       # optional: enables the simulated-browser smoke test
+npm ci               # dev-only tooling (jsdom) for the browser-flow test; the game has no dependencies
+npm run check        # syntax + import check
+npm test             # 94 tests (needs Node >= 22.22)
 ```
 
-## Deploy to GitHub Pages
+Append `?debug` to the URL to expose `window.__eternalRealm` for experiments.
 
-The repository deploys itself with GitHub Actions (`.github/workflows/pages.yml`): every push to `main` runs the tests and
-publishes `index.html`, `css/`, `js/` and `assets/`.
+## GitHub Pages deployment
 
-1. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Push to `main` (or run the workflow manually from the **Actions** tab).
-3. The game appears at `https://<user>.github.io/legends-of-the-eternal-realm/`.
+The site is plain static files at the repository root with relative paths, so it runs from the project sub-path.
 
-All asset paths are relative, so the site works from the project sub-path. A `.nojekyll` file disables Jekyll processing.
-Alternative without Actions: Settings → Pages → *Deploy from a branch* → `main` / `(root)`.
+1. **Branch mode (currently enabled):** Settings → Pages → *Deploy from a branch* → `main` / `(root)`. Every push to `main` is published by GitHub.
+2. **Actions mode (optional):** Settings → Pages → Source: *GitHub Actions*, then create the repository variable `PAGES_MODE` = `actions`.
+   The `deploy` job in `.github/workflows/pages.yml` then publishes `index.html`, `css`, `js`, `assets` after the tests pass.
+
+On every push the workflow runs `npm run check` and `npm test`, then (branch mode) `tests/tools/verify-live.mjs` fetches the live site and every
+module it imports. See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment).
+
+## Testing — what was and was not verified
+
+- **Automated (94 tests):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
+  Relic capture/contest/drain, win/loss, respawn, progression, save migration, tutorial, static consistency and a simulated-browser (jsdom) walk through the whole UI.
+- **Rendering:** the real renderer was run on a real canvas implementation and the output inspected (not committed).
+- **Not tested:** real iPad Safari, iPhone, Android or desktop browsers, real-device performance and audio, human-played balance.
+  The checklist is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). No screenshots are included because none were taken in a real browser.
 
 ## Known limitations
 
-* **Not verified on real iPad/iPhone/Android devices** — see the manual checklist in `docs/TEST_PLAN.md`.
-* Balance comes from AI-vs-AI simulation, not from human playtesting; AI is heuristic and can be exploited.
-* Only one realm, one arena and one mode. Four champions are design documents only.
-* All art is procedural; there are no hand-made sprites. Audio is synthesised and intentionally simple.
-* Portrait orientation on phones works but is cramped (a hint asks you to rotate).
-* Safari may purge LocalStorage for sites not visited for ~7 days; progress is local-only by design (no cloud save).
-* No gamepad support, no online or local multiplayer.
+- Single-player only (no online play, accounts or leaderboards — by design).
+- Balance comes from AI-vs-AI simulation (sturdy melee champions are favoured; roughly 35–68 % win rates). It has not been tuned by human play.
+- Not tested on real devices; very old browsers without ES modules/Canvas 2D are unsupported. Large arenas use a big cached canvas, which should be fine on
+  recent iPads but is unmeasured on low-memory devices (Low effects mode is available).
+- Touch auto-aim for point abilities targets the nearest enemy; use drag-to-aim for precise placement.
+- Audio is synthesised and intentionally simple; there is no music score.
+- No gamepad support.
 
 ## Roadmap
 
-1. Real-device QA pass and tuning (touch sizes, performance, balance).
-2. Implement Sorrel, Zephyra, Ilyra and Dunmar.
-3. Chapter II: Moonveil Marches arena, new objective variants and bosses.
-4. Accessibility: colour-blind palettes, adjustable aim assist, larger HUD option.
-5. Optional cosmetic expansion (cosmetic-only; never pay-to-win).
+Further chapters and factions, new champions beyond the first seven, additional modes, gamepad support, a music score, accessibility options
+(colour-blind palettes, reduced-effects presets) and real-device tuning.
 
-## License & originality
+## Credits & licence
 
-Source code: MIT. All characters, names, lore, artwork, audio and UI are original to this project; no third-party assets
-are used.
+Design, code and procedural art: original. MIT licence — see [`LICENSE`](LICENSE).

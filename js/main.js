@@ -6,7 +6,9 @@
 
 import { CHAMPIONS, PLAYABLE_IDS } from './data/champions.js';
 import { DIFFICULTIES } from './data/progression-data.js';
-import { ARENA } from './game/arena.js';
+import { REALM_IDS, getRealm } from './data/realms.js';
+import { TUTORIAL_STEPS, TutorialTracker } from './data/tutorial.js';
+import { ARENA, getArena } from './game/arena.js';
 import { Match } from './game/match.js';
 import { Progression } from './systems/progression.js';
 import { AudioManager } from './core/audio.js';
@@ -14,7 +16,8 @@ import { InputManager } from './core/input.js';
 import { FxSystem } from './render/fx.js';
 import { Renderer } from './render/renderer.js';
 import {
-  Hud, ScreenManager, el, renderCodex, renderIntro, renderProfile, renderResults, renderSelect, renderSoundButtons, renderTitle,
+  Hud, ScreenManager, el, renderCodex, renderIntro, renderProfile, renderRealms, renderResults, renderSelect, renderSettings,
+  renderSoundButtons, renderTitle,
 } from './ui/ui.js';
 
 const STEP = 1 / 60;
@@ -27,11 +30,16 @@ class Game {
     this.selection = {
       champ: PLAYABLE_IDS.includes(s.lastChampion) ? s.lastChampion : PLAYABLE_IDS[0],
       difficulty: DIFFICULTIES[s.difficulty] ? s.difficulty : 'warrior',
+      realm: REALM_IDS.includes(s.lastRealm) ? s.lastRealm : REALM_IDS[0],
     };
+    this.tutorial = null; // TutorialTracker while the training match is running
+    this.codexTab = 'story';
 
     this.audio = new AudioManager();
     this.audio.muted = !!s.muted;
     this.audio.volume = typeof s.volume === 'number' ? s.volume : 0.7;
+    this.audio.sfxVolume = typeof s.sfxVolume === 'number' ? s.sfxVolume : 1;
+    this.audio.ambientVolume = typeof s.ambientVolume === 'number' ? s.ambientVolume : 0.6;
 
     this.canvas = el('game-canvas');
     this.renderer = new Renderer(this.canvas, ARENA);
@@ -56,9 +64,10 @@ class Game {
 
     this.bindUi();
     this.bindGlobalGuards();
+    this.applyQualitySettings();
     if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 
-    renderTitle(this.prog);
+    this.refreshTitle();
     renderSoundButtons(this.audio.muted);
     this.screens.show('title');
     requestAnimationFrame((t) => this.frame(t));
@@ -68,15 +77,21 @@ class Game {
 
   bindUi() {
     const actions = {
-      play: () => this.goSelect(),
+      play: () => this.goRealms(),
       'back-title': () => this.goTitle(),
-      codex: () => { renderCodex(); this.screens.show('codex'); },
+      codex: () => { renderCodex(this.prog, this.codexTab); this.screens.show('codex'); },
+      'codex-tab': (t) => { this.codexTab = t.dataset.tab; renderCodex(this.prog, this.codexTab); },
       profile: () => { renderProfile(this.prog); this.screens.show('profile'); },
       howto: () => this.screens.show('howto'),
+      settings: () => { renderSettings(this.prog); this.screens.show('settings'); },
       'toggle-sound': () => this.toggleSound(),
+      'select-realm': (t) => { this.selection.realm = t.dataset.realm; renderRealms(this.prog, this.selection); },
+      'to-realms': () => this.goRealms(),
       'select-champ': (t) => { this.selection.champ = t.dataset.champ; renderSelect(this.prog, this.selection); },
       'set-diff': (t) => { this.selection.difficulty = t.dataset.diff; renderSelect(this.prog, this.selection); },
-      'to-intro': () => { renderIntro(this.selection.champ, this.selection.difficulty); this.screens.show('intro'); },
+      'to-intro': () => this.goIntro(false),
+      tutorial: () => this.startTutorial(),
+      'skip-tutorial': () => this.endTutorial(true),
       'to-select': () => this.goSelect(),
       'start-match': () => this.startMatch(),
       'play-again': () => this.startMatch(),
@@ -85,12 +100,28 @@ class Game {
       restart: () => { this.hidePause(); this.startMatch(); },
       forfeit: () => this.forfeit(),
       equip: (t) => { if (this.prog.equip(t.dataset.cosmetic)) { renderProfile(this.prog); } },
-      'save-name': () => { this.prog.setName(el('name-input').value); renderProfile(this.prog); renderTitle(this.prog); },
+      'save-name': () => { this.prog.setName(el('name-input').value); renderProfile(this.prog); this.refreshTitle(); },
+      'set-quality': (t) => { this.prog.updateSettings({ quality: t.dataset.quality }); this.applyQualitySettings(); renderSettings(this.prog); },
+      'set-shake': (t) => { this.prog.updateSettings({ screenShake: t.dataset.shake === 'on' }); this.applyQualitySettings(); renderSettings(this.prog); },
+      'set-default-diff': (t) => { this.selection.difficulty = t.dataset.diff; this.prog.updateSettings({ difficulty: t.dataset.diff }); renderSettings(this.prog); },
+      'export-save': () => { el('save-text').value = this.prog.store.exportText(); el('save-text').select(); renderSettings(this.prog, 'Save exported. Copy the text and keep it somewhere safe.'); },
+      'import-save': () => {
+        const r = this.prog.store.importText(el('save-text').value);
+        if (r.ok) { this.prog.ensureChallenges(); this.reloadSettingsFromSave(); renderSettings(this.prog, 'Save imported successfully.'); this.refreshTitle(); }
+        else renderSettings(this.prog, `Could not import: ${r.error}`);
+      },
+      'restore-backup': () => {
+        const r = this.prog.store.restoreBackup();
+        if (r.ok) { this.prog.ensureChallenges(); this.reloadSettingsFromSave(); renderSettings(this.prog, 'Backup restored.'); this.refreshTitle(); }
+        else renderSettings(this.prog, `Could not restore: ${r.error}`);
+      },
       'reset-progress': () => {
         if (window.confirm('Erase all progress on this device? This cannot be undone.')) {
           this.prog.resetAll();
-          renderProfile(this.prog);
-          renderTitle(this.prog);
+          this.reloadSettingsFromSave();
+          if (this.screens.current === 'settings') renderSettings(this.prog, 'All progress erased.');
+          else renderProfile(this.prog);
+          this.refreshTitle();
         }
       },
     };
@@ -102,6 +133,15 @@ class Game {
       const fn = actions[t.dataset.action];
       if (fn) fn(t);
     });
+    const slider = (id, apply, key) => el(id).addEventListener('input', (e) => {
+      const v = Number(e.target.value) / 100;
+      apply(v);
+      this.prog.updateSettings({ [key]: v });
+      this.audio.unlock();
+    });
+    slider('set-volume', (v) => this.audio.setVolume(v), 'volume');
+    slider('set-sfx', (v) => { this.audio.setSfxVolume(v); this.audio.play('hit'); }, 'sfxVolume');
+    slider('set-ambient', (v) => this.audio.setAmbientVolume(v), 'ambientVolume');
     // Browsers require a gesture before audio can start (iOS Safari especially).
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock, { passive: true });
@@ -150,14 +190,63 @@ class Game {
 
   goTitle() {
     this.endMatchView();
-    renderTitle(this.prog);
+    this.refreshTitle();
     this.screens.show('title');
+  }
+
+  refreshTitle() {
+    renderTitle(this.prog);
+    el('btn-tutorial').textContent = this.prog.settings.tutorialDone ? 'Tutorial' : 'Tutorial ★ Start here';
+  }
+
+  goRealms() {
+    this.endMatchView();
+    renderRealms(this.prog, this.selection);
+    this.screens.show('realms');
   }
 
   goSelect() {
     this.endMatchView();
     renderSelect(this.prog, this.selection);
     this.screens.show('select');
+  }
+
+  goIntro(tutorial) {
+    this.pendingTutorial = tutorial;
+    renderIntro(this.selection.realm, this.selection.champ, this.selection.difficulty, tutorial);
+    el('btn-start-match').textContent = tutorial ? 'Begin Training' : 'Enter the Arena';
+    this.screens.show('intro');
+  }
+
+  /** Guided first match: Dawnspire Reach, Auren, gentle opposition. */
+  startTutorial() {
+    this.selection.realm = 'dawnspire';
+    this.selection.champ = 'auren';
+    this.selection.difficulty = 'initiate';
+    this.goIntro(true);
+  }
+
+  /** Re-applies audio, quality and screen-shake preferences from the save. */
+  applyQualitySettings() {
+    const s = this.prog.settings;
+    const q = s.quality || 'auto';
+    const weak = q === 'auto' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches && (navigator.hardwareConcurrency || 8) <= 4;
+    this.renderer.lowQuality = q === 'low' || weak;
+    this.fx.lowQuality = this.renderer.lowQuality;
+    this.fx.shakeEnabled = s.screenShake !== false;
+  }
+
+  reloadSettingsFromSave() {
+    const s = this.prog.settings;
+    this.audio.setVolume(typeof s.volume === 'number' ? s.volume : 0.7);
+    this.audio.setSfxVolume(typeof s.sfxVolume === 'number' ? s.sfxVolume : 1);
+    this.audio.setAmbientVolume(typeof s.ambientVolume === 'number' ? s.ambientVolume : 0.6);
+    this.audio.setMuted(!!s.muted);
+    renderSoundButtons(this.audio.muted);
+    if (PLAYABLE_IDS.includes(s.lastChampion)) this.selection.champ = s.lastChampion;
+    if (DIFFICULTIES[s.difficulty]) this.selection.difficulty = s.difficulty;
+    if (REALM_IDS.includes(s.lastRealm)) this.selection.realm = s.lastRealm;
+    this.applyQualitySettings();
   }
 
   toggleSound() {
@@ -174,6 +263,8 @@ class Game {
     el('hud').classList.add('hidden');
     el('verdict').classList.add('hidden');
     el('joystick').classList.remove('active');
+    el('tutorial-hint').classList.add('hidden');
+    this.tutorial = null;
     document.body.classList.remove('playing');
     document.body.classList.add('menu-mode');
     this.audio.stopAmbient();
@@ -184,17 +275,26 @@ class Game {
   /* ---------------- match lifecycle ---------------- */
 
   startMatch() {
-    this.prog.updateSettings({ lastChampion: this.selection.champ, difficulty: this.selection.difficulty });
+    const tutorial = !!this.pendingTutorial;
+    this.pendingTutorial = false;
+    // The tutorial always uses its own setup and must not overwrite the player's preferences.
+    if (!tutorial) this.prog.updateSettings({ lastChampion: this.selection.champ, difficulty: this.selection.difficulty, lastRealm: this.selection.realm });
+    const realm = getRealm(this.selection.realm);
+    this.prog.discoverRealm(realm.id);
+    this.renderer.setArena(getArena(realm.id));
     this.renderer.resize();
     this.match = new Match({
       playerChampId: this.selection.champ,
+      realmId: realm.id,
       difficulty: this.selection.difficulty,
       cosmetics: this.prog.matchCosmetics(),
     });
     this.fx.clear();
-    this.fx.lowQuality = this.renderer.lowQuality;
+    this.applyQualitySettings();
     this.renderer.updateCamera(this.match, 0, true);
-    this.hud.setup(CHAMPIONS[this.selection.champ]);
+    this.hud.setup(CHAMPIONS[this.selection.champ], realm);
+    this.tutorial = tutorial ? new TutorialTracker(this.match) : null;
+    this.showTutorialStep();
     this.screens.show(null);
     el('hud').classList.remove('hidden');
     el('verdict').classList.add('hidden');
@@ -210,7 +310,30 @@ class Game {
     this.lastCount = 99;
     this.last = performance.now();
     this.audio.unlock();
-    this.audio.startAmbient();
+    this.audio.startAmbient(realm.id);
+  }
+
+  /* ---------------- tutorial ---------------- */
+
+  showTutorialStep() {
+    const box = el('tutorial-hint');
+    const t = this.tutorial;
+    if (!t || !t.step) { box.classList.add('hidden'); return; }
+    const step = t.step;
+    const touch = document.body.classList.contains('touch');
+    box.classList.remove('hidden', 'done');
+    el('tutorial-step').textContent = `Training · step ${t.index + 1} of ${TUTORIAL_STEPS.length}`;
+    el('tutorial-title').textContent = step.title;
+    el('tutorial-text').textContent = touch ? step.touch : step.keys;
+    if (step.id === 'finish') box.classList.add('done');
+  }
+
+  /** Marks the tutorial as done (completed or skipped) and hides the hint. */
+  endTutorial(skipped) {
+    this.tutorial = null;
+    el('tutorial-hint').classList.add('hidden');
+    this.prog.updateSettings({ tutorialDone: true });
+    if (skipped) this.hud.announce('Tutorial skipped — good luck!', 'good');
   }
 
   togglePause() {
@@ -350,6 +473,12 @@ class Game {
 
     const cos = m.player.cosmetics;
     if (m.player.alive && cos && cos.trailColor) this.fx.trail(m.player, cos.trailColor);
+    if (this.tutorial && m.state === 'running') {
+      if (this.tutorial.update(m, dt)) {
+        if (this.tutorial.complete) this.endTutorial(false);
+        else this.showTutorialStep();
+      }
+    }
     this.fx.update(dt);
     this.renderer.render(m, this.fx, dt);
     this.hud.update(m, dt);

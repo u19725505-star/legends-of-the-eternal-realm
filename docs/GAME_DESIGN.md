@@ -1,108 +1,83 @@
-# Game Design — Legends of the Eternal Realm: Chapter I, First Awakening
+# Game Design — Legends of the Eternal Realm: First Awakening (Complete Edition)
 
-## 1. Pillars
+## Pillars
 
-1. **Objective over kills.** The Astral Relic decides the match. Eliminations create space and tempo; they never end it.
-2. **Readable action.** Large telegraphs, short cooldowns, clear status indicators, three champions that feel different in seconds.
-3. **Accessible and replayable.** Five-minute-or-less matches, touch-first controls, local progression, daily challenges.
-4. **Original, fair and free.** No purchases, no accounts, cosmetics never change combat.
+1. **The Relic decides the match.** Kills never end a match; they only clear the circle and buy time.
+2. **Seven champions, seven roles.** Every champion changes how the same objective is fought over.
+3. **Seven realms, seven rules.** Each realm adds one readable hazard or terrain rule on top of the same engine.
+4. **Readable combat.** Every dangerous effect is telegraphed; cooldowns, shields and statuses are always visible.
+5. **Honest progression.** Local only, no accounts, no purchases; cosmetics never touch combat.
 
-Inspiration: the broad structure of champion-based mobile arena games (role-based champions, objectives, ultimate
-abilities). Nothing is copied — names, lore, abilities, art, UI and audio are original.
+## Mode: Astral Relic — Capture and Defend (3 v 3)
 
-## 2. World
+- You and two AI allies (Dawnbound) face three hollowed AI champions (the Hollow Court).
+- The Relic circle sits at the arena centre. A team with living champions inside and **no enemy inside** attunes the Relic
+  (2.2 %/s for one champion, +45 % per additional champion) while the other team's attunement drains faster (×1.2).
+- Both teams inside = **contested**; nothing changes. An empty circle slowly decays attunement (0.6 %/s).
+- **100 % wins immediately.** At 6:00 the higher attunement wins; ties fall back to kills, then damage.
+- Dead champions cannot capture. They respawn at their ward after 5–10 s with 2 s of invulnerability.
+- Ward fountains heal friends (15 %/s) and burn intruders (160 dps).
+- Difficulty: **Initiate** (slow reactions, 80 % damage), **Warrior** (balanced), **Legend** (fast, 112 % damage and health). XP scales 0.8× / 1× / 1.3×.
 
-The Eternal Realm is seven worlds braided around the **Eternal Core**. The **First Fracture** cracked the Core; seven
-factions now disagree about what to do with the spilling power. The **Hollow Court** — people emptied by the Fracture —
-drains Relics (shards of the Core) in every realm.
+## The seven realms
 
-| Realm | Faction (creed) | Status |
-| --- | --- | --- |
-| Dawnspire Reach | Dawn Vigil (seal and guard) | **Playable (Chapter I)** |
-| Moonveil Marches | Moonveil Circle (hide it) | Future |
-| Rootbound Wilds | Rootbound Wardens (let it heal) | Future |
-| Cinderfall Expanse | Ember Concord (forge a weapon) | Future |
-| Stormcrown Peaks | Tempest Conclave (study first) | Future |
-| Stillwater Deep | Choir of Still Water (sing it to harmony) | Future |
-| Ironhold Deeps | Ironhold Bastion (whoever holds it owns it) | Future |
+Every arena is symmetric (mirror or 180° rotation) so neither side has an advantage. Layouts are data in `js/data/realms.js`.
 
-Chapter I takes place at the **Observatory of First Light**: a shattered orrery whose frozen planets orbit a hovering
-Astral Relic; golden fault lines (the Fracture) run through the floor; torn Dawn Vigil banners hang from the rim.
-The player is a newly awakened champion fighting alongside two allies against three Hollow Court champions.
+| Realm | Arena | Visual identity | Signature mechanic |
+| --- | --- | --- | --- |
+| **Dawnspire Reach** | Observatory of First Light | Golden orrery platform in a violet star-field, frozen planets, glowing fault lines, torn banners | **Sunburst Pulse** — every 40 s (first at 30 s) the Relic flares after a warning ring and hurls every champion out of the circle. Leaders must re-take the ground. |
+| **Moonveil Marches** | The Silvermere Glade | Round glade of blue-violet moss under a huge pale moon, mist banks, rune-carved standing stones | **Moonmist** — champions in mist banks are cloaked from enemies until they attack or cast; the AI cannot target them from afar. |
+| **Rootbound Wilds** | The Heartwood Grove | Mossy floor, giant roots and tree trunks, thorn thickets, glowing bloom pads, drifting spores | **Overgrowth** — brambles slow everyone 30 %; blooms beside the Relic heal 4 % max HP/s. |
+| **Cinderfall Expanse** | The Emberforge Causeway | Basalt hex plates with glowing cracks, bubbling lava pools, obsidian shards, falling ash | **Molten Pools** — lava deals 48 dps to anyone inside, gives no kill credit, and AI steers around it. |
+| **Stormcrown Peaks** | The Thunderspire Crown | Compact storm-glass island in a thundercloud sea, crystal spires, conduit lines to the Relic | **Lightning Storm** — a strike every ~5 s, shown by a ring for 1.3 s, then 85 damage + 0.7 s stun to **everyone** inside (both teams). |
+| **Stillwater Deep** | The Hymn Reef | Sunken amphitheatre, coral, light shafts, caustics, flowing current arrows | **Tidal Currents** — two swirls circulate champions around the reef; straight tide-streams drag along the flanks. |
+| **Ironhold Deeps** | The Hearthforge Foundry | Riveted iron plates, grate vents, anvil columns, heat seams, sparks and steam | **Forge Vents** — four vents erupt every 9 s after a 1.5 s warning: 70 damage and a strong knock-back. Dense walls make fights close. |
 
-## 3. Mode: ASTRAL RELIC — Capture and Defend
+All realms are open from the start; nothing is locked. Each realm has a lore chronicle (revealed in the Lore Codex after the first
+visit), environmental storytelling lines shown on the intro screen, its own ambient soundscape and a home champion/faction.
 
-* **Teams:** 3 v 3. Player + two AI allies (the other two champions) vs. three AI Hollow Court champions.
-* **Arena:** 2200 × 1400 units, mirrored. Twelve pillars block movement and projectiles. A ward fountain at each end.
-* **The circle:** radius 175 around the Relic.
-* **Attunement:** each team has a 0–100 % meter.
-  * Only your champions inside → your meter rises at **2.2 %/s** (+45 % per extra champion) and the opposing meter drains at 1.2× that rate.
-  * Both teams inside → **contested**: nothing changes.
-  * Nobody inside → both meters slowly decay (0.6 %/s).
-* **Win:** reach 100 % (immediate). **Time-out (6:00):** higher attunement wins; ties break on champions defeated, then damage.
-* **Defeat:** the Hollow Court reaches 100 % or wins the time-out. Forfeit counts as a defeat.
-* **Death:** a defeated champion cannot capture or contest, respawns at its ward after 5 s (growing to 10 s over the match)
-  with full health, half-reset cooldowns and 2 s of invulnerability. AI champions behave identically.
-* **Wards:** heal friendly champions 15 % max health per second and burn intruders for 160 damage per second — a safe
-  retreat and a deterrent against base-camping.
+## The seven champions
 
-Why it works: a single champion can win alone if the circle is empty of enemies, but the faster three-champion capture
-and the drain mechanic push teams to fight *for* the circle, retreat when hurt, and re-contest after respawns.
+See `docs/CHAMPION_ROSTER.md` for stats and kits. Roles: Guardian, Assassin, Warden, Ranged Damage, Elemental Mage, Support
+and Heavy Frontline. Team composition is random for allies and enemies (the player's pick is fixed), so each match mixes roles.
 
-## 4. Combat
+## Crowd control and statuses
 
-* Top-down, real-time. Movement speed differs per champion (205–265).
-* **Basic attack:** held to repeat. Melee attacks hit a cone; ranged attacks fire projectiles.
-* **Abilities:** three per champion plus an ultimate; all have cooldowns shown on the HUD with a numeric countdown.
-* **Status effects:** stun (no action), root (no movement), slow (capped at 60 %), haste, damage reduction, shields,
-  heal-over-time, stealth, empower, invulnerability. Shields absorb before health.
-* **Knockback / dashes / blinks / channels** are supported; pillars stop projectiles, blinks and dashes.
-* **Kill credit:** killing blow = kill; anyone who damaged the victim within 6 s gets an assist.
-* **Feedback:** floating numbers, hit sparks, screen shake on heavy damage, ring effects for AoE, status pips above heads,
-  low-health vignette, off-screen Relic pointer, minimap.
+Stun (no moving/acting), Root (no moving), Slow (capped at 60 %), Haste, Stealth, Damage reduction, Shields (absorb first),
+Invulnerable, Empower, Burn (damage over time), Chilled / Shocked (combo marks for Zephyra), Tempered Plate stacks (Dunmar).
+Knock-backs and pulls move units but never through arena walls; leaps pass over pillars.
 
-## 5. AI
+## AI
 
-Each AI champion has a **role**:
+Three roles — **objective** (lives in the circle), **aggressive** (hunts the player, rushes the Relic when the other team is
+close to winning) and **defensive** (guards the near edge, intercepts, captures when quiet). Target scoring favours intruders in the
+circle, low-health enemies and focus fire; AI retreats to its ward when hurt (role-specific thresholds), steers around pillars and
+lava, dodges telegraphed area attacks (Warrior/Legend), reacts at a difficulty-dependent reaction time and obeys the same cooldowns
+and crowd control as the player. Support AI follows and heals hurt allies.
 
-| Role | Behaviour |
-| --- | --- |
-| Objective | Lives in the circle at a personal slot, fights anything contesting it, leashed to the circle. |
-| Aggressive | Hunts champions (the player first), kites with ranged kits, rushes the circle when the opposing team is near victory. |
-| Defensive | Holds the near edge of the circle, intercepts intruders, steps in to capture when the circle is quiet. |
+## Progression (local, versioned LocalStorage)
 
-All roles: target scoring (distance, low health, "in the circle", the player), target stickiness, health-aware retreat
-to the ward (with hysteresis), "desperate" mode when the enemy attunement passes 60 %, per-champion ability rules,
-pillar avoidance and stuck-detection, difficulty-dependent reaction time and aim error, and the same cooldown/CC rules as
-the player.
+- Player profile, XP and levels; XP from participation, victory, kills, assists, Relic attunement, damage/support and difficulty.
+- Champion mastery for all seven champions.
+- 17 achievements (e.g. Attuned, Flawless, Sevenfold Oath, Realm Walker, Master of the Seven, Not Today).
+- 10 daily challenges in the pool, three picked per local day.
+- Cosmetics (champion tints, footstep trails, profile titles) unlocked by level, mastery or achievements — **visual only**.
+- Match history (last 25, with realm), statistics, per-realm record (matches, wins, best attunement), Lore Codex discovery.
+- Settings: master/effects/ambience volume, mute, visual-effects quality (Auto/High/Low), screen shake, default difficulty,
+  save export/import, backup restore, reset.
 
-## 6. Progression (local only)
+## Tutorial
 
-* **Player XP and level** (curve: 120 + 60·(level−1) XP per level, max 50).
-* **Champion mastery** (rank 1–10).
-* **Match history** (last 25), lifetime **statistics**.
-* **12 achievements** and **3 deterministic daily challenges** (picked from a pool of 9 by the local date).
-* **Cosmetics** (tint, footstep trail, profile title) unlocked by level, mastery or achievements. Purely visual.
-* Versioned LocalStorage save with migration hooks, corruption backup and in-memory fallback.
-* No fake leaderboards, no online accounts, no real-money purchases. Any future monetization must stay cosmetic-only.
+A guided seven-step training match (Dawnspire Reach, Auren, Initiate difficulty): move → find the Relic → attune it → attack →
+use an ability → use the ultimate → finish. Hints have keyboard and touch wording. It is suggested to new players and can be
+replayed from the title or the Controls & Rules screen.
 
-## 7. Interface
+## Monetisation
 
-Title · Champion select (live procedural portraits, difficulty) · Arena introduction · HUD (timer, kill score, two
-attunement bars, relic status, minimap, health/shield, ability dials) · Pause · Verdict banner · Results (stats,
-scoreboard, XP breakdown, unlocks) · Profile & rewards · Lore codex · How to play.
+None. Free, no ads, no purchases, no accounts. If ever considered, it must be cosmetic-only.
 
-Controls: WASD + mouse + Q/E/F/R on desktop; floating joystick + attack button + ability buttons (tap = auto-aim,
-drag = aim) on touch.
+## Future
 
-## 8. Audio
-
-All procedural WebAudio: attack/hit/cast/ultimate/heal/shield/blink/death/respawn/countdown/relic/victory/defeat plus a
-quiet ambient drone. Mutable from the title and pause screens; remembered in the save.
-
-## 9. Roadmap
-
-* Chapter II realms with new arenas (the arena object is data-driven) and objectives.
-* Implement the four documented champions.
-* More modes (e.g. escort, multi-point control), difficulty ladders, accessibility options (colour-blind palettes, aim assist levels).
-* Optional local multiplayer or online play would require a backend and is explicitly out of scope for this release.
+Further chapters (new factions/realms), extra champions (see "Adding an eighth champion" in the roster doc), more modes
+(escort, king-of-the-hill variations), gamepad support, optional hot-seat co-op. Real online multiplayer would require a backend and is
+not planned.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CHAMPIONS, PLAYABLE_IDS, ABILITY_SLOTS, FUTURE_CHAMPIONS } from '../js/data/champions.js';
+import { CHAMPIONS, PLAYABLE_IDS, ABILITY_SLOTS } from '../js/data/champions.js';
 import { Match } from '../js/game/match.js';
 import { ARENA } from '../js/game/arena.js';
 import { aimAt, basicAttack, castAbility, hasImplementation } from '../js/game/abilities.js';
@@ -14,11 +14,11 @@ import { DT, allies, enemies, freezeOthers, place, startedMatch, step } from './
 /* Data integrity                                                       */
 /* ------------------------------------------------------------------ */
 
-test('three champions are playable, four future designs are documented and not selectable', () => {
-  assert.equal(PLAYABLE_IDS.length, 3);
-  assert.deepEqual([...PLAYABLE_IDS].sort(), ['auren', 'nyriel', 'thorne']);
-  assert.equal(FUTURE_CHAMPIONS.length, 4);
-  for (const f of FUTURE_CHAMPIONS) assert.ok(!CHAMPIONS[f.id], `${f.id} must not be playable`);
+test('all seven champions are playable and none is documented as "future"', () => {
+  assert.equal(PLAYABLE_IDS.length, 7);
+  assert.deepEqual([...PLAYABLE_IDS].sort(), ['auren', 'dunmar', 'ilyra', 'nyriel', 'sorrel', 'thorne', 'zephyra']);
+  const roles = new Set(PLAYABLE_IDS.map((id) => CHAMPIONS[id].role));
+  assert.equal(roles.size, 7, 'seven distinct roles');
 });
 
 test('every playable champion has a basic attack, 3 abilities, an ultimate and working implementations', () => {
@@ -269,7 +269,7 @@ test('killing every enemy does NOT win the match', () => {
 /* ------------------------------------------------------------------ */
 
 test('standing alone in the circle attunes the Relic and wins the match', () => {
-  const m = startedMatch('auren');
+  const m = startedMatch('auren', { realmId: 'verdant' }); // no circle-disrupting mechanic here
   freezeOthers(m);
   place(m.player, 0, 0);
   step(m, 10);
@@ -296,7 +296,7 @@ test('more champions in the circle capture faster', () => {
 });
 
 test('enemy alone in the circle wins for the Hollow Court (defeat)', () => {
-  const m = startedMatch('nyriel');
+  const m = startedMatch('nyriel', { realmId: 'verdant' });
   freezeOthers(m);
   place(enemies(m)[0], 0, 0);
   step(m, 120);

@@ -5,12 +5,28 @@
  * is required by iOS Safari.
  */
 
+/** Ambient soundscape per realm: two drone pitches, an LFO speed and a filtered-noise bed. */
+export const AMBIENCE = {
+  dawnspire: { f1: 55, f2: 82.6, lfo: 0.12, noise: { type: 'lowpass', freq: 500, gain: 0.012 } },
+  moonveil: { f1: 49, f2: 73.4, lfo: 0.07, noise: { type: 'bandpass', freq: 900, gain: 0.02 } },
+  verdant: { f1: 65.4, f2: 98, lfo: 0.15, noise: { type: 'bandpass', freq: 2600, gain: 0.014 } },
+  cinderfall: { f1: 41.2, f2: 61.7, lfo: 0.2, noise: { type: 'lowpass', freq: 320, gain: 0.05 } },
+  stormcrown: { f1: 58.3, f2: 87.3, lfo: 0.3, noise: { type: 'highpass', freq: 3200, gain: 0.02 } },
+  stillwater: { f1: 46.2, f2: 69.3, lfo: 0.09, noise: { type: 'lowpass', freq: 700, gain: 0.03 } },
+  ironhold: { f1: 36.7, f2: 55, lfo: 0.4, noise: { type: 'bandpass', freq: 240, gain: 0.04 } },
+};
+
 export class AudioManager {
   constructor() {
     this.ctx = null;
     this.master = null;
+    this.sfx = null;
+    this.amb = null;
     this.muted = false;
     this.volume = 0.7;
+    this.sfxVolume = 1;
+    this.ambientVolume = 0.6;
+    this.realm = 'dawnspire';
     this.last = {};
     this.ambient = null;
     this.noiseBuffer = null;
@@ -26,6 +42,12 @@ export class AudioManager {
         this.master = this.ctx.createGain();
         this.master.gain.value = this.muted ? 0 : this.volume;
         this.master.connect(this.ctx.destination);
+        this.sfx = this.ctx.createGain();
+        this.sfx.gain.value = this.sfxVolume;
+        this.sfx.connect(this.master);
+        this.amb = this.ctx.createGain();
+        this.amb.gain.value = this.ambientVolume;
+        this.amb.connect(this.master);
         const len = this.ctx.sampleRate * 0.5;
         this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const data = this.noiseBuffer.getChannelData(0);
@@ -48,6 +70,16 @@ export class AudioManager {
     if (this.master && !this.muted) this.master.gain.value = v;
   }
 
+  setSfxVolume(v) {
+    this.sfxVolume = v;
+    if (this.sfx) this.sfx.gain.value = v;
+  }
+
+  setAmbientVolume(v) {
+    this.ambientVolume = v;
+    if (this.amb) this.amb.gain.value = v;
+  }
+
   tone({ freq, to = freq, dur = 0.15, type = 'sine', gain = 0.25, delay = 0, attack = 0.005 }) {
     const c = this.ctx;
     if (!c || this.muted) return;
@@ -60,7 +92,7 @@ export class AudioManager {
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(gain, t0 + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(this.master);
+    o.connect(g).connect(this.sfx);
     o.start(t0);
     o.stop(t0 + dur + 0.05);
   }
@@ -79,7 +111,7 @@ export class AudioManager {
     const g = c.createGain();
     g.gain.setValueAtTime(gain, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(f).connect(g).connect(this.master);
+    src.connect(f).connect(g).connect(this.sfx);
     src.start(t0);
     src.stop(t0 + dur + 0.05);
   }
@@ -94,28 +126,49 @@ export class AudioManager {
     if (fx) fx(this);
   }
 
-  startAmbient() {
+  startAmbient(realm = this.realm) {
     this.wantAmbient = true;
-    if (!this.ctx || this.muted || this.ambient) return;
+    this.realm = realm || 'dawnspire';
+    if (!this.ctx || this.muted) return;
+    if (this.ambient) this.stopAmbient(true);
+    this.wantAmbient = true;
     const c = this.ctx;
+    const cfg = AMBIENCE[this.realm] || AMBIENCE.dawnspire;
     const g = c.createGain();
     g.gain.value = 0.0001;
     g.gain.linearRampToValueAtTime(0.05, c.currentTime + 2);
     const o1 = c.createOscillator();
     const o2 = c.createOscillator();
     o1.type = 'sine'; o2.type = 'triangle';
-    o1.frequency.value = 55; o2.frequency.value = 82.6;
+    o1.frequency.value = cfg.f1; o2.frequency.value = cfg.f2;
     const lfo = c.createOscillator();
     const lg = c.createGain();
-    lfo.frequency.value = 0.12; lg.gain.value = 0.02;
+    lfo.frequency.value = cfg.lfo; lg.gain.value = 0.02;
     lfo.connect(lg).connect(g.gain);
-    o1.connect(g); o2.connect(g); g.connect(this.master);
+    o1.connect(g); o2.connect(g); g.connect(this.amb);
     o1.start(); o2.start(); lfo.start();
-    this.ambient = { g, nodes: [o1, o2, lfo] };
+    const nodes = [o1, o2, lfo];
+    // filtered noise bed: wind, water, fire or forge hiss depending on the realm
+    if (this.noiseBuffer) {
+      const src = c.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      src.loop = true;
+      const f = c.createBiquadFilter();
+      f.type = cfg.noise.type; f.frequency.value = cfg.noise.freq; f.Q.value = 0.7;
+      const ng = c.createGain();
+      ng.gain.value = cfg.noise.gain;
+      const sweep = c.createGain();
+      sweep.gain.value = cfg.noise.freq * 0.25;
+      lfo.connect(sweep).connect(f.frequency);
+      src.connect(f).connect(ng).connect(this.amb);
+      src.start();
+      nodes.push(src);
+    }
+    this.ambient = { g, nodes };
   }
 
-  stopAmbient() {
-    this.wantAmbient = false;
+  stopAmbient(keepWanted = false) {
+    if (!keepWanted) this.wantAmbient = false;
     if (!this.ambient) return;
     const { g, nodes } = this.ambient;
     try {

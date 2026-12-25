@@ -11,15 +11,7 @@ export const STORY_INTRO =
   'Then came the First Fracture. The Core cracked, the realms drifted, and the seven factions ' +
   'began to quarrel over what should be done with the power spilling from the wound.';
 
-export const REALMS = [
-  { id: 'dawnspire', name: 'Dawnspire Reach', playable: true, blurb: 'Sunlit highlands crowned by the Observatory of First Light. Chapter I begins here.' },
-  { id: 'moonveil', name: 'Moonveil Marches', playable: false, blurb: 'Mist-bound forests where the moon never fully sets.' },
-  { id: 'verdant', name: 'Rootbound Wilds', playable: false, blurb: 'An endless living canopy that grows around every ruin.' },
-  { id: 'cinderfall', name: 'Cinderfall Expanse', playable: false, blurb: 'Basalt plains and rivers of slow fire.' },
-  { id: 'stormcrown', name: 'Stormcrown Peaks', playable: false, blurb: 'Floating spires wrapped in permanent lightning.' },
-  { id: 'stillwater', name: 'Stillwater Deep', playable: false, blurb: 'A sunken realm of glass seas and singing tides.' },
-  { id: 'ironhold', name: 'Ironhold Deeps', playable: false, blurb: 'Forge-cities carved into the roots of the world.' },
-];
+export { REALMS } from './realms.js';
 
 export const FACTIONS = [
   { id: 'dawn', name: 'Dawn Vigil', realm: 'Dawnspire Reach', creed: 'Seal the Core and guard it forever.', color: '#f2c14e' },
@@ -39,33 +31,35 @@ export const ANTAGONIST = {
   color: '#ff5a76',
 };
 
-export const ARENA_INFO = {
-  name: 'Observatory of First Light',
-  mode: 'Astral Relic — Capture and Defend',
-  realm: 'Dawnspire Reach',
-  intro:
-    'An Astral Relic — a shard of the Eternal Core — hovers above the shattered orrery. ' +
-    'Attune it to your side before the Hollow Court drains it dry. Stand inside the Relic circle to attune; ' +
-    'if both sides stand in it the Relic is contested and nothing moves. Defeating champions only buys you time and space: the Relic decides the match.',
-  objectives: [
-    'Stand in the golden circle with no enemy inside it to attune the Relic. More allies inside means faster attunement.',
-    'Enemy champions alone in the circle drain your attunement. Contest them, defend the circle, or push them out.',
-    'Reach 100% attunement to win. When time runs out, the side with greater attunement wins.',
-    'Fallen champions respawn at their ward fountain after a short delay; wards scorch intruders.',
-  ],
-};
+export const MODE_NAME = 'Astral Relic — Capture and Defend';
+
+/** Rules shown on every arena introduction; each realm adds its own mechanic line. */
+export const BASE_OBJECTIVES = [
+  'Stand in the glowing circle with no enemy inside it to attune the Relic. More allies inside means faster attunement.',
+  'Enemy champions alone in the circle drain your attunement. Contest them, defend the circle, or push them out.',
+  'Reach 100% attunement to win. At timeout, greater attunement wins; ties are broken by kills, then damage.',
+  'Fallen champions respawn at their ward fountain after a short delay; wards scorch intruders and heal friends.',
+];
+
+/** Builds the intro-screen content for a realm. */
+export function arenaIntroFor(realm) {
+  return {
+    name: realm.arenaName,
+    realmName: realm.name,
+    story: `${realm.intro} ${realm.environment[Math.floor(Math.random() * realm.environment.length)]}`,
+    objectives: [...BASE_OBJECTIVES, `${realm.mechanicName}: ${realm.mechanicSummary}`],
+  };
+}
 
 export const LOADING_TIPS = [
-  'Kills do not win the match — the Relic does. Fight for the circle.',
+  'Fight for the Relic: kills only break a tie when time runs out.',
   'Both teams in the circle? Contested. Nobody attunes until one side clears it.',
   'Ward fountains heal friends and burn enemies. Retreat when you are low.',
   'Shields absorb damage before health and expire after a few seconds.',
   'Crowd control — stuns, roots and slows — wins fights the numbers say you lose.',
   'Cosmetics are purely visual. Nothing you unlock changes combat.',
-];
-
-export const ENVIRONMENT_STORIES = [
-  'A cracked orrery still turns, tracing the orbits of worlds that no longer align.',
-  'Dawn Vigil banners hang torn from the colonnade. Someone repaired them anyway.',
-  'Golden fault lines — the First Fracture — run through the floor like frozen lightning.',
+  'Ilyra\'s Choir of the Deep can revive a fallen ally on the spot — save it for a decisive fight.',
+  'Dunmar grows tougher with every blow he takes. Do not trade hits with him for free.',
+  'Zephyra\'s spells combine: chill a target, then shock it, then burn it for amplified damage.',
+  'Each realm has its own hazard. Learn the warning rings and use the terrain.',
 ];

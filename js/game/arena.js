@@ -1,38 +1,21 @@
 /**
- * Arena definition: "Observatory of First Light".
+ * Arena helpers. Arena layouts live in data/realms.js (one per realm).
  * World origin is the arena centre. Team 0 (player side) holds the west
- * ward, team 1 holds the east ward. The layout is mirror-symmetric so the
- * mode is fair; future realms can supply their own arena object.
+ * ward, team 1 holds the east ward. Every layout is symmetric so the mode is fair.
  */
+
+import { DEFAULT_REALM_ID, getRealm } from '../data/realms.js';
 
 export const TEAM_PLAYER = 0;
 export const TEAM_ENEMY = 1;
 
-export const ARENA = {
-  id: 'observatory',
-  name: 'Observatory of First Light',
-  halfW: 1100,
-  halfH: 700,
-  relic: { x: 0, y: 0, zoneRadius: 175 },
-  /** Ward fountains: heal friends, scorch enemies. */
-  wards: [
-    { team: TEAM_PLAYER, x: -930, y: 0, radius: 150 },
-    { team: TEAM_ENEMY, x: 930, y: 0, radius: 150 },
-  ],
-  spawns: [
-    [{ x: -930, y: 0 }, { x: -890, y: -70 }, { x: -890, y: 70 }],
-    [{ x: 930, y: 0 }, { x: 890, y: -70 }, { x: 890, y: 70 }],
-  ],
-  /** Circular pillars: block movement and projectiles. */
-  obstacles: [
-    { x: -340, y: -250, r: 46 }, { x: 340, y: -250, r: 46 },
-    { x: -340, y: 250, r: 46 }, { x: 340, y: 250, r: 46 },
-    { x: 0, y: -390, r: 54 }, { x: 0, y: 390, r: 54 },
-    { x: -620, y: -400, r: 62 }, { x: 620, y: -400, r: 62 },
-    { x: -620, y: 400, r: 62 }, { x: 620, y: 400, r: 62 },
-    { x: -610, y: 0, r: 38 }, { x: 610, y: 0, r: 38 },
-  ],
-};
+/** The arena for a realm id (falls back to Dawnspire Reach). */
+export function getArena(realmId) {
+  return getRealm(realmId).arena;
+}
+
+/** Default arena (Dawnspire Reach: Observatory of First Light). */
+export const ARENA = getArena(DEFAULT_REALM_ID);
 
 /**
  * Pushes a circle out of the arena obstacles and bounds.
@@ -71,4 +54,21 @@ export function pointBlocked(arena, x, y, pad = 0) {
 
 export function insideBounds(arena, x, y, pad = 0) {
   return Math.abs(x) <= arena.halfW - pad && Math.abs(y) <= arena.halfH - pad;
+}
+
+/** True when the straight line a->b is not blocked by an obstacle (optionally inflated by `pad`). */
+export function lineClear(arena, ax, ay, bx, by, pad = 0) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const l2 = dx * dx + dy * dy || 1;
+  for (const o of arena.obstacles) {
+    let t = ((o.x - ax) * dx + (o.y - ay) * dy) / l2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const cx = ax + dx * t;
+    const cy = ay + dy * t;
+    const ddx = cx - o.x;
+    const ddy = cy - o.y;
+    if (ddx * ddx + ddy * ddy < (o.r + pad) * (o.r + pad)) return false;
+  }
+  return true;
 }

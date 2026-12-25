@@ -82,21 +82,38 @@ test('browser flow: title -> select -> match -> results (jsdom)', { skip: !JSDOM
     assert.deepEqual(active(), ['screen-title']);
     assert.equal(document.getElementById('chip-name').textContent, 'Awakened One');
 
-    // ---- champion select ----
+    assert.match(document.getElementById('btn-tutorial').textContent, /Start here/, 'tutorial is suggested to new players');
+
+    // ---- realm select ----
     click('[data-action="play"]');
+    assert.deepEqual(active(), ['screen-realms']);
+    assert.equal(document.querySelectorAll('#realm-grid .realm-card').length, 7, 'seven realms offered');
+    assert.match(document.getElementById('realm-grid').textContent, /Ironhold Deeps/);
+    assert.ok(!document.querySelector('.locked, .lock-badge'), 'nothing is shown as locked');
+    click('[data-realm="stillwater"]');
+    assert.equal(game.selection.realm, 'stillwater');
+    assert.match(document.getElementById('realm-detail').textContent, /Tidal Currents/);
+
+    // ---- champion select ----
+    click('[data-action="to-select"]');
     assert.deepEqual(active(), ['screen-select']);
-    assert.equal(document.querySelectorAll('#roster .champ-card:not(.locked)').length, 3, 'three playable champions');
-    assert.equal(document.querySelectorAll('#roster .champ-card.locked').length, 4, 'four future champions shown as locked');
+    assert.equal(document.querySelectorAll('#roster .champ-card').length, 7, 'seven playable champions');
+    assert.ok(!document.querySelector('#roster .locked, #roster .lock-badge'), 'no locked or "awakening soon" champions');
+    for (const id of ['auren', 'nyriel', 'thorne', 'sorrel', 'zephyra', 'ilyra', 'dunmar']) {
+      click(`[data-champ="${id}"]`);
+      assert.equal(game.selection.champ, id, `${id} selectable`);
+    }
+    assert.match(document.getElementById('champ-detail').textContent, /Tempered Plate/, 'Dunmar passive shown');
     click('[data-champ="nyriel"]');
     assert.match(document.getElementById('champ-detail').textContent, /Moonlit Edge/);
     assert.match(document.getElementById('champ-detail').textContent, /Eclipse Barrage/);
-    document.querySelector('#roster .champ-card.locked').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-    assert.equal(game.selection.champ, 'nyriel', 'locked champion cannot be selected');
     click('[data-diff="initiate"]');
     assert.equal(game.selection.difficulty, 'initiate');
     click('[data-action="to-intro"]');
     assert.deepEqual(active(), ['screen-intro']);
-    assert.match(document.getElementById('intro-story').textContent, /Astral Relic/);
+    assert.match(document.getElementById('intro-arena').textContent, /Hymn Reef/);
+    assert.match(document.getElementById('intro-story').textContent, /Relic/);
+    assert.match(document.getElementById('intro-objectives').textContent, /Tidal Currents/);
 
     // ---- match starts ----
     click('[data-action="start-match"]');
@@ -105,6 +122,9 @@ test('browser flow: title -> select -> match -> results (jsdom)', { skip: !JSDOM
     assert.ok(!document.getElementById('hud').classList.contains('hidden'));
     assert.equal(game.match.player.champId, 'nyriel');
     assert.equal(game.match.difficultyId, 'initiate');
+    assert.equal(game.match.realmId, 'stillwater');
+    assert.equal(game.renderer.arena.id, 'hymnreef', 'renderer switched to the realm arena');
+    assert.match(document.getElementById('realm-label').textContent, /Stillwater Deep/);
     frames(240); // countdown (3.5s) completes
     assert.equal(game.match.state, 'running');
     assert.notEqual(document.querySelector('.ab-a1 .ab-icon').textContent, '', 'ability icons populated');
@@ -195,12 +215,17 @@ test('browser flow: title -> select -> match -> results (jsdom)', { skip: !JSDOM
 
     // ---- persistence ----
     const saved = JSON.parse(window.localStorage.getItem('eternalrealm.save'));
-    assert.equal(saved.version, 1);
+    assert.equal(saved.version, 2);
+    assert.equal(saved.realms.stillwater.matches, 1);
+    assert.equal(saved.realms.stillwater.wins, 1);
+    assert.ok(saved.codex.realms.stillwater, 'realm chronicle discovered');
+    assert.equal(saved.history[0].realm, 'stillwater');
     assert.equal(saved.stats.matches, 1);
     assert.equal(saved.stats.wins, 1);
     assert.ok(saved.profile.xp > 0);
     assert.ok(saved.mastery.nyriel.matches === 1);
     assert.ok(saved.settings.lastChampion === 'nyriel');
+    assert.equal(saved.settings.lastRealm, 'stillwater');
 
     // ---- other screens render without errors ----
     click('[data-action="back-title"]');
@@ -211,8 +236,15 @@ test('browser flow: title -> select -> match -> results (jsdom)', { skip: !JSDOM
     click('[data-action="equip"]:not([disabled])');
     click('[data-action="back-title"]');
     click('[data-action="codex"]');
-    assert.match(document.getElementById('codex-body').textContent, /Sorrel Vance/);
     assert.match(document.getElementById('codex-body').textContent, /Seven Realms/);
+    click('[data-tab="realms"]');
+    assert.match(document.getElementById('codex-body').textContent, /tides sing back/, 'visited realm chronicle unlocked');
+    assert.match(document.getElementById('codex-body').textContent, /Chronicle sealed/, 'unvisited realms stay sealed');
+    click('[data-tab="champions"]');
+    for (const n of ['Sorrel', 'Zephyra', 'Ilyra', 'Dunmar']) assert.match(document.getElementById('codex-body').textContent, new RegExp(n));
+    assert.ok(!/Awakening Soon|Not Yet Playable/i.test(document.getElementById('codex-body').textContent));
+    click('[data-tab="factions"]');
+    assert.match(document.getElementById('codex-body').textContent, /Ironhold Bastion/);
     click('[data-action="back-title"]');
     click('[data-action="howto"]');
     assert.deepEqual(active(), ['screen-howto']);
@@ -220,9 +252,45 @@ test('browser flow: title -> select -> match -> results (jsdom)', { skip: !JSDOM
     click('[data-action="toggle-sound"]');
     assert.equal(game.audio.muted, true);
     assert.match(document.getElementById('btn-sound').textContent, /Off/);
+    click('[data-action="toggle-sound"]');
+    assert.equal(game.audio.muted, false);
+
+    // ---- settings: sliders, quality, export / import / reset ----
+    click('[data-action="settings"]');
+    assert.deepEqual(active(), ['screen-settings']);
+    const setRange = (id, v) => { const r = document.getElementById(id); r.value = String(v); r.dispatchEvent(new window.Event('input', { bubbles: true })); };
+    setRange('set-volume', 30); setRange('set-sfx', 55); setRange('set-ambient', 20);
+    assert.ok(Math.abs(game.audio.volume - 0.3) < 1e-9 && Math.abs(game.audio.sfxVolume - 0.55) < 1e-9 && Math.abs(game.audio.ambientVolume - 0.2) < 1e-9);
+    assert.equal(game.prog.settings.volume, 0.3);
+    click('[data-quality="low"]');
+    assert.equal(game.renderer.lowQuality, true);
+    assert.ok(document.querySelector('[data-quality="low"]').classList.contains('selected'));
+    click('[data-shake="off"]');
+    assert.equal(game.fx.shakeEnabled, false);
+    click('[data-action="export-save"]');
+    const exported = JSON.parse(document.getElementById('save-text').value);
+    assert.equal(exported.stats.matches, 1);
+    assert.equal(exported.settings.sfxVolume, 0.55);
+    document.getElementById('save-text').value = '{ not json';
+    click('[data-action="import-save"]');
+    assert.match(document.getElementById('save-msg').textContent, /Could not import/);
+    assert.equal(game.prog.data.stats.matches, 1, 'bad import leaves the save untouched');
+    exported.profile.name = 'Imported Hero';
+    document.getElementById('save-text').value = JSON.stringify(exported);
+    click('[data-action="import-save"]');
+    assert.match(document.getElementById('save-msg').textContent, /imported successfully/);
+    assert.equal(game.prog.profile.name, 'Imported Hero');
+    assert.equal(document.getElementById('chip-name').textContent, 'Imported Hero', 'title badge refreshed by the import');
+    window.confirm = () => true;
+    click('[data-action="reset-progress"]');
+    assert.equal(game.prog.data.stats.matches, 0, 'reset clears progress');
+    click('[data-action="back-title"]');
+    assert.equal(document.getElementById('chip-name').textContent, 'Awakened One');
 
     // ---- forfeit path & restart ----
     click('[data-action="play"]');
+    click('[data-action="to-select"]');
+    click('[data-champ="dunmar"]');
     click('[data-action="to-intro"]');
     click('[data-action="start-match"]');
     frames(300);
@@ -232,7 +300,49 @@ test('browser flow: title -> select -> match -> results (jsdom)', { skip: !JSDOM
     assert.match(document.getElementById('results-body').textContent, /Defeat/);
     click('[data-action="play-again"]');
     assert.ok(document.body.classList.contains('playing'));
+    assert.equal(game.match.player.champId, 'dunmar');
     frames(30);
+
+    // ---- tutorial: guided first match ----
+    key('Escape');
+    click('[data-action="forfeit"]');
+    click('[data-action="back-title"]');
+    click('[data-action="tutorial"]');
+    assert.deepEqual(active(), ['screen-intro']);
+    assert.match(document.getElementById('intro-mode').textContent, /Training/);
+    click('[data-action="start-match"]');
+    const tm = game.match;
+    assert.equal(tm.player.champId, 'auren');
+    assert.equal(tm.difficultyId, 'initiate');
+    assert.equal(tm.realmId, 'dawnspire');
+    assert.ok(game.tutorial, 'tutorial tracker running');
+    assert.ok(!document.getElementById('tutorial-hint').classList.contains('hidden'));
+    frames(240);
+    for (const u of tm.units) if (!u.isPlayer && u.team === 1) { u.ai = null; u.x = 900; u.y = 500; }
+    for (const u of tm.units) if (!u.isPlayer && u.team === 0) { u.ai = null; u.x = -900; u.y = -500; }
+    const tp = tm.player;
+    const stepTitle = () => document.getElementById('tutorial-title').textContent;
+    assert.equal(stepTitle(), 'Move');
+    tp.x = -500; frames(2);
+    assert.equal(stepTitle(), 'Find the Relic');
+    tp.x = 0; tp.y = 0; frames(2);
+    assert.equal(stepTitle(), 'Attune the Relic');
+    tm.relic.progress[0] = 20; frames(2);
+    assert.equal(stepTitle(), 'Attack');
+    key('Space'); frames(240); key('Space', 'keyup');
+    assert.equal(stepTitle(), 'Use an ability');
+    key('KeyQ'); frames(3); key('KeyE'); frames(30); // let the shield-bash dash finish
+    assert.equal(stepTitle(), 'Unleash your ultimate');
+    key('KeyR'); frames(3);
+    assert.equal(stepTitle(), 'Win by the Relic');
+    frames(60 * 9);
+    assert.ok(document.getElementById('tutorial-hint').classList.contains('hidden'), 'hint hidden after the last step');
+    assert.equal(game.prog.settings.tutorialDone, true);
+    assert.equal(game.tutorial, null);
+    key('Escape');
+    click('[data-action="forfeit"]');
+    click('[data-action="back-title"]');
+    assert.equal(document.getElementById('btn-tutorial').textContent, 'Tutorial');
 
     assert.ok(document.getElementById('fatal-error').classList.contains('hidden'), 'no fatal error overlay');
     assert.deepEqual(errors, [], `no console errors: ${errors.join('\n')}`);

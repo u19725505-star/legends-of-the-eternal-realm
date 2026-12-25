@@ -4,14 +4,16 @@
  * passes state in and this module renders it.
  */
 
-import { CHAMPIONS, FUTURE_CHAMPIONS, PLAYABLE_IDS, ABILITY_SLOTS } from '../data/champions.js';
-import { ANTAGONIST, ARENA_INFO, CHAPTER_TITLE, ENVIRONMENT_STORIES, FACTIONS, LOADING_TIPS, REALMS, STORY_INTRO } from '../data/lore.js';
+import { CHAMPIONS, PLAYABLE_IDS, ABILITY_SLOTS } from '../data/champions.js';
+import { ANTAGONIST, CHAPTER_TITLE, FACTIONS, LOADING_TIPS, MODE_NAME, STORY_INTRO, arenaIntroFor } from '../data/lore.js';
+import { REALMS, getRealm } from '../data/realms.js';
 import {
   ACHIEVEMENTS, COSMETICS, COSMETIC_TYPES, DIFFICULTIES, describeUnlock,
 } from '../data/progression-data.js';
 import { formatDuration, formatTime, escapeHtml } from '../core/util.js';
 import { canAct, totalShield } from '../game/combat.js';
 import { drawUnit } from '../render/champion-art.js';
+import { drawRealmPreview } from '../render/realm-art.js';
 
 /** getElementById that fails loudly if the markup and code drift apart. */
 export function el(id) {
@@ -20,7 +22,7 @@ export function el(id) {
   return e;
 }
 
-const SCREENS = ['title', 'select', 'intro', 'codex', 'profile', 'howto', 'results'];
+const SCREENS = ['title', 'realms', 'select', 'intro', 'codex', 'profile', 'howto', 'settings', 'results'];
 
 const REASON_TEXT = {
   relic: 'The Astral Relic was fully attuned.',
@@ -85,6 +87,7 @@ export function renderSoundButtons(muted) {
   const t = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
   el('btn-sound').textContent = t;
   el('btn-sound-pause').textContent = t;
+  el('btn-sound-settings').textContent = t;
 }
 
 /* ------------------------------------------------------------------ */
@@ -107,13 +110,6 @@ export function renderSelect(prog, state) {
     roster.appendChild(b);
     drawPortrait(b.querySelector('canvas'), id, 0, null);
   }
-  for (const f of FUTURE_CHAMPIONS) {
-    const d = document.createElement('div');
-    d.className = 'champ-card locked';
-    d.setAttribute('aria-disabled', 'true');
-    d.innerHTML = `<span class="lock-badge">Awakening soon</span><div class="silhouette" style="color:${f.color}">?</div><b>${f.name.split(' ')[0]}</b><small>${f.title}</small><small>${f.role}</small>`;
-    roster.appendChild(d);
-  }
 
   const c = CHAMPIONS[state.champ];
   const rating = (label, n) => `<div class="rating"><small>${label}</small><div class="bar gold"><i style="width:${n * 20}%"></i></div></div>`;
@@ -126,7 +122,8 @@ export function renderSelect(prog, state) {
     <div class="ratings">${rating('Offense', c.ratings.offense)}${rating('Defense', c.ratings.defense)}${rating('Mobility', c.ratings.mobility)}${rating('Control', c.ratings.control)}</div>
     <p class="muted">${c.stats.maxHp} HP · speed ${c.stats.speed} · ${c.basic.type === 'melee' ? 'melee' : 'ranged'} basic attack</p>
     <div class="ab-list">
-      <div class="ab-row"><div class="ico">⚔</div><div><b>${c.basic.name}</b><span class="cdtag">Basic · ${c.basic.damage} dmg</span><br>${c.basic.type === 'melee' ? 'A quick melee strike in a cone.' : 'Fires a bolt that travels in a line.'}</div></div>
+      ${c.passive ? `<div class="ab-row"><div class="ico">✦</div><div><b>${c.passive.name}</b><span class="cdtag">Passive</span><br>${c.passive.desc}</div></div>` : ''}
+      <div class="ab-row"><div class="ico">⚔</div><div><b>${c.basic.name}</b><span class="cdtag">Basic · ${c.basic.damage} dmg</span><br>${c.basic.type === 'melee' ? 'A quick melee strike in a cone.' : c.basic.healAlly ? `Fires a tide-bolt: wounds enemies, or mends an injured ally it strikes (+${c.basic.healAlly}).` : c.basic.effects && c.basic.effects.burn ? 'Fires a bolt that sets the target alight.' : 'Fires a bolt that travels in a line.'}</div></div>
       ${ABILITY_SLOTS.map((s) => {
         const a = c.abilities[s];
         return `<div class="ab-row"><div class="ico">${a.icon}</div><div><b>${a.name}</b><span class="cdtag">${s === 'ult' ? 'Ultimate' : 'Ability'} · ${a.cooldown}s cooldown</span><br>${a.desc}</div></div>`;
@@ -138,42 +135,103 @@ export function renderSelect(prog, state) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Realm select                                                         */
+/* ------------------------------------------------------------------ */
+
+export function renderRealms(prog, state) {
+  const grid = el('realm-grid');
+  grid.innerHTML = '';
+  for (const r of REALMS) {
+    const rec = prog.realmRecord(r.id);
+    const card = document.createElement('button');
+    card.className = `realm-card${state.realm === r.id ? ' selected' : ''}`;
+    card.dataset.action = 'select-realm';
+    card.dataset.realm = r.id;
+    card.style.setProperty('--accent', r.theme.accent);
+    const home = CHAMPIONS[r.homeChampion];
+    card.innerHTML = `<canvas width="320" height="200" aria-hidden="true"></canvas>
+      <div class="realm-info"><b>${r.name}</b><small>${r.arenaName}</small>
+      <span class="mech"><i>${r.mechanicName}</i> — ${r.mechanicSummary}</span>
+      <small class="muted">Home of ${home.name} · ${rec.matches ? `${rec.wins}/${rec.matches} won` : 'not yet played'}</small></div>`;
+    grid.appendChild(card);
+    try { drawRealmPreview(card.querySelector('canvas'), r); } catch (e) { console.error(e); }
+  }
+  const r = getRealm(state.realm);
+  el('realm-detail').innerHTML = `<h3>${r.name} — ${r.arenaName}</h3><p>${r.blurb}</p><p class="mech"><b>${r.mechanicName}.</b> ${r.mechanicSummary}</p>`;
+}
+
+/* ------------------------------------------------------------------ */
 /* Arena intro                                                          */
 /* ------------------------------------------------------------------ */
 
-export function renderIntro(champId, difficultyId) {
+export function renderIntro(realmId, champId, difficultyId, tutorial = false) {
   const c = CHAMPIONS[champId];
   const d = DIFFICULTIES[difficultyId];
-  el('intro-arena').textContent = ARENA_INFO.name;
-  el('intro-story').textContent = `${ARENA_INFO.intro} ${ENVIRONMENT_STORIES[Math.floor(Math.random() * ENVIRONMENT_STORIES.length)]}`;
-  el('intro-objectives').innerHTML = ARENA_INFO.objectives.map((o) => `<li>${o}</li>`).join('');
-  const allies = PLAYABLE_IDS.filter((id) => id !== champId).map((id) => CHAMPIONS[id].name).join(' & ');
+  const realm = getRealm(realmId);
+  const info = arenaIntroFor(realm);
+  el('intro-chapter').textContent = `${realm.name} · ${CHAPTER_TITLE}`;
+  el('intro-arena').textContent = info.name;
+  el('intro-mode').textContent = tutorial ? 'Training — learn the Astral Relic' : MODE_NAME;
+  el('intro-story').textContent = info.story;
+  el('intro-objectives').innerHTML = info.objectives.map((o) => `<li>${o}</li>`).join('');
   el('intro-versus').innerHTML =
-    `<div class="side" style="color:var(--teal)"><b>Dawnbound</b><br>You (${c.name}) + ${allies}</div>` +
+    `<div class="side" style="color:var(--teal)"><b>Dawnbound</b><br>You (${c.name}) + two allied champions</div>` +
     '<div>VS</div>' +
     `<div class="side" style="color:#ff8aa0"><b>${ANTAGONIST.name}</b><br>Three hollowed champions · ${d.name}</div>`;
   el('intro-tip').textContent = `Tip: ${LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)]}`;
+  el('screen-intro').style.setProperty('--accent', realm.theme.accent);
 }
 
 /* ------------------------------------------------------------------ */
 /* Codex                                                                */
 /* ------------------------------------------------------------------ */
 
-export function renderCodex() {
-  const champs = PLAYABLE_IDS.map((id) => {
-    const c = CHAMPIONS[id];
-    return `<div class="card"><h3>${c.name} — ${c.title}</h3><span class="tag" style="color:${c.palette.primary}">${c.role}</span><span class="tag muted">${c.faction}</span><p>${c.lore}</p><p class="muted">${c.identity}</p></div>`;
-  }).join('');
-  el('codex-body').innerHTML = `
-    <div class="card"><h3>${CHAPTER_TITLE}</h3><p>${STORY_INTRO}</p>
-      <p>You awaken as a new champion in the ruins of Dawnspire Reach, where a shard of the Core — the <b>Astral Relic</b> — still hovers above the shattered orrery of the Observatory of First Light.</p></div>
-    <div class="card"><h3>The Seven Realms</h3><div class="grid two">${REALMS.map((r) => `<div class="realm${r.playable ? ' playable' : ''}"><b>${r.name}</b>${r.playable ? ' <span class="tag" style="color:var(--gold-bright)">Playable</span>' : ' <span class="tag muted">Future chapter</span>'}<br>${r.blurb}</div>`).join('')}</div></div>
-    <div class="card"><h3>The Seven Factions</h3><div class="grid two">${FACTIONS.map((f) => `<div class="faction" style="color:${f.color}"><b>${f.name}</b> — ${f.realm}<br><span style="color:#e6ddff">${f.creed}</span></div>`).join('')}</div></div>
-    <div class="card"><h3 style="color:${ANTAGONIST.color}">${ANTAGONIST.name}</h3><p>${ANTAGONIST.blurb}</p></div>
-    <h3 style="margin-top:6px">Playable Champions</h3>${champs}
-    <div class="card"><h3>Awakening Soon — Designed, Not Yet Playable</h3>
-      <p class="muted">These four champions are documented designs for future chapters. They cannot be selected in this release.</p>
-      <div class="grid two">${FUTURE_CHAMPIONS.map((f) => `<div class="future-card" style="color:${f.color}"><b>${f.name} — ${f.title}</b><span class="tag">${f.role}</span><span class="tag">${f.faction}</span><br><span style="color:#e6ddff">${f.concept}<br><i>Planned kit:</i> ${f.kit}</span></div>`).join('')}</div></div>`;
+export const CODEX_TABS = [['story', 'Story'], ['realms', 'Realms'], ['champions', 'Champions'], ['factions', 'Factions']];
+
+export function renderCodex(prog, tab = 'story') {
+  const nav = CODEX_TABS.map(([id, label]) => `<button class="tab${tab === id ? ' active' : ''}" data-action="codex-tab" data-tab="${id}">${label}</button>`).join('');
+  let body = '';
+  if (tab === 'story') {
+    body = `
+      <div class="card"><h3>${CHAPTER_TITLE}</h3><p>${STORY_INTRO}</p>
+        <p>You awaken as a new champion in the ruins of Dawnspire Reach, where a shard of the Core — the <b>Astral Relic</b> — still hovers above the shattered orrery of the Observatory of First Light. Six more realms hold their own shards, and every faction wants theirs.</p></div>
+      <div class="card"><h3 style="color:${ANTAGONIST.color}">${ANTAGONIST.name}</h3><p>${ANTAGONIST.blurb}</p></div>
+      <div class="card"><h3>Seven Realms, Seven Champions</h3><p>Each realm is the home of a champion and a faction. Fight through all seven realms to learn their ways and earn the title of Master of the Seven.</p></div>`;
+  } else if (tab === 'realms') {
+    body = REALMS.map((r) => {
+      const seen = prog.isRealmDiscovered(r.id);
+      const rec = prog.realmRecord(r.id);
+      return `<div class="card realm-lore" style="border-color:${r.theme.accent}55"><h3 style="color:${r.theme.accent}">${r.name} <span class="tag muted">${r.arenaName}</span></h3>
+        <p>${r.blurb}</p><p><b>${r.mechanicName}.</b> ${r.mechanicSummary}</p>
+        ${seen ? `<p>${r.lore}</p><ul class="plain">${r.environment.map((e) => `<li>${e}</li>`).join('')}</ul>`
+    : '<p class="muted">🔒 Chronicle sealed. Enter this realm in a match to uncover its full history and environmental secrets.</p>'}
+        <small class="muted">${rec.matches ? `Record: ${rec.wins} wins in ${rec.matches} matches · best attunement ${rec.bestAttunement}%` : 'Not yet visited'}</small></div>`;
+    }).join('');
+  } else if (tab === 'champions') {
+    body = PLAYABLE_IDS.map((id) => {
+      const c = CHAMPIONS[id];
+      return `<div class="card"><h3>${c.name} — ${c.title}</h3><span class="tag" style="color:${c.palette.primary}">${c.role}</span><span class="tag muted">${c.faction}</span><p>${c.lore}</p><p class="muted">${c.identity}</p></div>`;
+    }).join('');
+  } else {
+    body = `<div class="grid two">${FACTIONS.map((f) => `<div class="faction" style="color:${f.color}"><b>${f.name}</b> — ${f.realm}<br><span style="color:#e6ddff">${f.creed}</span></div>`).join('')}</div>`;
+  }
+  el('codex-body').innerHTML = `<div class="tabs">${nav}</div>${body}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Settings                                                             */
+/* ------------------------------------------------------------------ */
+
+export function renderSettings(prog, message = '') {
+  const s = prog.settings;
+  el('set-volume').value = Math.round((s.volume ?? 0.7) * 100);
+  el('set-sfx').value = Math.round((s.sfxVolume ?? 1) * 100);
+  el('set-ambient').value = Math.round((s.ambientVolume ?? 0.6) * 100);
+  document.querySelectorAll('[data-action="set-quality"]').forEach((b) => b.classList.toggle('selected', b.dataset.quality === (s.quality || 'auto')));
+  document.querySelectorAll('[data-action="set-shake"]').forEach((b) => b.classList.toggle('selected', (b.dataset.shake === 'on') === (s.screenShake !== false)));
+  document.querySelectorAll('[data-action="set-default-diff"]').forEach((b) => b.classList.toggle('selected', b.dataset.diff === s.difficulty));
+  el('btn-restore-backup').disabled = !prog.store.hasBackup();
+  el('save-msg').textContent = message || (prog.store.persistent ? 'Progress is saved in this browser (LocalStorage).' : 'LocalStorage is unavailable: progress lasts only for this session.');
 }
 
 /* ------------------------------------------------------------------ */
@@ -214,7 +272,7 @@ export function renderProfile(prog) {
 
   const history = d.history.length
     ? d.history.slice(0, 10).map((h) =>
-      `<div class="hist-row"><span class="${h.won ? 'win' : 'loss'}">${h.won ? 'Victory' : 'Defeat'}</span><span>${CHAMPIONS[h.champion] ? CHAMPIONS[h.champion].name : h.champion} · ${DIFFICULTIES[h.difficulty] ? DIFFICULTIES[h.difficulty].name : ''} · ${h.kills}/${h.deaths}/${h.assists} · ${formatDuration(h.duration)}</span><span class="muted">${new Date(h.at).toLocaleDateString()}</span></div>`).join('')
+      `<div class="hist-row"><span class="${h.won ? 'win' : 'loss'}">${h.won ? 'Victory' : 'Defeat'}</span><span>${CHAMPIONS[h.champion] ? CHAMPIONS[h.champion].name : h.champion} · ${getRealm(h.realm).name} · ${DIFFICULTIES[h.difficulty] ? DIFFICULTIES[h.difficulty].name : ''} · ${h.kills}/${h.deaths}/${h.assists} · ${formatDuration(h.duration)}</span><span class="muted">${new Date(h.at).toLocaleDateString()}</span></div>`).join('')
     : '<p class="muted">No matches yet. Your first battle awaits.</p>';
 
   el('profile-body').innerHTML = `
@@ -230,6 +288,10 @@ export function renderProfile(prog) {
       ${stat('Champions defeated', s.kills)}${stat('Deaths', s.deaths)}${stat('Assists', s.assists)}${stat('Damage dealt', Math.round(s.damage).toLocaleString())}
       ${stat('Healed / shielded', Math.round(s.healing).toLocaleString())}${stat('Relic attuned (s)', Math.round(s.captureSeconds))}${stat('Ultimates cast', s.ultimates)}${stat('Time played', formatDuration(s.playSeconds))}
     </div></div>
+    <div class="card"><h3>Realm Records</h3><div class="grid three">${REALMS.map((r) => {
+    const rec = prog.realmRecord(r.id);
+    return `<div class="stat"><b style="color:${r.theme.accent}">${r.name}</b><small>${rec.matches ? `${rec.wins} wins · ${rec.matches} matches · best attunement ${rec.bestAttunement}%` : 'Not yet played'}</small></div>`;
+  }).join('')}</div></div>
     <div class="card"><h3>Champion Mastery</h3><div class="grid three">${mastery}</div></div>
     <div class="card"><h3>Daily Challenges</h3><div class="grid three">${challenges}</div><small class="muted">Challenges refresh each local day.</small></div>
     <div class="card"><h3>Achievements (${Object.keys(d.achievements).length}/${ACHIEVEMENTS.length})</h3><div class="grid three">${achievements}</div></div>
@@ -259,6 +321,7 @@ export function renderResults(result, summary, prog) {
 
   el('results-body').innerHTML = `
     <div class="banner ${win ? 'win' : 'lose'}"><h2>${win ? 'Victory' : 'Defeat'}</h2>
+      <p class="muted">${getRealm(result.realm).arenaName} · ${getRealm(result.realm).name}</p>
       <p>${REASON_TEXT[result.reason] || ''} ${win ? 'The Relic is yours.' : 'The Hollow Court drains the Relic…'}</p>
       <p class="muted">Final attunement — Dawnbound ${result.attunement[0]}% · Hollow Court ${result.attunement[1]}% · ${formatTime(result.duration)} elapsed</p></div>
     <div class="card"><h3>Your Performance — ${c.name}</h3><div class="grid four">
@@ -279,6 +342,7 @@ export function renderResults(result, summary, prog) {
     <div class="row">
       <button class="btn primary big" data-action="play-again">Play Again</button>
       <button class="btn" data-action="to-select">Change Champion</button>
+      <button class="btn" data-action="to-realms">Change Realm</button>
       <button class="btn ghost" data-action="back-title">Main Menu</button>
     </div>`;
 }
@@ -296,7 +360,8 @@ export class Hud {
   }
 
   /** Sets icons and keys for the chosen champion. */
-  setup(champ) {
+  setup(champ, realm = null) {
+    if (realm) el('realm-label').textContent = `${realm.name} · ${realm.mechanicName}`;
     for (const slot of ABILITY_SLOTS) {
       const b = this.buttons[slot];
       b.querySelector('.ab-icon').textContent = champ.abilities[slot].icon;
@@ -371,8 +436,9 @@ export class Hud {
     this.set('hp-text', 'text', `${Math.ceil(p.hp)} / ${p.maxHp}${sh > 0 ? ` (+${Math.round(sh)})` : ''}`);
     const tags = [];
     for (const s of p.status) {
-      if (['stun', 'root', 'slow', 'stealth', 'dr', 'haste', 'empower'].includes(s.type)) tags.push(`${s.type} ${s.remaining.toFixed(1)}s`);
+      if (['stun', 'root', 'slow', 'stealth', 'dr', 'haste', 'empower', 'burn', 'chilled', 'shocked'].includes(s.type)) tags.push(`${s.type} ${s.remaining.toFixed(1)}s`);
     }
+    if (p.temper > 0) tags.push(`Tempered x${p.temper}`);
     this.set('status-line', 'text', tags.join(' · '));
 
     // ability buttons

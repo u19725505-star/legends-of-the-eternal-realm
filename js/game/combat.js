@@ -48,13 +48,16 @@ export function createUnit(match, opts) {
     channel: null,
     damagers: {},
     lastDamagedAt: -99,
+    temper: 0,
+    temperT: 0,
+    lastAttackAt: -99,
     atkAnim: 0,
     castAnim: 0,
     hitFlash: 0,
     anim: 0,
     moving: false,
     ai: null,
-    stats: { kills: 0, deaths: 0, assists: 0, damage: 0, damageTaken: 0, healing: 0, captureSeconds: 0, contestSeconds: 0, ultimatesCast: 0, abilitiesCast: 0 },
+    stats: { kills: 0, deaths: 0, assists: 0, damage: 0, damageTaken: 0, healing: 0, captureSeconds: 0, contestSeconds: 0, ultimatesCast: 0, abilitiesCast: 0, revives: 0 },
   };
 }
 
@@ -120,11 +123,17 @@ export function totalShield(u) {
  * Applies damage after damage-reduction and shields.
  * @returns {number} total damage dealt (health + shield absorbed)
  */
+/** Dunmar's passive "Tempered Plate": up to 5 stacks of 4% damage reduction, refreshed by each hit taken. */
+export const TEMPER_MAX = 5;
+export const TEMPER_DR = 0.04;
+export const TEMPER_TIME = 5;
+
 export function dealDamage(match, src, target, amount, opts = {}) {
   if (!target.alive || amount <= 0) return 0;
   if (hasStatus(target, 'invuln')) return 0;
   let dmg = amount * (src ? src.dmgMult : 1);
-  const dr = Math.min(0.8, statusValue(target, 'dr'));
+  const temperDr = target.temper ? target.temper * TEMPER_DR : 0;
+  const dr = Math.min(0.8, statusValue(target, 'dr') + temperDr);
   dmg *= 1 - dr;
   if (dmg <= 0) return 0;
 
@@ -150,6 +159,10 @@ export function dealDamage(match, src, target, amount, opts = {}) {
     src.stats.damage += dealt;
     target.damagers[src.id] = match.time;
     if (!opts.zone && !opts.keepStealth) removeStatus(src, 'stealth');
+  }
+  if (target.champ.passive && target.champ.passive.id === 'temper' && !opts.zone && hpLoss > 0) {
+    target.temper = Math.min(TEMPER_MAX, target.temper + 1);
+    target.temperT = TEMPER_TIME;
   }
   match.emit('damage', { target, src, amount: dealt, absorbed, kind: opts.kind || 'hit' });
 
@@ -225,6 +238,29 @@ export function respawnUnit(match, u) {
   match.emit('respawn', { unit: u });
 }
 
+/**
+ * Brings a fallen champion back on the spot (Ilyra's ultimate).
+ * Returns false if the unit is already alive.
+ */
+export function reviveUnit(match, u, x, y, hpFrac = 0.5) {
+  if (u.alive) return false;
+  u.alive = true;
+  u.respawnTimer = 0;
+  u.x = x;
+  u.y = y;
+  u.hp = Math.max(1, u.maxHp * hpFrac);
+  u.status = [];
+  u.shields = [];
+  u.kb = null;
+  u.dash = null;
+  u.channel = null;
+  u.temper = 0;
+  resolveWorld(match.arena, u, u.radius);
+  addStatus(u, 'invuln', 1.5);
+  match.emit('respawn', { unit: u, revived: true });
+  return true;
+}
+
 /* ------------------------------------------------------------------ */
 /* Per-frame unit timers                                                */
 /* ------------------------------------------------------------------ */
@@ -235,10 +271,23 @@ export function updateUnitTimers(match, u, dt) {
   u.castAnim = Math.max(0, u.castAnim - dt);
   u.hitFlash = Math.max(0, u.hitFlash - dt);
 
+  if (u.temperT > 0) {
+    u.temperT -= dt;
+    if (u.temperT <= 0) u.temper = 0;
+  }
   for (const s of u.status) {
     s.remaining -= dt;
     if (s.type === 'hot' && s.remaining > -dt) heal(match, s.src, u, s.value * dt);
+    if (s.type === 'burn') {
+      // Burn ticks twice a second so the numbers stay readable.
+      s.acc = (s.acc || 0) + dt;
+      if (s.acc >= 0.5 && u.alive) {
+        s.acc -= 0.5;
+        dealDamage(match, s.src, u, s.value * 0.5, { zone: true, kind: 'burn' });
+      }
+    }
   }
+  if (!u.alive) return;
   u.status = u.status.filter((s) => s.remaining > 0);
   for (const sh of u.shields) sh.remaining -= dt;
   u.shields = u.shields.filter((s) => s.remaining > 0 && s.amount > 0.5);
@@ -269,7 +318,12 @@ export function updateMotion(match, u, dt) {
     const d = u.dash;
     u.x += d.vx * dt;
     u.y += d.vy * dt;
-    resolveWorld(match.arena, u, u.radius);
+    if (d.ghost) { // leaps pass over pillars; only the arena edge stops them
+      u.x = clamp(u.x, -(match.arena.halfW - u.radius), match.arena.halfW - u.radius);
+      u.y = clamp(u.y, -(match.arena.halfH - u.radius), match.arena.halfH - u.radius);
+    } else {
+      resolveWorld(match.arena, u, u.radius);
+    }
     if (d.damage) {
       for (const e of match.units) {
         if (!e.alive || e.team === u.team || d.hit.has(e.id) || !isTargetable(e)) continue;
@@ -284,7 +338,11 @@ export function updateMotion(match, u, dt) {
       }
     }
     d.t -= dt;
-    if (d.t <= 0) u.dash = null;
+    if (d.t <= 0) {
+      u.dash = null;
+      if (d.ghost) resolveWorld(match.arena, u, u.radius);
+      if (d.onEnd) d.onEnd(match, u);
+    }
   }
   if (u.kb) {
     u.x += u.kb.vx * dt;
@@ -387,8 +445,17 @@ export function spawnProjectile(match, src, o) {
     color: o.color,
     style: o.style || 'bolt',
     effects: o.effects || {},
+    healAlly: o.healAlly || 0,
     kind: o.kind || 'basic',
   });
+}
+
+/** Drags `target` next to `src` (grapple / riptide). */
+export function pullToward(target, src) {
+  const dx = src.x - target.x;
+  const dy = src.y - target.y;
+  const gap = Math.hypot(dx, dy) - (src.radius + target.radius + 10);
+  if (gap > 4) knockback(target, dx, dy, gap, 0.22);
 }
 
 export function updateProjectiles(match, dt) {
@@ -406,6 +473,16 @@ export function updateProjectiles(match, dt) {
       }
       if (Math.abs(p.x) > arena.halfW || Math.abs(p.y) > arena.halfH) dead = true;
     }
+    if (!dead && p.healAlly) {
+      for (const a of match.units) {
+        if (!a.alive || a.team !== p.team || a === p.src || a.hp >= a.maxHp - 0.5) continue;
+        if (distSq(p.x, p.y, a.x, a.y) > (p.radius + a.radius) ** 2) continue;
+        heal(match, p.src, a, p.healAlly);
+        match.emit('hit', { x: p.x, y: p.y, color: '#9bffb0' });
+        dead = true;
+        break;
+      }
+    }
     if (!dead) {
       for (const e of match.units) {
         if (!e.alive || e.team === p.team || p.hit.has(e.id) || !isTargetable(e)) continue;
@@ -416,6 +493,8 @@ export function updateProjectiles(match, dt) {
         if (fx.slow) addStatus(e, 'slow', fx.slow.time, fx.slow.value, p.src);
         if (fx.stun) addStatus(e, 'stun', fx.stun, 1, p.src);
         if (fx.root) addStatus(e, 'root', fx.root, 1, p.src);
+        if (fx.burn) addStatus(e, 'burn', fx.burn.time, fx.burn.dps, p.src);
+        if (fx.pull && p.src) pullToward(e, p.src);
         match.emit('hit', { x: p.x, y: p.y, color: p.color });
         if (!p.pierce) { dead = true; break; }
       }
@@ -467,13 +546,32 @@ export function updateZones(match, dt) {
     }
     if (z.delay > 0) {
       z.delay -= dt;
-      if (z.delay <= 0 && z.burst) applyBurst(match, z);
+      if (z.delay <= 0 && z.burst) applyBurst(match, z, z.burst);
       if (z.delay > 0) continue;
     }
     z.duration -= dt;
+
+    // Traps stay hidden and spring once, on the first enemy that steps inside.
+    if (z.trap && z.duration > 0) {
+      const victim = match.units.find((e) => e.alive && e.team !== z.team && isTargetable(e) && distSq(z.x, z.y, e.x, e.y) <= (z.r + e.radius) ** 2);
+      if (victim) {
+        applyBurst(match, z, z.trap);
+        z.duration = 0;
+        continue;
+      }
+    }
+
     z.tickT -= dt;
     const doTick = z.tickT <= 0;
     if (doTick) z.tickT += z.tick;
+    if (doTick && z.style === 'storm' && z.duration > 0) {
+      // A visible lightning bolt from the storm cell onto a random spot beneath it.
+      const a = match.rng.range(0, Math.PI * 2);
+      const d = Math.sqrt(match.rng.next()) * z.r;
+      const px = z.x + Math.cos(a) * d;
+      const py = z.y + Math.sin(a) * d;
+      match.emit('bolt', { pts: [{ x: px + 30, y: py - 280 }, { x: px, y: py }], color: '#e6f6ff' });
+    }
     if (!z.enemy && !z.ally) continue;
     for (const u of match.units) {
       if (!u.alive) continue;
@@ -483,6 +581,7 @@ export function updateZones(match, dt) {
         if (!z.enemy || !isTargetable(u)) continue;
         if (z.enemy.slow) addStatus(u, 'slow', 0.25, z.enemy.slow, z.src);
         if (z.enemy.root) addStatus(u, 'root', 0.25, 1, z.src);
+        if (z.enemy.burn) addStatus(u, 'burn', 1.5, z.enemy.burn, z.src);
         if (doTick && z.enemy.dps) dealDamage(match, z.src, u, z.enemy.dps * z.tick, { zone: true, kind: 'zone' });
       } else if (z.ally && doTick) {
         if (z.ally.hps) heal(match, z.src, u, z.ally.hps * z.tick);
@@ -493,15 +592,31 @@ export function updateZones(match, dt) {
   match.zones = match.zones.filter((z) => z.duration > 0);
 }
 
-function applyBurst(match, z) {
-  const b = z.burst;
+/**
+ * One-shot area effect of a zone. `b` may contain:
+ *   damage, root, stun, knock,
+ *   status: [{ type, time, value }]            extra statuses on every victim,
+ *   bonusVs: { status, mult, consume }          bonus damage against marked victims.
+ * Neutral zones (team -1, src null) hurt everybody, friend and foe.
+ */
+function applyBurst(match, z, b) {
   const src = z.src;
   for (const e of match.units) {
     if (!e.alive || e.team === z.team || !isTargetable(e)) continue;
     if (distSq(z.x, z.y, e.x, e.y) > (z.r + e.radius) ** 2) continue;
-    if (b.damage && src) dealDamage(match, src, e, b.damage, { kind: 'ability' });
+    if (b.damage) {
+      let dmg = b.damage;
+      if (b.bonusVs && hasStatus(e, b.bonusVs.status)) {
+        dmg *= b.bonusVs.mult;
+        if (b.bonusVs.consume) removeStatus(e, b.bonusVs.status);
+      }
+      dealDamage(match, src, e, dmg, { kind: 'ability' });
+    }
+    if (!e.alive) { match.emit('hit', { x: e.x, y: e.y, color: z.color, big: true }); continue; }
     if (b.root) addStatus(e, 'root', b.root, 1, src);
     if (b.stun) addStatus(e, 'stun', b.stun, 1, src);
+    if (b.status) for (const st of b.status) addStatus(e, st.type, st.time, st.value ?? 1, src);
+    if (b.knock) knockback(e, e.x - z.x || 0.01, e.y - z.y, b.knock);
     match.emit('hit', { x: e.x, y: e.y, color: z.color, big: true });
   }
   match.emit('burst', { zone: z });
@@ -532,7 +647,10 @@ export function resolveUnitCollisions(match) {
       b.x += nx * push; b.y += ny * push;
     }
   }
-  for (const u of us) if (u.alive) resolveWorld(match.arena, u, u.radius);
+  for (const u of us) {
+    if (!u.alive || (u.dash && u.dash.ghost)) continue; // airborne leaps ignore pillars until they land
+    resolveWorld(match.arena, u, u.radius);
+  }
 }
 
 export { clamp };

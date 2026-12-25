@@ -1,94 +1,85 @@
 # Technical Architecture
 
-Plain HTML5 + CSS3 + JavaScript ES modules + Canvas 2D. No dependencies, no bundler, no backend. The repository root is
-the deployable site.
+Plain HTML5 + CSS3 + JavaScript ES modules + Canvas 2D. **No runtime dependencies**, no bundler, no backend. The repository
+root is the deployable site (GitHub Pages serves it directly; `.nojekyll` is present). `jsdom` is a *dev-only* dependency
+used by the browser-flow test.
 
 ```
-index.html            page shell: canvas, HUD, every screen (hidden/shown by CSS classes)
-css/style.css         theme, layouts, touch layout, responsive rules
+index.html            page shell: canvas, HUD, tutorial hint, every screen (shown/hidden by CSS classes)
+css/style.css         theme, layouts, realm cards, touch layout, responsive rules
 assets/favicon.svg    only static asset (all art is procedural)
 js/
-  main.js             Game class: wiring, fixed-timestep loop, navigation, pause, match lifecycle
+  main.js             Game class: wiring, fixed-timestep loop, navigation, settings, tutorial, match lifecycle
   core/
     util.js           math, seeded RNG, formatting, colours
-    storage.js        versioned LocalStorage wrapper (migrations, backup, in-memory fallback)
+    storage.js        versioned LocalStorage wrapper: migrations (v1 -> v2), backup, export/import, in-memory fallback
     input.js          keyboard / mouse / virtual joystick / ability buttons -> "intent" object
-    audio.js          procedural WebAudio effects and ambience
-  data/
-    champions.js      champion + ability data, future-champion designs
-    lore.js           realms, factions, arena text, tips
+    audio.js          procedural WebAudio: master / effects / ambience channels, per-realm soundscapes
+  data/               (pure data, no DOM)
+    champions.js      the seven champions: stats, basic attack, 3 abilities + ultimate, passive
+    realms.js         the seven realms: lore, theme, arena layout, terrain, signature mechanic
+    lore.js           factions, antagonist, tips, arena intro builder
+    tutorial.js       tutorial steps and TutorialTracker
     progression-data.js  difficulty presets, cosmetics, achievements, challenges, level curves
   game/               (pure simulation: no DOM, runs in Node)
-    arena.js          arena definition, collision helpers
-    combat.js         units, status effects, damage/heal/shield, dashes, channels, projectiles, zones
-    abilities.js      basicAttack/castAbility + per-ability implementations
-    ai.js             roles, target selection, steering, retreat, per-champion ability rules
+    arena.js          getArena(), collision helpers, line-of-sight
+    combat.js         units, statuses, damage/heal/shield, dashes (incl. leaps), channels, projectiles, zones, revive
+    abilities.js      basicAttack / castAbility + the implementation of all 28 abilities
+    ai.js             roles, target selection, steering (pillars + lava), telegraph dodging, per-champion ability rules
+    realm-mechanics.js  terrain effects (mist, bramble, bloom, lava, current) and mechanics (sunburst, storm, vents)
     match.js          Match state machine: teams, countdown, Relic logic, win/lose, results
   systems/
-    progression.js    profile, XP/levels, mastery, achievements, challenges, cosmetics, history
+    progression.js    profile, XP/levels, mastery, achievements, challenges, cosmetics, history, realm records, codex
   render/
-    renderer.js       camera, cached arena art, Relic, zones, projectiles, overlays, minimap
-    champion-art.js   procedural champion silhouettes, health bars
-    fx.js             particles, rings, slashes, floating numbers, screen shake (event-driven)
+    renderer.js       camera, cached realm art, Relic, zones, projectiles, overlays, minimap
+    realm-art.js      one procedural builder per realm, obstacles, animated terrain, ambient particles, previews
+    champion-art.js   procedural art + animations for the seven champions, health bars, status pips
+    fx.js             particles, rings, slashes, lightning bolts, floating numbers, screen shake (event-driven)
   ui/
-    ui.js             screens, champion select, codex, profile, results, HUD updater
-tests/                node:test suites (+ optional jsdom smoke test)
-.github/workflows/pages.yml   test + deploy to GitHub Pages
+    ui.js             screens (realms, champions, intro, codex tabs, settings, profile, results) and the HUD updater
+tests/                node:test suites (94 tests) + tools (screenshots, live-site verifier)
+.github/workflows/pages.yml   test, verify live site, optional Actions deployment
 ```
 
 ## Layering
 
-```
-        main.js (Game)
-       /    |     \      \
-  input   Match   Renderer  UI / Hud     <- Match has no knowledge of the DOM or canvas
-     \      |      |
-      intent  events -> FxSystem / audio / announcer
-```
+`data/` → `game/` (simulation) → `render/` and `ui/` read simulation state; `main.js` wires everything. The simulation never
+touches the DOM or canvas, so every rule is unit-testable headless. Rendering consumes `match.events` through `FxSystem`, which never
+feeds back into the simulation.
 
-* **Simulation** (`game/*`) is deterministic given a seed and a stream of intents, and never touches the DOM. That is
-  what makes it testable headless.
-* **Intent**: `{ mx, my, face, aim, basic, casts[] }`. The player's input and every AI controller produce the same
-  structure; `Match.applyIntent` is the single place that moves units and fires abilities, so both sides obey the same
-  cooldown/crowd-control rules.
-* **Events**: the simulation emits plain objects (`damage`, `heal`, `death`, `cast`, `hit`, `ring`, `announce`, `end`, …) into
-  `match.events`. `main.js` drains them each step and forwards them to `FxSystem`, the audio manager and the HUD
-  announcer. Visual/audio effects can therefore never change gameplay.
-* **Loop**: `requestAnimationFrame` with a fixed 1/60 s simulation step (max 5 catch-up steps per frame) and a
-  variable-rate render.
+## Simulation loop
 
-## Key mechanisms
+Fixed 60 Hz step with an accumulator (max 5 steps per frame). Per step: AI/player intent → movement/abilities → motion
+(dashes, knock-backs) → unit collisions → projectiles → zones → **realm mechanics** → Relic → end check. All randomness goes through a
+seeded RNG owned by the match, so a seeded match replays identically (used by tests).
 
-| Concern | Implementation |
-| --- | --- |
-| Hit detection | circle overlaps (units, projectiles, zones); melee uses a cone test; dashes test overlap each tick |
-| Collision | units are pushed out of pillars/arena edges (`resolveWorld`) and softly separated from each other |
-| Status effects | `unit.status[]` of `{type, remaining, value}`; helpers `addStatus/hasStatus/statusValue`; shields in `unit.shields[]` |
-| Ground effects | `zones` (delayed bursts, DoT/slow fields, ward fountains, follow-aura) |
-| Cooldowns | `unit.cd[slot]` decremented each step; `castAbility` is the only entry point |
-| Relic | `Match.updateRelic` counts living champions in the circle per team; contested / attuning / idle states |
-| AI | think-every-`react` seconds (target, goal, ability), per-frame steering + attack; same intents as the player |
-| Rendering | arena pre-rendered once into an offscreen canvas (1.25×), dynamic layers redrawn each frame |
-| Camera | follows the player; shows ~720 world units vertically on every device; clamped to the arena |
-| Persistence | `SaveStore` (key `eternalrealm.save`, `version` field, migration table, `.backup` key on corruption) |
+## Data-driven realms
 
-## Extending the game
+A realm entry provides `arena` (bounds, Relic, wards, spawns, circular obstacles, terrain circles, mechanic) and `theme`.
+`Renderer.setArena()` rebuilds a cached offscreen background (capped at ~9 M pixels for iOS Safari). `realm-mechanics.js` interprets
+terrain types and mechanic types. Neutral hazards are zones with `team: -1` and no source, so they hurt both teams and show a telegraph.
+To add a realm: add an entry to `realms.js`, add a builder to `realm-art.js`; geometry/symmetry/navigation tests cover it automatically.
 
-* **New champion:** `champions.js` entry → ability ids in `abilities.js` (`IMPLS`) → rules in `ai.js` (`ABILITY_AI`) →
-  drawing in `champion-art.js`. The test-suite checks every ability id has an implementation.
-* **New realm/arena:** create another arena object like `ARENA` (bounds, relic, wards, spawns, obstacles) and pass it to
-  `Match`/`Renderer`. Realm art would replace `Renderer.buildArenaCache`.
-* **New save fields:** add them to `createDefaultSave()`; `SaveStore.mergeDefaults` fills them in for old saves. For
-  structural changes bump `SAVE_VERSION` and add `migrations[n]`.
+## Persistence
 
-## Browser compatibility & safety notes
+`SaveStore` wraps LocalStorage with `SAVE_VERSION = 2`. `migrations[1]` upgrades v1 saves (adds realm records, codex, audio settings,
+history realm) and `mergeDefaults` fills any missing keys (e.g. mastery for the four new champions). Corrupt or newer saves are copied to
+`eternalrealm.save.backup`; Settings offers export, import and "restore backup". Without LocalStorage the game falls back to memory.
 
-* Pointer Events handle mouse, pen and touch uniformly. `touch-action: none`, `user-select: none` and a non-passive
-  `touchmove` guard are applied **only while `body.playing`**, so menus/profile/codex scroll normally.
-* Viewport meta disables pinch-zoom; the canvas uses `devicePixelRatio` (capped at 2) for sharpness.
-* Audio is created lazily on the first user gesture (iOS Safari requirement).
-* The page auto-pauses on tab blur / visibility change.
-* `env(safe-area-inset-*)` keeps HUD controls clear of notches and the home indicator.
-* Errors: isolated exceptions are logged; repeated ones show a readable fatal-error panel. LocalStorage failures fall
-  back to in-memory progress and the results screen tells the player.
-* No network requests, third-party scripts, fonts or analytics.
+## Input
+
+Keyboard (WASD/arrows, Q/E/F/R or 1–4, Space, Esc/P), mouse aim (listeners on `window`, so the invisible touch layer never swallows
+clicks), floating joystick, hold-to-attack and tap/drag-to-aim ability buttons. Touch auto-aims at the nearest enemy; point abilities
+clamp to range. Scrolling, zoom and text selection are blocked only while `body.playing`.
+
+## Deployment
+
+The site is static. GitHub Pages currently publishes `main` (/ root) via "Deploy from a branch". The workflow runs `npm run check` and
+`npm test`, then `tests/tools/verify-live.mjs` crawls the live site until it serves the new build. The optional `deploy` job
+publishes through Actions when the repository variable `PAGES_MODE=actions` and Pages Source = GitHub Actions. All asset paths are relative, so the
+project-site sub-path (`/legends-of-the-eternal-realm/`) works.
+
+## Error handling
+
+`window.onerror` / `unhandledrejection` show a recovery overlay after repeated failures; progress is saved after every match and every
+setting change. Missing DOM ids throw early (`el()` helper) and are caught by a static test.

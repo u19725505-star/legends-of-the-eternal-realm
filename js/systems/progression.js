@@ -6,6 +6,7 @@
  */
 
 import { PLAYABLE_IDS } from '../data/champions.js';
+import { REALM_IDS } from '../data/realms.js';
 import {
   ACHIEVEMENTS, CHALLENGES_PER_DAY, CHALLENGE_POOL, COSMETICS, DEFAULT_EQUIPPED, DIFFICULTIES,
   MAX_MASTERY_RANK, MAX_PLAYER_LEVEL, masteryCost, xpToNextLevel,
@@ -29,12 +30,17 @@ export function createDefaultSave() {
     mastery,
     history: [],
     achievements: {},
+    realms: Object.fromEntries(REALM_IDS.map((id) => [id, { matches: 0, wins: 0, bestAttunement: 0 }])),
+    codex: { realms: {} },
     cosmetics: {
       owned: COSMETICS.filter((c) => c.unlock.kind === 'default').map((c) => c.id),
       equipped: { ...DEFAULT_EQUIPPED },
     },
     challenges: { dateKey: null, items: [] },
-    settings: { muted: false, volume: 0.7, difficulty: 'warrior', lastChampion: 'auren', seenIntro: false },
+    settings: {
+      muted: false, volume: 0.7, sfxVolume: 1, ambientVolume: 0.6, quality: 'auto', screenShake: true,
+      difficulty: 'warrior', lastChampion: 'auren', lastRealm: 'dawnspire', seenIntro: false, tutorialDone: false,
+    },
   };
 }
 
@@ -101,6 +107,20 @@ export class Progression {
   masteryInfo(champId) { return masteryFromXp(this.data.mastery[champId]?.xp || 0); }
 
   save() { return this.store.save(); }
+
+  /** Marks a realm's chronicle as discovered (shown in the Lore Codex). */
+  discoverRealm(realmId) {
+    if (!REALM_IDS.includes(realmId) || this.data.codex.realms[realmId]) return false;
+    this.data.codex.realms[realmId] = Date.now();
+    this.save();
+    return true;
+  }
+
+  isRealmDiscovered(realmId) { return !!this.data.codex.realms[realmId]; }
+
+  realmRecord(realmId) {
+    return this.data.realms[realmId] || { matches: 0, wins: 0, bestAttunement: 0 };
+  }
 
   setName(name) {
     const clean = String(name).replace(/[<>]/g, '').trim().slice(0, 18);
@@ -202,6 +222,15 @@ export class Progression {
     s.playSeconds += result.duration;
     s.ultimates += result.ultimatesCast;
 
+    // realm record
+    if (result.realm) {
+      const rr = d.realms[result.realm] || (d.realms[result.realm] = { matches: 0, wins: 0, bestAttunement: 0 });
+      rr.matches += 1;
+      if (result.won) rr.wins += 1;
+      rr.bestAttunement = Math.max(rr.bestAttunement || 0, result.attunement ? result.attunement[0] : 0);
+      if (!d.codex.realms[result.realm]) d.codex.realms[result.realm] = Date.now();
+    }
+
     // mastery
     const m = d.mastery[result.champion] || (d.mastery[result.champion] = { xp: 0, matches: 0, wins: 0 });
     m.matches += 1;
@@ -242,7 +271,7 @@ export class Progression {
 
     // history
     d.history.unshift({
-      at: now.getTime(), champion: result.champion, won: result.won, reason: result.reason,
+      at: now.getTime(), champion: result.champion, realm: result.realm || 'dawnspire', won: result.won, reason: result.reason,
       difficulty: result.difficulty, kills: result.kills, deaths: result.deaths, assists: result.assists,
       duration: Math.round(result.duration), xp: xp.total + challengeXp, attunement: result.attunement,
     });

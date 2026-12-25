@@ -14,9 +14,10 @@
  * steering, obstacle avoidance and basic attacks run every frame.
  */
 
-import { TAU, clamp, createRng, distSq, normalize } from '../core/util.js';
+import { TAU, createRng, distSq, normalize } from '../core/util.js';
 import { aimAt, abilityReady } from './abilities.js';
 import { hasStatus, isTargetable } from './combat.js';
+import { lineClear as arenaLineClear } from './arena.js';
 
 export function createAI(role, diff, rng = createRng(1)) {
   return {
@@ -48,19 +49,7 @@ export function createAI(role, diff, rng = createRng(1)) {
 /* ------------------------------------------------------------------ */
 
 /** True when the straight line a->b is not blocked by a pillar. */
-export function lineClear(arena, ax, ay, bx, by, pad = 0) {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const l2 = dx * dx + dy * dy || 1;
-  for (const o of arena.obstacles) {
-    let t = ((o.x - ax) * dx + (o.y - ay) * dy) / l2;
-    t = clamp(t, 0, 1);
-    const cx = ax + dx * t;
-    const cy = ay + dy * t;
-    if (distSq(cx, cy, o.x, o.y) < (o.r + pad) ** 2) return false;
-  }
-  return true;
-}
+export const lineClear = arenaLineClear;
 
 const isVisible = (u, e) => !hasStatus(e, 'stealth') || distSq(u.x, u.y, e.x, e.y) < 170 * 170;
 
@@ -135,6 +124,9 @@ function think(match, u, ai) {
     if (inZone(e)) score += 220; // intruders in the circle are the priority
     if (e.isPlayer) score += ai.role === 'aggressive' ? 220 : 90;
     if (ai.target === e) score += 120; // stickiness
+    for (const a of match.units) { // focus fire: pile onto what a teammate is already attacking
+      if (a !== u && a.alive && a.team === u.team && a.ai && a.ai.target === e) { score += 60; break; }
+    }
     if (score > bestScore) { bestScore = score; best = e; }
   }
   if (best !== ai.target) ai.targetSince = match.time;
@@ -198,6 +190,18 @@ function think(match, u, ai) {
     }
   }
 
+  /* ---- support: stay with hurt allies ---- */
+  if (u.champ.role === 'Support' && !ai.retreating && ai.mode !== 'fight') {
+    let needy = null;
+    let worst = 0.7;
+    for (const a of match.units) {
+      if (!a.alive || a.team !== u.team || a === u) continue;
+      const f = a.hp / a.maxHp;
+      if (f < worst && Math.hypot(a.x - u.x, a.y - u.y) < 700) { worst = f; needy = a; }
+    }
+    if (needy) { ai.mode = 'support'; ai.goal = { x: needy.x - 70, y: needy.y + 40 }; }
+  }
+
   /* ---- ability use ---- */
   ai.queue = [];
   if (u.channel || u.dash) return;
@@ -250,6 +254,9 @@ function buildContext(match, u, ai, enemies, hpPct) {
     enemiesWithin: (r) => within(enemies, r),
     alliesWithin: (r) => within(allies, r),
     los: (e) => lineClear(match.arena, u.x, u.y, e.x, e.y, 6),
+    inRelic: (e) => distSq(e.x, e.y, match.relic.x, match.relic.y) <= (match.relic.radius + 20) ** 2,
+    deadAllies: () => match.units.filter((a) => !a.alive && a.team === u.team && a !== u),
+    nearTarget: (r) => (t ? enemies.filter((e) => distSq(t.x, t.y, e.x, e.y) <= (r + e.radius) ** 2) : []),
     at: (x, y) => ({ slot: null, aim: aimAt(u, x, y) }),
   };
 }
@@ -300,6 +307,83 @@ const ABILITY_AI = {
   },
 };
 
+/** Aim a little ahead of a moving enemy. */
+function leadPos(e, lead = 0.35) {
+  const k = e.moving ? lead : 0;
+  return { x: e.x + Math.cos(e.facing) * e.speed * k, y: e.y + Math.sin(e.facing) * e.speed * k };
+}
+
+Object.assign(ABILITY_AI, {
+  sorrel(c) {
+    const { u, t } = c;
+    const close = c.enemiesWithin(230);
+    if (c.retreating || (close.length && c.hpPct < 0.5)) {
+      const near = c.enemiesWithin(320)[0];
+      if (near && c.ready('a3')) return cast('a3', aimAt(u, u.x - (near.x - u.x), u.y - (near.y - u.y)));
+    }
+    if (c.ready('ult') && t && c.d < 580 && (c.nearTarget(230).length >= 2 || (t.hp / t.maxHp < 0.45 && c.d < 480))) {
+      const p = leadPos(t, 0.5);
+      return cast('ult', aimAt(u, p.x, p.y));
+    }
+    if (c.ready('a2') && close.length) {
+      const e = close[0];
+      const d = Math.hypot(e.x - u.x, e.y - u.y) || 1;
+      return cast('a2', aimAt(u, u.x + ((e.x - u.x) / d) * 110, u.y + ((e.y - u.y) / d) * 110));
+    }
+    if (c.ready('a3') && close.length && !c.retreating) {
+      const e = close[0];
+      return cast('a3', aimAt(u, u.x - (e.x - u.x), u.y - (e.y - u.y)));
+    }
+    if (c.ready('a1') && t && c.d < 740 && c.d > 120 && c.los(t)) { const p = leadPos(t, 0.3); return cast('a1', aimAt(u, p.x, p.y)); }
+    return null;
+  },
+
+  zephyra(c) {
+    const { u, t } = c;
+    if (!t) return null;
+    if (c.retreating) {
+      const near = c.enemiesWithin(300)[0];
+      if (near && c.ready('a1')) return cast('a1', aimAt(u, near.x, near.y));
+      return null;
+    }
+    if (c.ready('ult') && c.d < 460 && (c.nearTarget(250).length >= 2 || t.hp / t.maxHp < 0.5)) {
+      const p = leadPos(t, 0.4);
+      return cast('ult', aimAt(u, p.x, p.y));
+    }
+    if (c.ready('a3') && c.d < 380 && (hasStatus(t, 'shocked') || (c.nearTarget(110).length >= 2))) { const p = leadPos(t, 0.3); return cast('a3', aimAt(u, p.x, p.y)); }
+    if (c.ready('a2') && c.d < 520 && c.los(t) && (hasStatus(t, 'chilled') || !c.ready('a1'))) return cast('a2', aimAt(u, t.x, t.y));
+    if (c.ready('a1') && c.d < 430 && c.d > 90) { const p = leadPos(t, 0.45); return cast('a1', aimAt(u, p.x, p.y)); }
+    if (c.ready('a3') && c.d < 360 && !c.ready('a2')) { const p = leadPos(t, 0.3); return cast('a3', aimAt(u, p.x, p.y)); }
+    return null;
+  },
+
+  ilyra(c) {
+    const { u, t } = c;
+    const hurtAllies = c.alliesWithin(480).filter((a) => a.hp / a.maxHp < 0.7);
+    const worst = hurtAllies.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+    if (c.ready('ult') && (c.deadAllies().length > 0 || (c.alliesWithin(340).filter((a) => a.hp / a.maxHp < 0.5).length >= 2 && c.enemiesWithin(420).length >= 1))) {
+      return cast('ult', aimAt(u, u.x + 1, u.y));
+    }
+    if (c.ready('a1') && worst) return cast('a1', aimAt(u, worst.x, worst.y));
+    if (c.ready('a1') && c.hpPct < 0.6) return cast('a1', aimAt(u, u.x, u.y));
+    if (c.ready('a3') && c.enemiesWithin(240).length >= 1 && (c.alliesWithin(260).length >= 2 || c.hpPct < 0.6)) return cast('a3', aimAt(u, u.x + 1, u.y));
+    if (c.ready('a2') && t && c.d > 150 && c.d < 500 && c.los(t) && (c.inRelic(t) || hurtAllies.length > 0 || t.hp / t.maxHp < 0.4)) {
+      return cast('a2', aimAt(u, t.x, t.y));
+    }
+    return null;
+  },
+
+  dunmar(c) {
+    const { u, t } = c;
+    const adj = c.enemiesWithin(185);
+    if (c.ready('ult') && t && c.d > 190 && c.d < 450 && (c.nearTarget(230).length >= 2 || t.hp / t.maxHp < 0.45 || c.inRelic(t))) return cast('ult', aimAt(u, t.x, t.y));
+    if (c.ready('a3') && ((c.hpPct < 0.65 && c.enemiesWithin(250).length >= 1) || adj.length >= 2)) return cast('a3', aimAt(u, u.x + 1, u.y));
+    if (c.ready('a1') && adj.length >= 1 && (adj.length >= 2 || c.hpPct < 0.75 || (t && t.hp / t.maxHp < 0.5))) return cast('a1', aimAt(u, u.x + 1, u.y));
+    if (c.ready('a2') && t && c.d > 140 && c.d < 450 && !c.retreating && c.los(t)) return cast('a2', aimAt(u, t.x, t.y));
+    return null;
+  },
+});
+
 /* ------------------------------------------------------------------ */
 /* Per-frame intent                                                     */
 /* ------------------------------------------------------------------ */
@@ -317,6 +401,22 @@ function buildIntent(match, u, ai, dt) {
       const speedScale = gd < 60 ? gd / 60 : 1;
       intent.mx = dir.x * speedScale;
       intent.my = dir.y * speedScale;
+    }
+  }
+
+  /* dodge telegraphed area attacks (lightning, vents, enemy roots...) */
+  if (ai.diff.id !== 'initiate' && !ai.retreating) {
+    for (const z of match.zones) {
+      if (!(z.delay > 0.15) || !z.burst || z.team === u.team || z.style === 'sunburst') continue;
+      const dx = u.x - z.x;
+      const dy = u.y - z.y;
+      const d = Math.hypot(dx, dy);
+      if (d < z.r + u.radius + 30) {
+        const n = normalize(dx || 1, dy || 0.01);
+        intent.mx = n.x;
+        intent.my = n.y;
+        break;
+      }
     }
   }
 
@@ -363,7 +463,20 @@ function steer(match, u, ai, goal, dt) {
 
   let dir = normalize(goal.x - u.x, goal.y - u.y);
   const look = 120;
-  for (const o of match.arena.obstacles) {
+  const arena = match.arena;
+  if (!arena.avoid) {
+    // pillars plus lava pools: both are routed around (cached on the arena)
+    Object.defineProperty(arena, 'avoid', {
+      enumerable: false,
+      value: [...arena.obstacles, ...arena.terrain.filter((t) => t.type === 'lava').map((t) => ({ x: t.x, y: t.y, r: t.r + 14, lava: true }))],
+    });
+  }
+  for (const o of arena.avoid) {
+    if (o.lava && distSq(u.x, u.y, o.x, o.y) < (o.r + u.radius) ** 2) { // already in the lava: get out
+      return normalize(u.x - o.x || 1, u.y - o.y);
+    }
+  }
+  for (const o of arena.avoid) {
     const ox = o.x - u.x;
     const oy = o.y - u.y;
     const od = Math.hypot(ox, oy);

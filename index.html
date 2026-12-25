@@ -23,7 +23,7 @@
   <!-- In-game HUD -->
   <div id="hud" class="hidden">
     <div id="hud-top">
-      <div id="minimap-wrap"><canvas id="minimap" width="176" height="112"></canvas></div>
+      <div id="minimap-wrap"><canvas id="minimap" width="176" height="112"></canvas><div id="realm-label"></div></div>
       <div id="scoreboard">
         <div id="score-row">
           <div class="team-score team-0"><span class="team-name">Dawnbound</span><b id="score-0">0</b></div>
@@ -39,6 +39,12 @@
       <button id="btn-pause" class="icon-btn" data-action="pause" aria-label="Pause">❚❚</button>
     </div>
 
+    <div id="tutorial-hint" class="hidden" role="status">
+      <div class="t-step" id="tutorial-step">Step 1 of 7</div>
+      <b id="tutorial-title">Move</b>
+      <p id="tutorial-text"></p>
+      <button class="btn small" data-action="skip-tutorial">Skip tutorial</button>
+    </div>
     <div id="announcer"></div>
     <div id="countdown"></div>
     <div id="respawn-overlay" class="hidden"><div>Fallen — returning to the ward in</div><b id="respawn-time">5</b></div>
@@ -70,19 +76,38 @@
       </div>
       <nav class="menu">
         <button class="btn primary big" data-action="play">Begin Awakening</button>
-        <button class="btn" data-action="codex">Lore &amp; Champions</button>
+        <button class="btn" data-action="tutorial" id="btn-tutorial">Tutorial</button>
+        <button class="btn" data-action="codex">Lore Codex</button>
         <button class="btn" data-action="profile">Profile &amp; Rewards</button>
-        <button class="btn" data-action="howto">How to Play</button>
+        <button class="btn" data-action="howto">Controls &amp; Rules</button>
+        <button class="btn" data-action="settings">Settings</button>
         <button class="btn ghost" data-action="toggle-sound" id="btn-sound">🔊 Sound: On</button>
       </nav>
       <p class="fineprint">Original fantasy. Free to play, no purchases, no accounts. Progress is saved only on this device.</p>
     </div>
   </section>
 
+  <!-- Realm select -->
+  <section id="screen-realms" class="screen">
+    <div class="panel-head">
+      <button class="btn small ghost" data-action="back-title">← Back</button>
+      <h2>Choose a Realm</h2>
+      <span class="spacer"></span>
+    </div>
+    <div class="realm-layout">
+      <div class="realm-grid" id="realm-grid"></div>
+      <div class="detail realm-detail" id="realm-detail"></div>
+    </div>
+    <div class="select-footer">
+      <span class="muted">All seven realms are open. Each one changes how the Relic is fought over.</span>
+      <button class="btn primary big" data-action="to-select">Choose Champion →</button>
+    </div>
+  </section>
+
   <!-- Champion select -->
   <section id="screen-select" class="screen">
     <div class="panel-head">
-      <button class="btn small ghost" data-action="back-title">← Back</button>
+      <button class="btn small ghost" data-action="to-realms">← Realms</button>
       <h2>Choose Your Champion</h2>
       <span class="spacer"></span>
     </div>
@@ -99,16 +124,16 @@
   <!-- Arena intro -->
   <section id="screen-intro" class="screen">
     <div class="intro-card">
-      <div class="logo-sub">Chapter I: First Awakening</div>
+      <div class="logo-sub" id="intro-chapter">Chapter I: First Awakening</div>
       <h2 id="intro-arena">Observatory of First Light</h2>
-      <div class="mode-tag">Astral Relic — Capture and Defend</div>
+      <div class="mode-tag" id="intro-mode">Astral Relic — Capture and Defend</div>
       <p id="intro-story"></p>
       <ul id="intro-objectives"></ul>
       <div class="intro-versus" id="intro-versus"></div>
       <p class="tip" id="intro-tip"></p>
       <div class="row">
         <button class="btn ghost" data-action="to-select">← Change Champion</button>
-        <button class="btn primary big" data-action="start-match">Enter the Arena</button>
+        <button class="btn primary big" data-action="start-match" id="btn-start-match">Enter the Arena</button>
       </div>
     </div>
   </section>
@@ -117,7 +142,7 @@
   <section id="screen-codex" class="screen">
     <div class="panel-head">
       <button class="btn small ghost" data-action="back-title">← Back</button>
-      <h2>Lore &amp; Champions</h2>
+      <h2>Lore Codex</h2>
       <span class="spacer"></span>
     </div>
     <div class="scroll-body" id="codex-body"></div>
@@ -137,7 +162,7 @@
   <section id="screen-howto" class="screen">
     <div class="panel-head">
       <button class="btn small ghost" data-action="back-title">← Back</button>
-      <h2>How to Play</h2>
+      <h2>Controls &amp; Rules</h2>
       <span class="spacer"></span>
     </div>
     <div class="scroll-body">
@@ -161,7 +186,48 @@
         <li>The ward fountains heal friends and burn enemies — retreat there when low.</li>
         <li>Allies fight for the Relic too. Fight near the circle and push enemies out.</li>
         <li>Shields soak damage first; crowd control (stun, root, slow) wins fights.</li>
+        <li>Each realm has its own hazard — lightning, lava, vents, currents, mist, brambles or a Sunburst. Watch for the warning rings.</li>
+        <li>Combine champions' strengths: Ilyra can revive a fallen friend, Dunmar drags enemies to him, Zephyra's spells combine.</li>
         <li>Cosmetics you unlock are purely visual.</li></ul></div>
+      <div class="card"><h3>Difficulty</h3><p>Initiate is gentle, Warrior is balanced and Legend is relentless. Opposing champions use the same cooldowns and crowd control you do.</p>
+        <button class="btn" data-action="tutorial">Replay the tutorial</button></div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="screen-settings" class="screen">
+    <div class="panel-head">
+      <button class="btn small ghost" data-action="back-title">← Back</button>
+      <h2>Settings</h2>
+      <span class="spacer"></span>
+    </div>
+    <div class="scroll-body">
+      <div class="card"><h3>Audio</h3>
+        <label class="slider">Master volume <input type="range" id="set-volume" min="0" max="100" step="1"></label>
+        <label class="slider">Effects <input type="range" id="set-sfx" min="0" max="100" step="1"></label>
+        <label class="slider">Ambience <input type="range" id="set-ambient" min="0" max="100" step="1"></label>
+        <button class="btn small" data-action="toggle-sound" id="btn-sound-settings">🔊 Sound: On</button>
+        <p class="muted">All sounds are synthesised in your browser; no audio files are downloaded.</p></div>
+      <div class="card"><h3>Performance &amp; comfort</h3>
+        <div class="seg"><span>Visual effects</span>
+          <button class="btn small" data-action="set-quality" data-quality="auto">Auto</button>
+          <button class="btn small" data-action="set-quality" data-quality="high">High</button>
+          <button class="btn small" data-action="set-quality" data-quality="low">Low (battery saver)</button></div>
+        <div class="seg"><span>Screen shake</span>
+          <button class="btn small" data-action="set-shake" data-shake="on">On</button>
+          <button class="btn small" data-action="set-shake" data-shake="off">Off</button></div>
+        <div class="seg"><span>Default difficulty</span>
+          <button class="btn small" data-action="set-default-diff" data-diff="initiate">Initiate</button>
+          <button class="btn small" data-action="set-default-diff" data-diff="warrior">Warrior</button>
+          <button class="btn small" data-action="set-default-diff" data-diff="legend">Legend</button></div></div>
+      <div class="card"><h3>Save data</h3>
+        <p id="save-msg" class="muted"></p>
+        <textarea id="save-text" rows="5" spellcheck="false" aria-label="Save data" placeholder="Press Export to copy your save here, or paste a save and press Import."></textarea>
+        <div class="row" style="justify-content:flex-start;margin-top:8px">
+          <button class="btn small" data-action="export-save">Export</button>
+          <button class="btn small" data-action="import-save">Import</button>
+          <button class="btn small" data-action="restore-backup" id="btn-restore-backup">Restore backup</button>
+          <button class="btn danger small" data-action="reset-progress">Reset all progress</button></div></div>
     </div>
   </section>
 

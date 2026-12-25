@@ -61,7 +61,7 @@ test('every el("id") lookup in JS has a matching id in index.html', () => {
     for (const m of src.matchAll(/getElementById\(\s*['"]([\w-]+)['"]\s*\)/g)) if (!ids.has(m[1])) missing.push(`${relative(ROOT, file)}: ${m[1]}`);
   }
   // screens are looked up via template strings
-  for (const s of ['title', 'select', 'intro', 'codex', 'profile', 'howto', 'results']) assert.ok(ids.has(`screen-${s}`), `screen-${s}`);
+  for (const s of ['title', 'realms', 'select', 'intro', 'codex', 'profile', 'howto', 'settings', 'results']) assert.ok(ids.has(`screen-${s}`), `screen-${s}`);
   assert.deepEqual(missing, []);
 });
 
@@ -82,8 +82,11 @@ test('required documentation and deployment files exist', () => {
     assert.ok(existsSync(join(ROOT, f)), `${f} missing`);
   }
   const wf = read('.github/workflows/pages.yml');
-  assert.match(wf, /actions\/deploy-pages/);
+  assert.match(wf, /npm test/, 'CI runs the test-suite');
+  assert.match(wf, /verify-live/, 'CI verifies the live site');
+  assert.match(wf, /actions\/deploy-pages/, 'optional Actions deployment kept');
   assert.match(wf, /upload-pages-artifact/);
+  assert.ok(existsSync(join(ROOT, 'tests/tools/verify-live.mjs')));
 });
 
 test('viewport blocks accidental zoom and CSS locks scrolling only during play', () => {
@@ -92,4 +95,28 @@ test('viewport blocks accidental zoom and CSS locks scrolling only during play',
   const css = read('css/style.css');
   assert.match(css, /body\.playing[^{]*\{[^}]*user-select:\s*none/);
   assert.match(css, /#touch-layer[^{]*\{[^}]*touch-action:\s*none/);
+});
+
+test('responsive layout: breakpoints for tablets, phones and short landscape screens, touch layout and safe areas', () => {
+  const css = read('css/style.css');
+  assert.match(css, /@media \(max-width: 860px\)/, 'tablet / narrow breakpoint');
+  assert.match(css, /@media \(max-width: 560px\)/, 'phone breakpoint');
+  assert.match(css, /@media \(max-height: 520px\)/, 'short landscape (phone) breakpoint');
+  assert.match(css, /body\.touch #abilities/, 'thumb-friendly ability cluster for touch');
+  assert.match(css, /env\(safe-area-inset-top/, 'notch / safe areas');
+  assert.match(css, /\.realm-layout/, 'realm select layout');
+  assert.match(css, /prefers-reduced-motion/);
+  // touch targets of at least 40px for the small buttons and 64px for ability buttons
+  assert.match(css, /\.btn\.small \{[^}]*min-height: 40px/);
+  assert.match(css, /body\.touch \.ab \{[^}]*width: 76px/);
+  assert.match(read('index.html'), /viewport-fit=cover/);
+});
+
+test('every realm and champion is reachable from the interface data (no placeholder or locked entries)', () => {
+  const ui = read('js/ui/ui.js');
+  assert.ok(!/Awakening soon|Awakening Soon|lock-badge|future-card/.test(ui), 'no placeholder content in the UI');
+  assert.ok(!/FUTURE_CHAMPIONS/.test(read('js/data/champions.js')));
+  for (const f of walk(join(ROOT, 'js')).filter((x) => x.endsWith('.js'))) {
+    assert.ok(!/TODO|FIXME|lorem ipsum/i.test(readFileSync(f, 'utf8')), `${relative(ROOT, f)} has a placeholder marker`);
+  }
 });
