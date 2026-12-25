@@ -22,6 +22,13 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+/* Keyboard focus: a clear, high-contrast ring on every interactive control (not shown for mouse clicks). */
+:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(5, 3, 15, 0.85); }
+/* Headings receive programmatic focus on screen changes; they are not controls, so no ring. */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+/* 16px+ form text stops iOS Safari from zooming the page when a field is focused (zoom is allowed). */
+textarea { font: 1rem var(--sans); color: var(--text); background: #120c2e; border: 1.5px solid var(--gold-dim); border-radius: 10px; padding: 10px 12px; width: 100%; }
+
 html, body {
   margin: 0;
   height: 100%;
@@ -337,7 +344,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; margin: 0 2px; 
 .ab.pressed { transform: scale(0.92); }
 .ab .ab-icon { font-size: 1.7rem; line-height: 1; display: block; pointer-events: none; }
 .ab-basic .ab-icon { font-size: 2rem; }
-.ab .ab-key { position: absolute; right: -2px; bottom: -4px; padding: 0 6px; border-radius: 8px; background: rgba(0, 0, 0, 0.8); border: 1px solid var(--gold-dim); font: 700 0.62rem var(--sans); color: var(--gold-bright); pointer-events: none; }
+.ab .ab-key { position: absolute; right: -2px; bottom: -4px; padding: 0 6px; border-radius: 8px; background: rgba(0, 0, 0, 0.8); border: 1px solid var(--gold-dim); font: 700 0.72rem var(--sans); color: var(--gold-bright); pointer-events: none; }
 .ab .cd { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(5, 3, 15, 0.78) calc(var(--cd, 0) * 1turn), transparent 0); }
 .ab .cd-text { position: absolute; inset: 0; display: grid; place-items: center; font: 800 1.2rem var(--sans); text-shadow: 0 1px 4px #000; pointer-events: none; }
 .ab.cooling { filter: saturate(0.5); }

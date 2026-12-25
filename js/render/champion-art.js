@@ -55,7 +55,9 @@ export function drawUnit(ctx, u, t, viewerTeam) {
   ctx.strokeStyle = teamColor;
   ctx.shadowColor = teamColor;
   ctx.shadowBlur = 8;
+  if (u.team === 1) ctx.setLineDash([7, 5]); // dashed ring = Hollow Court: team is not colour-only
   ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, TAU); ctx.stroke();
+  ctx.setLineDash([]);
   ctx.shadowBlur = 0;
   if (u.isPlayer) {
     ctx.strokeStyle = `rgba(255,255,255,${0.5 + 0.3 * Math.sin(t * 5)})`;

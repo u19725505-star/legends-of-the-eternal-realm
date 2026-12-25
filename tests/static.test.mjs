@@ -89,9 +89,10 @@ test('required documentation and deployment files exist', () => {
   assert.ok(existsSync(join(ROOT, 'tests/tools/verify-live.mjs')));
 });
 
-test('viewport blocks accidental zoom and CSS locks scrolling only during play', () => {
+test('page zoom stays available in menus (accessibility); CSS and gesture guards lock scrolling/zoom only during play', () => {
   const html = read('index.html');
-  assert.match(html, /user-scalable=no/);
+  assert.doesNotMatch(html, /user-scalable=no/);
+  assert.match(read('js/main.js'), /gesturestart/);
   const css = read('css/style.css');
   assert.match(css, /body\.playing[^{]*\{[^}]*user-select:\s*none/);
   assert.match(css, /#touch-layer[^{]*\{[^}]*touch-action:\s*none/);

@@ -5,7 +5,7 @@ Nothing here claims real iPad Safari / iPhone / Android testing — that has **n
 
 ## 1. Automated checks (`npm test`, Node ≥ 22.22)
 
-`npm ci && npm test` runs 97 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
+`npm ci && npm test` runs 106 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
 headless module. The same commands run in CI on every push (`.github/workflows/pages.yml`).
 
 **Deployment gating:** GitHub Pages is configured as *Deploy from a branch* (`main` / root; `build_type: legacy`), so GitHub publishes every push
@@ -21,6 +21,8 @@ Only the optional Actions mode (`PAGES_MODE=actions`) makes the deploy job depen
 | `tests/progression-v2.test.mjs` | 13 | **Save migration v1 → v2** (nothing lost, new fields added), defaults for 7 champions / 7 realms, realm records and codex discovery, mastery for all champions, realm/revive achievements and cosmetics, cosmetics have no stats and do not change the simulation, export/import round trip and rejection of garbage, backup recovery, audio/quality settings persistence, **valid-JSON saves with damaged field types are repaired** (14 shapes) while good data and the daily-challenge key are kept |
 | `tests/tutorial.test.mjs` | 2 | Seven tutorial steps are complete; the tracker advances in order against a real headless match |
 | `tests/static.test.mjs` | 9 | Every relative import resolves; `index.html` references only existing relative files; no external network resources; every `el('id')` exists; every `data-action` has a handler; docs and workflow exist; zoom/scroll lock rules; **responsive CSS** breakpoints, touch layout, safe areas and touch-target sizes; no placeholder/“locked”/TODO content |
+| `tests/accessibility.test.mjs` | 6 | Viewport allows zoom; dialog / live-region / `aria-keyshortcuts` / button-name markup; focus-visible ring, 16 px textarea; **WCAG AA contrast (≥ 4.5:1) of the core text colours**; dashed Hollow Court team ring (not colour-only); **jsdom flow**: profile chip via Enter/Space, focus follows navigation, `aria-pressed`, focus released at match start, ability buttons announce ready/recharging, pause dialog focus + Tab trap, **Esc / P resume (regression)**, restart from pause, menus do not swallow Esc / P |
+| `tests/audio-unlock.test.mjs` | 3 | Fake `AudioContext`: resumes `suspended` **and iOS `interrupted`**, never resumes `running`; a rejected `resume()` is swallowed; safe without Web Audio |
 | `tests/dom.test.mjs` | 1 | **Simulated browser (jsdom, canvas stubbed)** loading the real `index.html` + `js/main.js`: title → realm select (7 cards) → champion select (7 champions, none locked) → realm intro → match; HUD, keyboard, mouse-through-touch-layer, touch joystick/buttons, pause, Relic victory, verdict, results, version-2 save with realm record, codex tabs (realm chronicles unlock after a visit), settings sliders/quality/shake, save export/import/reset, forfeit and play-again, tutorial from first step to completion; no console errors |
 
 ## 2. Rendering check (tool, not part of `npm test`)
@@ -44,13 +46,26 @@ It proves the files are served; it does **not** execute the game in a browser.
 - The live site could not be fetched from the audit sandbox (TLS error), so live verification relies on the CI `verify-live` job and the GitHub Pages API
   (`status: built`, built commit equal to `main`).
 
+## 3c. Accessibility & mobile audit (fixed)
+
+- **Esc / P could not resume a paused game** (input disabled while paused; no other handler). Fixed in `js/core/input.js` (`resumeKeys`), regression tests in `accessibility.test.mjs`.
+  Keyboard handling of Esc / P is deliberately left alone outside a match so typing "p" in a text field still works.
+- No keyboard focus management: focus now moves to the new screen heading, is released at match start / after the pause menu, and is trapped in the pause dialog.
+- Pinch-zoom was disabled on every page (`user-scalable=no`, `maximum-scale=1`); now only locked while playing (`touch-action: none`, `gesturestart` guard).
+- Profile chip was a clickable `div`; selected states were colour only; ability cooldown was visual only; announcements were not live regions; the team was told apart by colour only.
+- Audio: iOS `interrupted` state not resumed, `resume()` rejections could count towards the fatal-error screen, unlock only on `pointerdown`.
+- Reviewed, no change needed: safe-area insets (`env(safe-area-inset-*)`, `viewport-fit=cover`), orientation (rotate hint in portrait + resize on `orientationchange`), `position: fixed; inset: 0` instead of `100vh`,
+  auto-pause on blur / hidden tab, `prefers-reduced-motion`, touch targets of at least 40 px (most 44 px+), `lang="en"`.
+- Known remaining accessibility limits: the match itself is a real-time visual game and is **not** playable with a screen reader; enemy status pips above health bars are colour-coded (the player's own statuses are also listed as text in the HUD);
+  `maximum-scale` is no longer set, so iOS may zoom if a future `input` is added with text < 16 px.
+
 ## 4. Not tested (needs a human)
 
 - Real iPad Safari / iPhone / Android Chrome / desktop Chrome, Firefox, Safari: touch feel, performance, audio, notch and
   orientation behaviour, `100vh` quirks, WebAudio unlock timing.
 - Frame rate on low-end devices (a Low-effects setting exists but has not been measured on hardware).
 - Human-played balance: win rates in `docs/CHAMPION_ROSTER.md` come from AI-vs-AI simulation.
-- Accessibility with screen readers and colour-blind players.
+- Accessibility with real screen readers (VoiceOver, TalkBack, NVDA) and colour-blind players; focus ring contrast on every background; pinch-zoom of menus on a real iPad (and that it cannot be triggered during play).
 
 ## 5. Manual checklist for a real device
 

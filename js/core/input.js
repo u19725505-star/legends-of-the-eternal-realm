@@ -67,12 +67,15 @@ export class InputManager {
 
   bindKeyboard() {
     window.addEventListener('keydown', (e) => {
-      if (!this.enabled) return;
+      // Esc / P toggle pause. While the game is paused the input is disabled but these two keys must still
+      // work (to resume), so this is the single place that handles them: one key press = one toggle.
       if (e.code === 'Escape' || e.code === 'KeyP') {
+        if (!this.enabled && !this.resumeKeys) return;
         e.preventDefault();
         if (!e.repeat) this.handlers.onPause();
         return;
       }
+      if (!this.enabled) return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       if (e.repeat) return;
       this.keys.add(e.code);

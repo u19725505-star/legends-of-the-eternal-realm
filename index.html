@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c0820">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
   <noscript><p style="padding:2rem;color:#fff">Legends of the Eternal Realm needs JavaScript enabled.</p></noscript>
 
   <!-- Game world -->
-  <canvas id="game-canvas" aria-label="Game arena"></canvas>
+  <canvas id="game-canvas" role="img" aria-label="Game arena. The match is drawn visually; the HUD text announces Relic progress and events."></canvas>
   <div id="touch-layer" aria-hidden="true"></div>
   <div id="joystick" aria-hidden="true"><div id="joystick-knob"></div></div>
 
@@ -30,7 +30,7 @@
           <div id="timer">6:00</div>
           <div class="team-score team-1"><b id="score-1">0</b><span class="team-name">Hollow Court</span></div>
         </div>
-        <div id="relic-bars" aria-label="Astral Relic attunement">
+        <div id="relic-bars" role="group" aria-label="Astral Relic attunement">
           <div class="relic-bar bar-0"><div id="bar-0" class="fill"></div><span id="bar-0-text">0%</span></div>
           <div class="relic-bar bar-1"><div id="bar-1" class="fill"></div><span id="bar-1-text">0%</span></div>
         </div>
@@ -45,9 +45,9 @@
       <p id="tutorial-text"></p>
       <button class="btn small" data-action="skip-tutorial">Skip tutorial</button>
     </div>
-    <div id="announcer"></div>
+    <div id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
     <div id="countdown"></div>
-    <div id="respawn-overlay" class="hidden"><div>Fallen — returning to the ward in</div><b id="respawn-time">5</b></div>
+    <div id="respawn-overlay" class="hidden" role="status"><div>Fallen — returning to the ward in</div><b id="respawn-time">5</b></div>
 
     <div id="player-panel">
       <div id="player-name">Champion</div>
@@ -56,11 +56,11 @@
     </div>
 
     <div id="abilities">
-      <button class="ab ab-basic" id="btn-basic" data-slot="basic" aria-label="Basic attack"><span class="ab-icon">⚔</span><span class="ab-key">LMB</span></button>
-      <button class="ab ab-a1" data-slot="a1"><span class="ab-icon"></span><span class="ab-key">Q</span><span class="cd"></span><span class="cd-text"></span></button>
-      <button class="ab ab-a2" data-slot="a2"><span class="ab-icon"></span><span class="ab-key">E</span><span class="cd"></span><span class="cd-text"></span></button>
-      <button class="ab ab-a3" data-slot="a3"><span class="ab-icon"></span><span class="ab-key">F</span><span class="cd"></span><span class="cd-text"></span></button>
-      <button class="ab ab-ult" data-slot="ult"><span class="ab-icon"></span><span class="ab-key">R</span><span class="cd"></span><span class="cd-text"></span></button>
+      <button class="ab ab-basic" id="btn-basic" data-slot="basic" aria-label="Basic attack" aria-keyshortcuts="Space"><span class="ab-icon">⚔</span><span class="ab-key">LMB</span></button>
+      <button class="ab ab-a1" data-slot="a1" aria-keyshortcuts="Q 1"><span class="ab-icon"></span><span class="ab-key">Q</span><span class="cd"></span><span class="cd-text"></span></button>
+      <button class="ab ab-a2" data-slot="a2" aria-keyshortcuts="E 2"><span class="ab-icon"></span><span class="ab-key">E</span><span class="cd"></span><span class="cd-text"></span></button>
+      <button class="ab ab-a3" data-slot="a3" aria-keyshortcuts="F 3"><span class="ab-icon"></span><span class="ab-key">F</span><span class="cd"></span><span class="cd-text"></span></button>
+      <button class="ab ab-ult" data-slot="ult" aria-keyshortcuts="R 4"><span class="ab-icon"></span><span class="ab-key">R</span><span class="cd"></span><span class="cd-text"></span></button>
     </div>
   </div>
 
@@ -70,7 +70,7 @@
       <div class="logo-sub">A Fantasy Action-Strategy Game</div>
       <h1 class="logo">Legends of<br>the Eternal Realm</h1>
       <div class="chapter">Chapter I: First Awakening</div>
-      <div id="profile-chip" class="profile-chip" data-action="profile">
+      <div id="profile-chip" class="profile-chip" data-action="profile" role="button" tabindex="0" aria-label="Open profile and rewards">
         <div class="chip-level" id="chip-level">1</div>
         <div class="chip-info"><b id="chip-name">Awakened One</b><div class="xpbar"><div id="chip-xp" class="xpfill"></div></div><small id="chip-title">The Awakened</small></div>
       </div>
@@ -167,7 +167,7 @@
     </div>
     <div class="scroll-body">
       <div class="card"><h3>The Goal</h3>
-        <p>Stand inside the glowing <b>Relic circle</b> with no enemy in it to attune the <b>Astral Relic</b>. Reach <b>100%</b> before the Hollow Court does. If both sides stand in the circle it is <b>contested</b> and nothing changes. <b>Defeating champions does not win the match</b> — it only clears the circle and buys you time. If the clock runs out, the higher attunement wins.</p></div>
+        <p>Stand inside the glowing <b>Relic circle</b> with no enemy in it to attune the <b>Astral Relic</b>. Reach <b>100%</b> before the Hollow Court does. If both sides stand in the circle it is <b>contested</b> and nothing changes. <b>Defeating champions does not win the match</b> — it only clears the circle and buys you time. If the clock runs out, the higher attunement wins; an exact tie is broken by kills, then damage dealt.</p></div>
       <div class="grid two">
         <div class="card"><h3>Desktop</h3><table class="keys">
           <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows</td></tr>
@@ -237,9 +237,9 @@
   </section>
 
   <!-- Pause -->
-  <section id="overlay-pause" class="overlay hidden">
+  <section id="overlay-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
     <div class="pause-card">
-      <h2>Paused</h2>
+      <h2 id="pause-title">Paused</h2>
       <button class="btn primary big" data-action="resume">Resume</button>
       <button class="btn" data-action="toggle-sound" id="btn-sound-pause">🔊 Sound: On</button>
       <button class="btn" data-action="restart">Restart Match</button>
@@ -249,9 +249,9 @@
   </section>
 
   <!-- Verdict banner -->
-  <div id="verdict" class="hidden"></div>
+  <div id="verdict" class="hidden" role="alert"></div>
   <div id="rotate-hint">Rotate your device to landscape for the best view</div>
-  <div id="fatal-error" class="hidden"></div>
+  <div id="fatal-error" class="hidden" role="alert"></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

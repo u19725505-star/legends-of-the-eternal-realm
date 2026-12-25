@@ -17,7 +17,7 @@ import { FxSystem } from './render/fx.js';
 import { Renderer } from './render/renderer.js';
 import {
   Hud, ScreenManager, el, renderCodex, renderIntro, renderProfile, renderRealms, renderResults, renderSelect, renderSettings,
-  renderSoundButtons, renderTitle,
+  renderSoundButtons, renderTitle, syncPressed,
 } from './ui/ui.js';
 
 const STEP = 1 / 60;
@@ -132,6 +132,15 @@ class Game {
       this.audio.play('ui');
       const fn = actions[t.dataset.action];
       if (fn) fn(t);
+      syncPressed();
+    });
+    // Non-<button> controls with a data-action (the profile chip) must work from the keyboard too.
+    document.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('[role="button"][data-action]')) {
+        e.preventDefault();
+        t.click();
+      }
     });
     const slider = (id, apply, key) => el(id).addEventListener('input', (e) => {
       const v = Number(e.target.value) / 100;
@@ -144,20 +153,38 @@ class Game {
     slider('set-ambient', (v) => this.audio.setAmbientVolume(v), 'ambientVolume');
     // Browsers require a gesture before audio can start (iOS Safari especially).
     const unlock = () => this.audio.unlock();
+    // iOS Safari only counts some events (touchend / click) as activation, so listen for all of them.
     window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('touchend', unlock, { passive: true });
+    window.addEventListener('click', unlock, { passive: true });
     window.addEventListener('keydown', unlock);
   }
 
   bindGlobalGuards() {
     window.addEventListener('resize', () => this.onResize());
     window.addEventListener('orientationchange', () => setTimeout(() => this.onResize(), 200));
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.autoPause(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.autoPause();
+      else if (this.audio.ctx) this.audio.unlock(); // iOS may leave the context suspended / interrupted while hidden
+    });
     window.addEventListener('blur', () => this.autoPause());
     // Stop page zoom / scroll gestures only while a match is being played.
     document.addEventListener('gesturestart', (e) => { if (this.mode !== 'menu') e.preventDefault(); });
     document.addEventListener('touchmove', (e) => {
       if (document.body.classList.contains('playing') && !e.target.closest('#overlay-pause')) e.preventDefault();
     }, { passive: false });
+    // Focus trap for the pause dialog (Esc / P to resume is handled by the input manager, see `resumeKeys`).
+    window.addEventListener('keydown', (e) => {
+      if (this.mode !== 'paused') return;
+      if (e.key === 'Tab') {
+        const items = [...el('overlay-pause').querySelectorAll('button:not(:disabled)')];
+        if (!items.length) return;
+        const i = items.indexOf(document.activeElement);
+        const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
+        e.preventDefault();
+        items[next].focus();
+      }
+    });
     window.addEventListener('error', (e) => this.fatal(e.error || e.message));
     window.addEventListener('unhandledrejection', (e) => this.fatal(e.reason));
   }
@@ -340,16 +367,25 @@ class Game {
     if (this.mode === 'playing' && this.match && this.match.state !== 'ended') {
       this.mode = 'paused';
       this.input.setEnabled(false);
+      this.input.resumeKeys = true;
       el('overlay-pause').classList.remove('hidden');
+      const resumeBtn = el('overlay-pause').querySelector('[data-action="resume"]');
+      if (resumeBtn) resumeBtn.focus({ preventScroll: true });
     } else if (this.mode === 'paused') {
       this.hidePause();
       this.mode = 'playing';
+      this.input.resumeKeys = false;
       this.input.setEnabled(true);
       this.last = performance.now();
     }
   }
 
-  hidePause() { el('overlay-pause').classList.add('hidden'); }
+  hidePause() {
+    el('overlay-pause').classList.add('hidden');
+    this.input.resumeKeys = false;
+    // Release focus so Space / Enter during play never re-press a pause-menu button.
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  }
 
   autoPause() {
     if (this.mode === 'playing' && this.match && this.match.state === 'running') this.togglePause();
@@ -358,6 +394,7 @@ class Game {
   forfeit() {
     if (!this.match) return;
     this.hidePause();
+    this.input.resumeKeys = false;
     this.mode = 'playing';
     this.endTimer = 0;
     this.match.forfeit();

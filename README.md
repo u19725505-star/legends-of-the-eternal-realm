@@ -98,7 +98,7 @@ ES modules require HTTP (opening `index.html` from `file://` will not work). Any
 ```bash
 npm ci               # dev-only tooling (jsdom) for the browser-flow test; the game has no dependencies
 npm run check        # syntax + import check
-npm test             # 97 tests (needs Node >= 22.22)
+npm test             # 106 tests (needs Node >= 22.22)
 ```
 
 Append `?debug` to the URL to expose `window.__eternalRealm` for experiments.
@@ -118,13 +118,22 @@ See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment
 
 ## Testing — what was and was not verified
 
-- **Automated (97 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
+- **Automated (106 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
   Relic capture/contest/drain, win/loss, respawn, progression, save migration, tutorial, static consistency and a simulated-browser (jsdom) walk through the whole UI.
 - **Release audit:** valid-JSON saves with wrongly typed fields (profile, stats, mastery, history, cosmetics, codex …) used to crash match recording and are now
   repaired on load; corrupt or zero-length aim values are sanitised before any attack or ability. Both have regression tests, and a stress run of all seven champions
   in all seven realms with hostile aim input produced no non-finite state.
+- **Accessibility / mobile audit (second release audit):**
+  - *Bug fixed:* **Esc / P paused the game but never resumed it** (the input manager was disabled while paused, although the pause menu says "Esc / P to resume"). One key handler in `input.js` now toggles pause exactly once per press.
+  - *Fixed:* focus moves to each screen's heading and is released when a match starts; the pause menu is a real dialog (focus on Resume, Tab trapped, focus released on resume); the profile chip works with Enter / Space;
+    selected realm / champion / difficulty / tab buttons expose `aria-pressed`; ability buttons announce "ready" or "recharging, N seconds"; match announcements, the verdict and fatal errors use live regions / `role="alert"`;
+    keyboard focus has a visible ring; Hollow Court champions have a **dashed** team ring so teams are not told apart by colour alone.
+  - *Fixed (mobile):* pinch-zoom is no longer disabled in menus (it is still locked during play by `touch-action` and a `gesturestart` guard); the save textarea is 16 px so iOS does not zoom on focus;
+    audio resumes from iOS's `interrupted` state, unlock also listens for `touchend`/`click`, resumes when the tab becomes visible again, and a rejected `resume()` can no longer reach the fatal-error screen.
+  - Checked by automated test: contrast of the core text colours (≥ 4.5:1), accessible names on all buttons, markup roles, focus style, and the keyboard / focus flow in jsdom.
+    **Not** checked: a real screen reader (VoiceOver, TalkBack, NVDA), real colour-blind users, real devices.
 - **Rendering:** the real renderer was run on a real canvas implementation and the output inspected (not committed).
-- **Not tested:** real iPad Safari, iPhone, Android or desktop browsers, real-device performance and audio, human-played balance.
+- **Not tested:** screen readers, real iPad Safari, iPhone, Android or desktop browsers, real-device performance and audio, human-played balance.
   The checklist is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). No screenshots are included because none were taken in a real browser.
 
 ## Known limitations

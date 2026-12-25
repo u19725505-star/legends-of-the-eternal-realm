@@ -37,7 +37,7 @@ js/
     fx.js             particles, rings, slashes, lightning bolts, floating numbers, screen shake (event-driven)
   ui/
     ui.js             screens (realms, champions, intro, codex tabs, settings, profile, results) and the HUD updater
-tests/                node:test suites (97 tests) + tools (screenshots, live-site verifier)
+tests/                node:test suites (106 tests) + tools (screenshots, live-site verifier)
 .github/workflows/pages.yml   test, verify live site, optional Actions deployment
 ```
 

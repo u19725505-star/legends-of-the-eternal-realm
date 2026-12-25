@@ -53,7 +53,12 @@ export class AudioManager {
         const data = this.noiseBuffer.getChannelData(0);
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      // iOS 17+ can also report 'interrupted' (phone call, app switch); anything but 'running' needs a resume.
+      // resume() may reject; an uncaught rejection would count towards the global fatal-error screen.
+      if (this.ctx.state !== 'running') {
+        const p = this.ctx.resume();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
     } catch {
       this.ctx = null;
     }

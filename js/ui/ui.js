@@ -44,7 +44,29 @@ export class ScreenManager {
     this.current = name;
     const scroller = name ? document.getElementById(`screen-${name}`) : null;
     if (scroller) scroller.scrollTop = 0;
+    syncPressed();
+    // Keyboard / screen-reader users: move focus into the new screen (its heading), and release focus
+    // when the match starts so Space / Enter do not re-press a leftover menu button.
+    if (!scroller) {
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    } else if (this.shown) {
+      const target = scroller.querySelector('[data-autofocus]') || scroller.querySelector('h1, h2');
+      if (target) {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      }
+    }
+    this.shown = true;
   }
+}
+
+const PRESSED_SELECTOR = '.realm-card, .champ-card, .diff-btn, .tab, .seg .btn';
+
+/** Mirrors the visual "selected / active" state of choice buttons into `aria-pressed` (not colour-only). */
+export function syncPressed(root = document) {
+  root.querySelectorAll(PRESSED_SELECTOR).forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.classList.contains('selected') || b.classList.contains('active')));
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -453,6 +475,15 @@ export class Hud {
         b.querySelector('.cd-text').textContent = cd > 0.05 && slot !== 'basic' ? (cd >= 10 ? Math.ceil(cd) : cd.toFixed(1)) : '';
       }
       b.classList.toggle('cooling', cd > 0 && slot !== 'basic');
+      // Screen-reader state: name + readiness, updated only when the whole-second value changes.
+      const label = slot === 'basic' ? p.champ.basic.name : p.champ.abilities[slot].name;
+      const state = !p.alive ? 'unavailable' : cd > 0.05 && slot !== 'basic' ? `recharging, ${Math.ceil(cd)} seconds` : 'ready';
+      const ariaKey = `${slot}.aria`;
+      if (this.cache[ariaKey] !== state) {
+        this.cache[ariaKey] = state;
+        b.setAttribute('aria-label', `${label}, ${state}`);
+        b.setAttribute('aria-disabled', String(state !== 'ready'));
+      }
       b.classList.toggle('disabled', !p.alive || (!canAct(p) && p.alive));
       if (slot === 'ult') b.classList.toggle('ult-ready', cd <= 0 && p.alive);
     }
