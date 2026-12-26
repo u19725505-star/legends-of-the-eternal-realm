@@ -163,6 +163,7 @@ This section is the project's case-study link for the optional **Best AI-Powered
 ### Where the workflow is visible in the repository
 
 - [Gameplay balance and Astral Relic pacing work](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/e29a3369fb3ff0dddeb4da55cd53c1c98aac77de) — Junie co-authored work on the balance-simulation harness, paired AI-vs-AI experiments, champion/AI adjustments, tests, and reports.
+- [Junie planning artifact](.junie/plans/gameplay-completion-audit-and-roadmap.md) — the initial gameplay audit and roadmap are preserved in the repository as a historical planning record; later implementation, tests, and balance work superseded parts of that initial baseline.
 - [Champion-screen resilience fix](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/bf5d462944a19762726b8299bb3f5f04bb9aee8b) — Junie co-authored a fix that keeps champion selection usable if procedural portrait drawing fails, with a regression test.
 - [Render hosting and deployment verification](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/0e05cf226ef45ec91c9fe4ee5bd24bd327b29e58) — Junie co-authored hosting configuration, deployment checks, and supporting documentation.
 
