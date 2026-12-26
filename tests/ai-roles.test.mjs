@@ -86,3 +86,25 @@ test('a defensive ally backs up a human player who is fighting away from the cir
   step(auto.m, 0.4);
   assert.notEqual(auto.ally.ai.mode, 'assist', 'an AI-driven player is not "backed up"');
 });
+test('defensive-role ranged champions fight from near the circle edge, melee keeps the wide leash', () => {
+  const probe = (champ) => {
+    const m = startedMatch(champ, { autopilot: true });
+    const u = m.player;
+    const [foe, ...rest] = foes(m);
+    park(m, rest);
+    rest.forEach((e) => place(e, m.relic.x - 1000, m.relic.y - 600)); // keep the spare enemies out of the way
+    u.ai.role = 'defensive';
+    foe.ai = null;
+    place(u, m.relic.x + m.relic.radius + 700, m.relic.y);
+    place(foe, m.relic.x + m.relic.radius + 250, m.relic.y);
+    step(m, 0.5);
+    assert.equal(u.ai.mode, 'fight', `${champ} should fight an enemy near the circle`);
+    return { gd: Math.hypot(u.ai.goal.x - m.relic.x, u.ai.goal.y - m.relic.y), radius: m.relic.radius };
+  };
+  for (const champ of ['sorrel', 'zephyra']) {
+    const { gd, radius } = probe(champ);
+    assert.ok(gd <= radius + 60 + 0.5, `${champ} fight goal ${gd.toFixed(0)} should be within ${radius + 60}`);
+  }
+  const melee = probe('dunmar');
+  assert.ok(melee.gd > melee.radius + 60, 'melee defender may chase beyond the ranged leash');
+});

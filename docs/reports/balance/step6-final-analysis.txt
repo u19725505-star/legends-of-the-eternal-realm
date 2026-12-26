@@ -1,0 +1,143 @@
+CHAMPION AUDIT REPORT (AI-vs-AI simulation only; no human, browser or device involved)
+run e1: 2408 matches; seed 1000 paired warrior commit b1b80c1; seed 2000 paired warrior commit b1b80c1
+MATCH_CONFIG {"timeLimit":360,"countdown":3.5,"baseCaptureRate":3.4,"stackBonus":0.45,"drainFactor":1.2,"idleDecay":0.6}
+Digest of all outcomes in the files: 9a54cc48 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same estimate per base seed (replication).
+champion  pairs  adjusted win% ±95CI (pair-level)     vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ---------  ---------  ---------
+Auren       589                         54.4 ±3.3  +4.4 pp *       55.4       53.4
+Nyriel      593                         42.9 ±3.3  -7.1 pp *       41.8       44.0
+Thorne      568                         57.0 ±3.4  +7.0 pp *       59.0       54.7
+Sorrel      601                         46.9 ±3.3    -3.1 pp       48.2       45.6
+Zephyra     585                         42.9 ±3.3  -7.1 pp *       42.4       43.4
+Ilyra       575                         50.3 ±3.3    +0.3 pp       47.0       53.5
+Dunmar      595                         55.8 ±3.3  +5.8 pp *       56.1       55.5
+Method: each pair plays composition A vs B on both sides with identical roles/spawns/seed, so side effects cancel. For champion c, only pairs where c is on exactly one composition count; the value is that composition's result (win both halves = 100%, split = 50%, lose both = 0%). One value per pair: no champion is counted twice per match, and uncertainty is the pair-level 95% interval. Value = the whole team's result with c on it, so teammates and opponents enter it (see E4).
+
+=== E2a. CHAMPION x ROLE (role = the AI role assigned to the slot c occupied; same role on both teams in a pair) ===
+champion           objective          aggressive           defensive                 all
+--------  ------------------  ------------------  ------------------  ------------------
+Auren     38.7% ±5.7 (n=181)  66.8% ±5.4 (n=193)  56.5% ±5.5 (n=215)  54.4% ±3.3 (n=589)
+Nyriel    22.5% ±5.0 (n=189)  59.9% ±5.0 (n=227)  42.9% ±6.0 (n=177)  42.9% ±3.3 (n=593)
+Thorne    73.5% ±5.0 (n=196)  42.9% ±6.0 (n=183)  53.4% ±5.8 (n=189)  57.0% ±3.4 (n=568)
+Sorrel    66.0% ±5.4 (n=184)  29.9% ±5.4 (n=184)  45.3% ±5.3 (n=233)  46.9% ±3.3 (n=601)
+Zephyra   47.2% ±5.5 (n=211)  37.6% ±5.8 (n=185)  43.4% ±5.9 (n=189)  42.9% ±3.3 (n=585)
+Ilyra     59.3% ±6.0 (n=183)  41.1% ±5.5 (n=202)  51.6% ±5.7 (n=190)  50.3% ±3.3 (n=575)
+Dunmar    37.9% ±5.5 (n=195)  71.5% ±4.7 (n=223)  55.6% ±6.3 (n=177)  55.8% ±3.3 (n=595)
+Share of each champion's pairs spent in each role: Auren 31/33/37%; Nyriel 32/38/30%; Thorne 35/32/33%; Sorrel 31/31/39%; Zephyra 36/32/32%; Ilyra 32/35/33%; Dunmar 33/37/30% (objective/aggressive/defensive)
+
+=== E5. CHAMPION x REALM (adjusted win%; flag only intervals that exclude 50) ===
+champion   dawnspire    moonveil     verdant  cinderfall  stormcrown  stillwater     ironhold
+--------  ----------  ----------  ----------  ----------  ----------  ----------  -----------
+Auren      49±9 (84)  61±9* (80)   51±8 (91)  64±9* (73)   58±9 (85)   41±9 (85)   59±8* (91)
+Nyriel    50±10 (76)  37±8* (90)   43±8 (83)  38±8* (92)   49±9 (85)   45±9 (92)  40±10* (75)
+Thorne    63±8* (93)   46±9 (88)   50±9 (81)  55±10 (75)   47±9 (76)  73±8* (83)  64±10* (72)
+Sorrel     46±9 (81)   50±8 (99)  51±8 (100)  41±8* (90)   41±9 (76)   51±9 (79)   48±10 (76)
+Zephyra   38±8* (84)   48±9 (92)   46±9 (88)   41±9 (88)  38±9* (71)   43±9 (81)    44±9 (81)
+Ilyra      43±9 (76)  54±10 (69)   54±8 (84)   55±9 (86)   49±8 (88)   52±8 (96)    44±9 (76)
+Dunmar     58±9 (92)   57±9 (84)   55±8 (87)  61±9* (88)  64±9* (87)   44±9 (72)    51±9 (85)
+(adjusted% ±half-width (pairs). With about 25 to 30 pairs per cell the intervals are wide, and with 49 cells about 2 or 3 will exclude 50 by chance alone.)
+
+=== E4. COMPOSITION-ADJUSTED CHAMPION EFFECT (logistic regression on team-0 win; cluster-robust by seed pair) ===
+champion  log-odds (centred)  robust SE  approx win effect  excl. 0
+--------  ------------------  ---------  -----------------  -------
+Auren                  0.159      0.059       +4.0 ±2.9 pp        *
+Nyriel                -0.267      0.060       -6.7 ±2.9 pp        *
+Thorne                 0.244      0.061       +6.1 ±3.0 pp        *
+Sorrel                -0.094      0.058       -2.4 ±2.8 pp         
+Zephyra               -0.255      0.059       -6.4 ±2.9 pp        *
+Ilyra                  0.016      0.059       +0.4 ±2.9 pp         
+Dunmar                 0.197      0.059       +4.9 ±2.9 pp        *
+Side intercept (team 0 at an even composition): 50.7% (log-odds 0.028, SE 0.034). 2408 matches in 1204 pair clusters.
+Features: (copies of c on team 0) - (copies on team 1); coefficients are centred on the roster mean. Approx win effect = 25 x log-odds (valid near 50%): the change in a team's win chance from swapping an average champion for c. It adjusts for who else is on the field but not for role or realm (roles are identical on both sides; realm effects cancel by symmetry).
+
+=== E4b. DESCRIPTIVE: pair-level result of champion row WHEN column champion is on the same team / on the opposing team (n pairs; no intervals, hypothesis-generating only) ===
+With teammate (column):
+champion     Auren    Nyriel    Thorne    Sorrel   Zephyra     Ilyra    Dunmar
+--------  --------  --------  --------  --------  --------  --------  --------
+Auren            -  48 (203)  64 (201)  55 (186)  52 (207)  55 (205)  53 (176)
+Nyriel    41 (198)         -  52 (212)  38 (191)  41 (199)  48 (194)  37 (192)
+Thorne    67 (194)  51 (216)         -  53 (169)  51 (182)  52 (184)  68 (191)
+Sorrel    52 (204)  44 (211)  48 (200)         -  37 (201)  46 (205)  56 (181)
+Zephyra   50 (214)  36 (193)  47 (182)  32 (194)         -  42 (204)  50 (183)
+Ilyra     52 (200)  50 (189)  49 (184)  52 (184)  44 (214)         -  55 (179)
+Dunmar    54 (197)  52 (207)  62 (204)  56 (182)  52 (198)  59 (202)         -
+Against opponent (column):
+champion     Auren    Nyriel    Thorne    Sorrel   Zephyra     Ilyra    Dunmar
+--------  --------  --------  --------  --------  --------  --------  --------
+Auren            -  56 (320)  52 (294)  57 (284)  59 (285)  54 (300)  49 (284)
+Nyriel    37 (315)         -  42 (278)  44 (284)  49 (316)  47 (303)  37 (283)
+Thorne    54 (287)  58 (282)         -  58 (283)  63 (293)  50 (290)  58 (269)
+Sorrel    47 (302)  52 (304)  43 (314)         -  49 (289)  47 (298)  43 (296)
+Zephyra   43 (292)  48 (310)  39 (293)  42 (282)         -  43 (284)  42 (294)
+Ilyra     49 (295)  54 (298)  44 (290)  55 (277)  52 (294)         -  46 (271)
+Dunmar    50 (305)  59 (298)  51 (282)  60 (297)  59 (309)  56 (294)         -
+
+=== E6. EFFECTIVENESS PROFILE (E1 data) ===
+14448 champion appearances from 2408 matches. Intervals are cluster-robust over seed pairs (appearances from one pair are not independent). Exactness: see tool header; "E" exact, "E*" same-tick ability damage, "~" approximate.
+
+E6a. USAGE vs EFFECT per slot (casts per appearance; cooldown utilisation = casts / (alive seconds / cooldown + 1); damage per cast; damaging hit events per cast; share of casts with at least one attributed hit)
+champion  slot   casts/appearance  util                damage per cast  hit events/cast  casts with a hit
+--------  -----  ----------------  ----  -----------------------------  ---------------  ----------------
+Auren     basic        105.9 ±3.3   36%                    43.6 ±0.2 E                -                 -
+Auren     a1            17.0 ±0.4   89%      0.0 ±0.0 ~ (0% same-tick)     0.00 ±0.00 ~           0% ±0 ~
+Auren     a2            15.6 ±0.4   60%     62.6 ±0.3 ~ (0% same-tick)     1.05 ±0.00 ~          98% ±0 ~
+Auren     a3            17.4 ±0.5   75%  81.8 ±0.6 E* (100% same-tick)     1.28 ±0.01 ~         100% ±0 ~
+Auren     ult            4.7 ±0.1  103%      0.0 ±0.0 ~ (0% same-tick)     0.00 ±0.00 ~           0% ±0 ~
+Nyriel    basic        148.2 ±4.2   28%                    53.2 ±0.3 E                -                 -
+Nyriel    a1            24.9 ±0.6   50%     43.3 ±0.6 ~ (0% same-tick)     0.50 ±0.01 ~          44% ±1 ~
+Nyriel    a2            22.1 ±0.5   69%     22.7 ±0.5 ~ (0% same-tick)     0.26 ±0.01 ~          22% ±0 ~
+Nyriel    a3            15.2 ±0.4   79%      7.8 ±0.4 ~ (0% same-tick)     0.09 ±0.00 ~           7% ±0 ~
+Nyriel    ult            4.9 ±0.1   98%    356.4 ±4.7 ~ (0% same-tick)     6.66 ±0.08 ~          99% ±0 ~
+Thorne    basic        180.2 ±5.5   70%                    17.7 ±0.2 E                -                 -
+Thorne    a1            19.3 ±0.5   88%     13.3 ±0.3 ~ (0% same-tick)     0.33 ±0.01 ~          30% ±1 ~
+Thorne    a2            14.6 ±0.4   87%      0.7 ±0.1 ~ (0% same-tick)     0.02 ±0.00 ~           2% ±0 ~
+Thorne    a3            16.2 ±0.5   89%      2.7 ±0.1 ~ (0% same-tick)     0.07 ±0.00 ~           6% ±0 ~
+Thorne    ult            3.6 ±0.1   93%      0.8 ±0.2 ~ (0% same-tick)     0.02 ±0.00 ~           2% ±0 ~
+Sorrel    basic        247.6 ±6.7   74%                    20.7 ±0.2 E                -                 -
+Sorrel    a1            30.0 ±0.8   87%     83.0 ±0.8 ~ (0% same-tick)     0.79 ±0.01 ~          65% ±1 ~
+Sorrel    a2            13.8 ±0.4   59%     28.3 ±0.6 ~ (0% same-tick)     0.39 ±0.01 ~          36% ±1 ~
+Sorrel    a3            15.5 ±0.5   59%     27.7 ±0.5 ~ (0% same-tick)     0.38 ±0.01 ~          36% ±1 ~
+Sorrel    ult            4.5 ±0.1   97%     92.0 ±2.6 ~ (0% same-tick)     1.03 ±0.03 ~          63% ±1 ~
+Zephyra   basic        196.0 ±5.5   72%                    19.1 ±0.2 E                -                 -
+Zephyra   a1            20.8 ±0.6   84%     31.5 ±0.5 ~ (0% same-tick)     0.60 ±0.01 ~          50% ±1 ~
+Zephyra   a2            21.2 ±0.6   75%   120.5 ±0.8 ~ (88% same-tick)     1.81 ±0.01 ~         100% ±0 ~
+Zephyra   a3            16.8 ±0.5   76%     85.2 ±0.7 ~ (0% same-tick)     0.92 ±0.01 ~          79% ±0 ~
+Zephyra   ult            4.1 ±0.1  104%     54.1 ±1.2 ~ (0% same-tick)     1.13 ±0.02 ~          67% ±1 ~
+Ilyra     basic        203.4 ±5.8   79%                    13.4 ±0.2 E                -                 -
+Ilyra     a1            23.7 ±0.6   90%      0.4 ±0.0 ~ (0% same-tick)     0.01 ±0.00 ~           1% ±0 ~
+Ilyra     a2            18.7 ±0.5   88%     31.6 ±0.3 ~ (0% same-tick)     0.69 ±0.01 ~          69% ±1 ~
+Ilyra     a3            13.9 ±0.4   77%      0.4 ±0.1 ~ (0% same-tick)     0.01 ±0.00 ~           1% ±0 ~
+Ilyra     ult            3.3 ±0.1   83%      0.5 ±0.1 ~ (0% same-tick)     0.01 ±0.00 ~           1% ±0 ~
+Dunmar    basic         98.9 ±3.1   45%                    55.3 ±0.3 E                -                 -
+Dunmar    a1            18.2 ±0.5   75%  85.2 ±0.7 E* (100% same-tick)     1.24 ±0.01 ~         100% ±0 ~
+Dunmar    a2            14.0 ±0.4   64%     33.2 ±0.3 ~ (0% same-tick)     0.79 ±0.01 ~          79% ±1 ~
+Dunmar    a3            13.2 ±0.4   72%      0.1 ±0.0 ~ (0% same-tick)     0.00 ±0.00 ~           0% ±0 ~
+Dunmar    ult            4.3 ±0.1   97%    232.7 ±2.9 ~ (0% same-tick)     1.68 ±0.02 ~          98% ±0 ~
+Zero damage per cast does not mean a useless ability (shields, heals, crowd control, mobility); read E6b for those.
+
+E6b. CHAMPION PROFILE per appearance (E: damage, taken, effective heal, shield granted, alive/circle time; ~: shield absorbed/expired, CC seconds, relic gain and drain share)
+champion  alive%  circle share of alive time  deaths per alive-min      damage       taken  eff. heal  shield granted  shield absorbed ~  shield expired ~  hard CC s ~ (stun/root/slow)  combo marks s ~ (chill/shock)  relic gain ~  relic drain ~
+--------  ------  --------------------------  --------------------  ----------  ----------  ---------  --------------  -----------------  ----------------  ----------------------------  -----------------------------  ------------  -------------
+Auren        85%                      33% ±0            1.49 ±0.04   8331 ±244  11106 ±277       0 ±0       4824 ±113           3709 ±84          1072 ±35                         46 ±1                           0 ±0         72 ±3          58 ±3
+Nyriel       89%                      30% ±0            1.02 ±0.03  11317 ±285  10746 ±254       0 ±0            0 ±0               0 ±0              0 ±0                         22 ±1                           0 ±0         64 ±3          53 ±2
+Thorne       90%                      35% ±1            0.95 ±0.03   5550 ±167   8390 ±247  4679 ±123            0 ±0               0 ±0              0 ±0                        125 ±4                           0 ±0         91 ±3          65 ±3
+Sorrel       92%                      26% ±1            0.76 ±0.03  12209 ±318   5462 ±179       0 ±0            0 ±0               0 ±0              0 ±0                         34 ±1                           0 ±0         93 ±4          68 ±3
+Zephyra      87%                      31% ±1            1.33 ±0.04  10601 ±281   6363 ±186       0 ±0            0 ±0               0 ±0              0 ±0                         52 ±2                         140 ±4         98 ±4          75 ±3
+Ilyra        91%                      31% ±1            0.83 ±0.04    3338 ±97   8237 ±254  6875 ±185        3579 ±99           2452 ±66          1097 ±40                         54 ±2                           0 ±0         82 ±3          61 ±3
+Dunmar       89%                      36% ±1            1.07 ±0.04   8496 ±240  10186 ±271       0 ±0        1983 ±53           1629 ±43           341 ±17                         53 ±2                           0 ±0         69 ±3          55 ±3
+
+E6c. SHARE OF EACH CHAMPION'S DAMAGE BY SOURCE (basic, burn, zone are exact; slot shares include approximate delayed credit)
+champion  basic   a1   a2   a3  ult  burn  zone  other  unattributed
+--------  -----  ---  ---  ---  ---  ----  ----  -----  ------------
+Auren       55%   0%  12%  17%   0%    0%   16%     0%            0%
+Nyriel      70%  10%   4%   1%  15%    0%    0%     0%            0%
+Thorne      58%   5%   0%   1%   0%    0%   37%     0%            0%
+Sorrel      42%  20%   3%   4%   3%   16%   11%     0%            0%
+Zephyra     35%   6%  24%  14%   2%    4%   14%     0%            0%
+Ilyra       82%   0%  18%   0%   0%    0%    0%     0%            0%
+Dunmar      64%  18%   5%   0%  12%    0%    0%     0%            0%
+CC seconds with no creditable enemy source: 1.1% of all sampled CC/combo-mark seconds.
+Unavailable: overheal (heal events carry only the gained amount), hit rate of basic attacks, damage from sourceless effects (lava) per ability.

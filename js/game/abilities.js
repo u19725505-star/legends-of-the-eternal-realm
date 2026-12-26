@@ -109,7 +109,7 @@ const IMPLS = {
   /* ---------------- Auren ---------------- */
   auren_aegis(match, u) {
     for (const a of alliesNear(match, u, 230)) {
-      addShield(match, u, a, a === u ? 170 : 120, 4);
+      addShield(match, u, a, a === u ? 130 : 90, 4);
     }
     match.emit('ring', { x: u.x, y: u.y, r: 230, color: '#ffd978', follow: u });
   },
@@ -206,7 +206,7 @@ const IMPLS = {
 
   thorne_mend(match, u) {
     for (const a of alliesNear(match, u, 250)) {
-      heal(match, u, a, 80);
+      heal(match, u, a, 60);
       addStatus(a, 'hot', 4, 18, u);
     }
     match.emit('ring', { x: u.x, y: u.y, r: 250, color: '#8cf2a0', follow: u });
@@ -216,7 +216,7 @@ const IMPLS = {
     const p = clampedPoint(u, aim, 420);
     spawnZone(match, {
       team: u.team, src: u, x: p.x, y: p.y, r: 150, duration: 5, tick: 0.5,
-      enemy: { dps: 22, slow: 0.45 }, color: '#4fae5f', style: 'briar',
+      enemy: { dps: 15, slow: 0.45 }, color: '#4fae5f', style: 'briar',
     });
   },
 

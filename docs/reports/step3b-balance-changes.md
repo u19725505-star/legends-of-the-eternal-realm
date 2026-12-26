@@ -79,3 +79,30 @@ Findings: Dunmar responds to health (about 3 to 4 pp per 100 health). **Auren do
 - Next single levers to test, each needing its own run: Auren Aegis shield value or Shield Bash stun time; Thorne Verdant Mending heal; Nyriel damage or Lunar Step cooldown; Sorrel and Zephyra basic damage. Nyriel is weakest on the objective role (about 16%), so her result is partly an AI-role effect.
 - All of this is AI-vs-AI. No human has played these champions, so human balance is unknown.
 
+## Phase 2 pass: role-aware ranged leash and one-at-a-time number changes
+
+Same 1,204 pairs per base seed (2,408 Warrior matches, 0 errors or invalid states in every run), adjusted win %, pair-level 95% interval about ±3.3. Each row adds one change to the previous row. Raw data and per-run tables: `docs/reports/balance/step6-final-e1-{1000,2000}.json.gz`, `step6-final-analysis.txt`, `step6-experiment-tables.txt`.
+
+Evidence that motivated the changes (E2a, shipped code): the AI role moves results more than stats. Sorrel wins 61% on the objective role and 28 to 32% on the others; Nyriel 17% on objective and 38 to 42% elsewhere; Dunmar 43% on objective and 66 to 67% elsewhere. Thorne's damage is 42% Briarfield ground damage and she heals about 4,800 per match; Auren's shields absorb about 4,000 damage per match; Nyriel's Veil connects in only 6% of casts, while her basic dagger is 64% of her damage.
+
+| Change (cumulative) | Auren | Dunmar | Thorne | Ilyra | Sorrel | Zephyra | Nyriel | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Start (b1b80c1) | 63.6 | 58.7 | 61.4 | 52.2 | 39.9 | 42.2 | 32.7 | |
+| Defensive-role ranged units fight within `radius + 60` of the circle (AI, was `+230`) | 62.6 | 56.8 | 63.4 | 52.4 | 43.4 | 42.5 | 29.6 | kept (Sorrel +3.5) |
+| Briarfield damage 22 to 15 per second | 64.2 | 57.3 | 58.7 | 52.7 | 44.7 | 43.2 | 29.7 | kept (Thorne -4.7) |
+| Aegis shield 170/120 to 130/90 | 59.9 | 58.6 | 59.4 | 54.3 | 44.9 | 43.3 | 30.1 | kept (Auren -4.3) |
+| Nyriel dagger 41 to 48 | 58.2 | 57.0 | 60.5 | 52.8 | 42.0 | 41.5 | 38.5 | kept (Nyriel +8.4) |
+| Sorrel Ember Shot 40 to 45 | 58.3 | 54.5 | 61.6 | 50.8 | 48.4 | 39.5 | 37.4 | kept (Sorrel +6.4) |
+| Zephyra Arc Bolt 34 to 39 | 55.3 | 55.0 | 59.1 | 49.9 | 47.8 | 46.3 | 37.0 | kept (Zephyra +6.8) |
+| Verdant Mending direct heal 80 to 60 | 56.1 | 53.9 | 56.1 | 50.6 | 48.4 | 46.9 | 38.3 | kept (Thorne -3.0) |
+| Lunar Step cooldown 7 s to 5 s | 55.9 | 56.1 | 55.8 | 50.9 | 47.8 | 45.0 | 38.8 | **rejected** (Nyriel +0.5, noise), reverted |
+| Nyriel dagger 48 to 54 (**final**) | 54.4 | 55.8 | 57.0 | 50.3 | 46.9 | 42.9 | 42.9 | kept (Nyriel +4.6) |
+
+Result: range 42.9 to 57.0 (RMS distance from 50% about 5.5 points; it was about 11.1 at the start of this pass and 13.2 after the first step 3B round). Inside the 45 to 55% investigation band: Ilyra, Sorrel, Auren (54.4). Marginally outside: Dunmar 55.8, Thorne 57.0 (above) and Zephyra 42.9, Nyriel 42.9 (below). Differences of 1 to 2 points between rows are noise and rows share seeds, so single-row verdicts for small moves are weak; the direction of the larger moves repeats across both base seeds.
+
+Pacing after the pass (630-match balanced run, `step6-final-pacing-630.txt`): Relic-capture endings 87% overall and 75% at Warrior (Warrior team 0 wins 54% ±7); realm capture share 81 to 97%; longest frozen Relic stretch 23.2 s (Stillwater). `baseCaptureRate` stays 3.4. Legend is very hard for the AI-driven player side (7% team-0 wins); whether it is winnable for a human is unmeasured.
+
+Guard test: `tests/ai-roles.test.mjs` adds a test that fails on the old leash (Sorrel's fight goal 405 units from the circle instead of at most 235).
+
+Still not done: the AI role assignment effect (for example Nyriel on the objective role) is an AI-behaviour question rather than a kit one; none of this is human balance; a human might use Veil, blink and traps very differently from the scripts.
+

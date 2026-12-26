@@ -5,7 +5,7 @@ Nothing here claims real iPad Safari / iPhone / Android testing or human play â€
 
 ## 1. Automated checks (`npm test`, Node â‰¥ 22.22)
 
-`npm ci && npm test` runs 132 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
+`npm ci && npm test` runs 133 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
 headless module. The same commands run in CI on every push (`.github/workflows/pages.yml`).
 
 **Deployment gating:** GitHub Pages is configured as *Deploy from a branch* (`main` / root; `build_type: legacy`), so GitHub publishes every push

@@ -66,7 +66,7 @@ export const CHAMPIONS = {
     identity: 'Fast, fragile and lethal. Blinks in, bursts a target down, vanishes. Punishes the careless.',
     stats: { maxHp: 960, speed: 265, radius: 17, regen: 4 },
     ratings: { offense: 5, defense: 1, mobility: 5, control: 2 },
-    basic: { name: 'Crescent Dagger', type: 'melee', damage: 41, cooldown: 0.42, range: 64, arc: 1.9 },
+    basic: { name: 'Crescent Dagger', type: 'melee', damage: 54, cooldown: 0.42, range: 64, arc: 1.9 },
     abilities: {
       a1: {
         id: 'nyriel_crescent', name: 'Crescent Throw', icon: '☾', cooldown: 4.5, aim: 'dir', range: 560,
@@ -140,7 +140,7 @@ export const CHAMPIONS = {
     identity: 'The longest reach and highest sustained damage in the roster. Burns, snares and a devastating ultimate, but fragile when caught.',
     stats: { maxHp: 790, speed: 220, radius: 18, regen: 4 },
     ratings: { offense: 5, defense: 1, mobility: 3, control: 2 },
-    basic: { name: 'Ember Shot', type: 'ranged', damage: 40, cooldown: 0.6, range: 540, speed: 950, radius: 8, style: 'ember', effects: { burn: { time: 2, dps: 9 } } },
+    basic: { name: 'Ember Shot', type: 'ranged', damage: 45, cooldown: 0.6, range: 540, speed: 950, radius: 8, style: 'ember', effects: { burn: { time: 2, dps: 9 } } },
     abilities: {
       a1: {
         id: 'sorrel_pierce', name: 'Piercing Cinderbolt', icon: '➳', cooldown: 6, aim: 'dir', range: 780,
@@ -177,7 +177,7 @@ export const CHAMPIONS = {
     identity: 'Elemental combos: frost chills, chilled foes take amplified lightning, shocked foes take amplified fire. Rewards ordered casting.',
     stats: { maxHp: 760, speed: 210, radius: 18, regen: 3 },
     ratings: { offense: 4, defense: 1, mobility: 2, control: 4 },
-    basic: { name: 'Arc Bolt', type: 'ranged', damage: 34, cooldown: 0.7, range: 480, speed: 780, radius: 9, style: 'orb' },
+    basic: { name: 'Arc Bolt', type: 'ranged', damage: 39, cooldown: 0.7, range: 480, speed: 780, radius: 9, style: 'orb' },
     abilities: {
       a1: {
         id: 'zephyra_frost', name: 'Rime Lattice', icon: '❄', cooldown: 8, aim: 'point', range: 440,

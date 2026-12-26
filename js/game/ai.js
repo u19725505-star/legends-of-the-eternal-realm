@@ -183,7 +183,7 @@ function think(match, u, ai) {
     const nearAnchor = t && Math.hypot(t.x - relic.x, t.y - relic.y) < relic.radius + 260;
     if (t && (nearAnchor || intruders > 0)) {
       ai.mode = 'fight';
-      ai.goal = engageGoal(u, t, ai, ranged, relic, relic.radius + 230);
+      ai.goal = engageGoal(u, t, ai, ranged, relic, ranged ? relic.radius + 60 : relic.radius + 230);
     } else {
       const circleQuiet = enemies.every((e) => Math.hypot(e.x - relic.x, e.y - relic.y) > 520);
       // Team play: a human teammate fighting well away from the circle gets backup while the circle is quiet.

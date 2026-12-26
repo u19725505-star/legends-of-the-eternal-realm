@@ -98,7 +98,7 @@ ES modules require HTTP (opening `index.html` from `file://` will not work). Any
 ```bash
 npm ci               # dev-only tooling (jsdom) for the browser-flow test; the game has no dependencies
 npm run check        # syntax + import check
-npm test             # 132 tests (needs Node >= 22.22)
+npm test             # 133 tests (needs Node >= 22.22)
 ```
 
 Append `?debug` to the URL to expose `window.__eternalRealm` for experiments.
@@ -118,10 +118,10 @@ See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment
 
 ## Testing — what was and was not verified
 
-- **Real browser (headless desktop Chromium, automated):** `tests/tools/browser-e2e.mjs` passed 56 of 56 checks on the final code: load with no console errors, all seven realms started and left, pause/resume, forfeit,
+- **Real browser (headless desktop Chromium, automated):** `tests/tools/browser-e2e.mjs` passed 56 of 56 checks on the final code (re-run on the Phase 2 balance commit): load with no console errors, all seven realms started and left, pause/resume, forfeit,
   one full match to its natural result, saved progress surviving a reload, and phone / tablet touch viewports. It found and fixed a real layout bug (the "Choose Champion" button was off-screen on a landscape phone). Details in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md).
   This is not Safari, not a physical device and not a human playthrough.
-- **Automated (132 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
+- **Automated (133 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
   Relic capture/contest/drain, win/loss, respawn, progression, save migration, tutorial, static consistency and a simulated-browser (jsdom) walk through the whole UI.
 - **Release audit:** valid-JSON saves with wrongly typed fields (profile, stats, mastery, history, cosmetics, codex …) used to crash match recording and are now
   repaired on load; corrupt or zero-length aim values are sanitised before any attack or ability. Both have regression tests, and a stress run of all seven champions
@@ -142,7 +142,7 @@ See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment
 ## Known limitations
 
 - Single-player only (no online play, accounts or leaderboards — by design).
-- Balance comes from AI-vs-AI simulation (latest paired Warrior run, 2,408 matches: Auren 64 %, Thorne 61 %, Dunmar 59 %, Ilyra 52 %, Zephyra 42 %, Sorrel 40 %, Nyriel 33 %; see `docs/reports/step3b-balance-changes.md`).
+- Balance comes from AI-vs-AI simulation (latest paired Warrior run, 2,408 matches: Thorne 57 %, Dunmar 56 %, Auren 54 %, Ilyra 50 %, Sorrel 47 %, Zephyra 43 %, Nyriel 43 %; see `docs/reports/step3b-balance-changes.md`).
   Only Ilyra is inside a 45–55 % target; Auren, Thorne and Dunmar remain strong and Nyriel, Sorrel and Zephyra weak in AI hands. It has not been tuned by human play.
 - Not tested on real devices; very old browsers without ES modules/Canvas 2D are unsupported. Large arenas use a big cached canvas, which should be fine on
   recent iPads but is unmeasured on low-memory devices (Low effects mode is available).

@@ -58,10 +58,10 @@ clusters or Relic intruders. `tests/champions.test.mjs` asserts every champion's
 
 ## Balance (simulation only)
 
-Over 560 AI-vs-AI matches on random mixed teams across all seven realms (Warrior difficulty) the win rates were roughly:
-Auren 67%, Dunmar 68%, Thorne 56%, Zephyra 43%, Ilyra 40%, Sorrel 39%, Nyriel 35%. Sturdy melee champions are favoured by the
-objective rule (they hold the circle). This is **simulation data with AI players only**; no human playtesting has been done
-and further tuning is expected.
+Latest paired Warrior run (2,408 AI-vs-AI matches, adjusted win rate, about ±3.3 points): Thorne 57%, Dunmar 56%, Auren 54%,
+Ilyra 50%, Sorrel 47%, Zephyra 43%, Nyriel 43%. This is **simulation data with AI players only**; no human playtesting has been
+done, and the AI role a champion is given (objective, aggressive, defensive) changes its result a lot. Full tables and every kept
+or rejected experiment: `docs/reports/step3b-balance-changes.md`.
 
 ## Adding an eighth champion
 
