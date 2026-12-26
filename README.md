@@ -13,23 +13,20 @@ A player chooses a champion and joins two AI allies in a 3-v-3 battle against th
 
 ## What judges can play
 
-The game offers two ways to enter:
+The game is a single-player 3-v-3 arena match against AI teammates and opponents. Players choose a champion and realm, with an optional guided tutorial before entering the six-minute match.
 
-- **2-Minute Quick Match:** starts directly from the title screen, uses the saved champion, realm, and difficulty, and runs a 120-second active match.
-- **Standard Match:** the full six-minute mode, with realm and champion selection and the optional guided tutorial.
-
-Both modes use the same core 3-v-3 Astral Relic objective. Stand in the central circle without an enemy contesting it to build attunement; contesting teams interrupt progress. If the timer expires, the higher attunement wins, with kills and damage as tie-breakers.
+The objective is to control the central Astral Relic. Stand in the central circle without an enemy contesting it to build attunement; contesting teams interrupt progress. If the timer expires, the higher attunement wins, with kills and damage as tie-breakers.
 
 The complete player loop is:
 
-**Start → choose or quick-start → play → victory/defeat and results → replay.**
+**Start → choose champion and realm → play → victory/defeat and results → replay.**
 
 ## Judge walkthrough
 
 1. Open the [live game](https://legends-of-the-eternal-realm-qyhy.onrender.com).
-2. Select **⚡ 2-Minute Quick Match** to enter a short round immediately.
-3. Move, attack, use abilities, cooperate with AI allies, and contest the Astral Relic.
-4. Review the result and replay. Then, if time permits, explore champion and realm selection or try the guided tutorial and standard match.
+2. Choose a champion and realm, and optionally complete the guided tutorial.
+3. Enter the match, move, attack, use abilities, cooperate with AI allies, and contest the Astral Relic.
+4. Review the result and replay.
 
 The game supports keyboard and mouse on desktop and touch controls on tablets and phones. No account, installation, purchase, or game download is required. Player progress is stored locally in the browser.
 
@@ -37,14 +34,12 @@ The game supports keyboard and mouse on desktop and touch controls on tablets an
 
 This project is designed as an immediately accessible fan activity for a Cloud9 or JetBrains event:
 
-- **Fast entry:** a one-tap Quick Match avoids a lengthy setup before play.
-- **Short repeatable session:** the dedicated mode has a 120-second active match clock.
 - **Clear objective:** capture and defend one central Relic; the HUD communicates the timer and objective progress.
 - **Complete loop:** players reach a result screen and can start another match.
 - **Replay value:** champion choices, realm mechanics, and difficulty provide variation between sessions.
 - **Original presentation:** the game uses original characters, names, lore, procedural visuals, and synthesised audio; it does not recreate Riot characters or use Riot assets.
 
-The Quick Match clock measures active match time; pauses or interruptions can extend elapsed real-world time. The project does not currently include a shared event leaderboard or online multiplayer. GRID data is optional for Category 3 and is not used.
+The standard match uses a six-minute game clock. The project does not currently include a shared event leaderboard or online multiplayer. GRID data is optional for Category 3 and is not used.
 
 ## Judging criteria and implementation evidence
 
@@ -84,7 +79,7 @@ The workflow treated agent output as proposed work to review and test, not as pr
 
 ## Verification and limitations
 
-The repository includes automated checks for core gameplay systems, progression, persistence, tutorial behaviour, and Quick Match rules.
+The repository includes automated checks for core gameplay systems, progression, persistence, and tutorial behaviour.
 
 **Run the game locally in GitHub Codespaces:**
 
