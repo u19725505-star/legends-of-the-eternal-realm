@@ -7,7 +7,7 @@ A player chooses a champion and joins two AI allies in a 3-v-3 battle against th
 ## Judge links
 
 - **Play the game:** https://legends-of-the-eternal-realm-qyhy.onrender.com
-- **Source code:** https://github.com/u19725505-star/legends-of-the-eternal-realm
+- **Source code:** [View source repository](https://github.com/u19725505-star/legends-of-the-eternal-realm)
 - **Hackathon entry:** Cloud9 x JetBrains: Sky's The Limit 2026 — **Category 3: Event Mini Game**
 - **AI workflow case study:** [How JetBrains Air and Junie were used](#ai-powered-development-workflow)
 
