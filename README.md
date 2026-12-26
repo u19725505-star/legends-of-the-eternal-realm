@@ -84,16 +84,27 @@ The workflow treated agent output as proposed work to review and test, not as pr
 
 ## Verification and limitations
 
-The repository includes automated checks for core gameplay systems, progression, persistence, tutorial behaviour, and Quick Match rules. Run the checks locally with:
+The repository includes automated checks for core gameplay systems, progression, persistence, tutorial behaviour, and Quick Match rules.
+
+**Run the game locally in GitHub Codespaces:**
+
+```bash
+npm run start
+```
+
+Then open the **Ports** tab in Codespaces, find port **8080**, and select **Open in Browser**. Codespaces will provide a forwarded URL for the running preview.
+
+**Important:** `http://localhost:8080` works only from the same computer or development container running the server. It is not the public game URL and will not open the Codespaces server when typed directly into Safari on your iPad.
+
+To run the automated checks, use:
 
 ```bash
 npm ci
 npm run check
 npm test
-npm run start
 ```
 
-Open http://localhost:8080. The game has no runtime package dependencies; the test suite uses development dependencies.
+The game has no runtime package dependencies; the test suite uses development dependencies. For judges and anyone outside your development environment, use the [public Render game](https://legends-of-the-eternal-realm-qyhy.onrender.com).
 
 Known limitations: this is a single-player game against AI, not online multiplayer; there is no shared event leaderboard; and broader human playtesting is still needed. Automated tests and AI-vs-AI simulations do not replace human testing.
 
