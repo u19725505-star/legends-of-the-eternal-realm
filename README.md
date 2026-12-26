@@ -10,27 +10,27 @@ These images are stored in this repository. The public raw-image URLs below can 
 
 ### Architecture diagram
 
-![Legends of the Eternal Realm software architecture](https://raw.githubusercontent.com/u19725505-star/legends-of-the-eternal-realm/main/docs/images/legends_eternal_realm_architecture.png)
+![Legends of the Eternal Realm software architecture](docs/images/legends_eternal_realm_architecture.png)
 
 ### Main menu
 
-![Legends of the Eternal Realm main menu](https://raw.githubusercontent.com/u19725505-star/legends-of-the-eternal-realm/main/docs/images/IMG_3039.jpg)
+![Legends of the Eternal Realm main menu](docs/images/IMG_3039.jpg)
 
 ### Training briefing
 
-![Legends of the Eternal Realm training briefing](https://raw.githubusercontent.com/u19725505-star/legends-of-the-eternal-realm/main/docs/images/IMG_3040.jpg)
+![Legends of the Eternal Realm training briefing](docs/images/IMG_3040.jpg)
 
 ### Tutorial movement
 
-![Legends of the Eternal Realm tutorial movement](https://raw.githubusercontent.com/u19725505-star/legends-of-the-eternal-realm/main/docs/images/IMG_3041.jpg)
+![Legends of the Eternal Realm tutorial movement](docs/images/IMG_3041.jpg)
 
 ### Astral Relic objective tutorial
 
-![Legends of the Eternal Realm Astral Relic objective tutorial](https://raw.githubusercontent.com/u19725505-star/legends-of-the-eternal-realm/main/docs/images/IMG_3042.jpg)
+![Legends of the Eternal Realm Astral Relic objective tutorial](docs/images/IMG_3042.jpg)
 
 ### Arena gameplay
 
-![Legends of the Eternal Realm arena gameplay](https://raw.githubusercontent.com/u19725505-star/legends-of-the-eternal-realm/main/docs/images/IMG_3043.jpg)
+![Legends of the Eternal Realm arena gameplay](docs/images/IMG_3043.jpg)
 
 **Devpost tip:** paste the image Markdown itself into the Project Story editor, or upload the six original image files separately in Devpost's Image Gallery. A plain link to a GitHub `blob` page is not an image embed.
 
