@@ -98,12 +98,28 @@ ES modules require HTTP (opening `index.html` from `file://` will not work). Any
 ```bash
 npm ci               # dev-only tooling (jsdom) for the browser-flow test; the game has no dependencies
 npm run check        # syntax + import check
-npm test             # 133 tests (needs Node >= 22.22)
+npm test             # 137 tests (needs Node >= 22.22)
 ```
 
 Append `?debug` to the URL to expose `window.__eternalRealm` for experiments.
 
-## GitHub Pages deployment
+## Render deployment (primary hosting)
+
+Hosting runs through **Render** as a free *Static Site*, configured by [`render.yaml`](render.yaml) (a Render Blueprint). There is no backend and no build dependency.
+
+**One-time setup (owner action; it cannot be done from this repository):**
+1. Render dashboard → **New → Blueprint** → connect GitHub → pick `u19725505-star/legends-of-the-eternal-realm` → **Apply**.
+2. Render builds `dist/` (only `index.html`, `css`, `js`, `assets`) and gives a URL such as `https://legends-of-the-eternal-realm.onrender.com`.
+3. In GitHub: Settings → Secrets and variables → Actions → Variables → add `RENDER_URL` with that URL. CI then crawls the Render site after each push to `main`.
+
+**Behaviour:** `autoDeployTrigger: checksPass` means Render deploys `main` only after the GitHub `test` check passes, so failing tests block the release.
+Headers: `nosniff`, referrer policy, frame protection; HTML, JS and CSS are revalidated on every load so players never mix old and new modules.
+Saved progress lives in the browser per web address, so the Render URL starts with an empty profile.
+
+**Status:** `render.yaml` is validated by `tests/render-config.test.mjs` and its staged `dist/` files were crawled from a local server. The Render service itself has **not** been created or visited from here, so the live Render URL is unverified.
+Verify it after setup: `node tests/tools/verify-live.mjs <RENDER_URL> --expect screen-realms` and `node tests/tools/browser-e2e.mjs --url <RENDER_URL>`.
+
+## GitHub Pages deployment (legacy fallback)
 
 The site is plain static files at the repository root with relative paths, so it runs from the project sub-path.
 
@@ -121,7 +137,7 @@ See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment
 - **Real browser (headless desktop Chromium, automated):** `tests/tools/browser-e2e.mjs` passed 56 of 56 checks on the final code (re-run on the Phase 2 balance commit): load with no console errors, all seven realms started and left, pause/resume, forfeit,
   one full match to its natural result, saved progress surviving a reload, and phone / tablet touch viewports. It found and fixed a real layout bug (the "Choose Champion" button was off-screen on a landscape phone). Details in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md).
   This is not Safari, not a physical device and not a human playthrough.
-- **Automated (133 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
+- **Automated (137 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
   Relic capture/contest/drain, win/loss, respawn, progression, save migration, tutorial, static consistency and a simulated-browser (jsdom) walk through the whole UI.
 - **Release audit:** valid-JSON saves with wrongly typed fields (profile, stats, mastery, history, cosmetics, codex …) used to crash match recording and are now
   repaired on load; corrupt or zero-length aim values are sanitised before any attack or ability. Both have regression tests, and a stress run of all seven champions

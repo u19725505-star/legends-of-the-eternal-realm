@@ -321,7 +321,7 @@ export function renderProfile(prog) {
 
   const history = d.history.length
     ? d.history.slice(0, 10).map((h) =>
-      `<div class="hist-row"><span class="${h.won ? 'win' : 'loss'}">${h.won ? 'Victory' : 'Defeat'}</span><span>${CHAMPIONS[h.champion] ? CHAMPIONS[h.champion].name : h.champion} · ${getRealm(h.realm).name} · ${DIFFICULTIES[h.difficulty] ? DIFFICULTIES[h.difficulty].name : ''} · ${h.kills}/${h.deaths}/${h.assists} · ${formatDuration(h.duration)}</span><span class="muted">${new Date(h.at).toLocaleDateString()}</span></div>`).join('')
+      `<div class="hist-row"><span class="${h.won ? 'win' : 'loss'}">${h.won ? 'Victory' : (h.reason === 'forfeit' ? 'Forfeit' : 'Defeat')}</span><span>${CHAMPIONS[h.champion] ? CHAMPIONS[h.champion].name : h.champion} · ${getRealm(h.realm).name} · ${DIFFICULTIES[h.difficulty] ? DIFFICULTIES[h.difficulty].name : ''} · ${h.kills}/${h.deaths}/${h.assists} · ${formatDuration(h.duration)}</span><span class="muted">${new Date(h.at).toLocaleDateString()}</span></div>`).join('')
     : '<p class="muted">No matches yet. Your first battle awaits.</p>';
 
   el('profile-body').innerHTML = `

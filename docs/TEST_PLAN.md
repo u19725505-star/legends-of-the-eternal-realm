@@ -5,10 +5,13 @@ Nothing here claims real iPad Safari / iPhone / Android testing or human play â€
 
 ## 1. Automated checks (`npm test`, Node â‰¥ 22.22)
 
-`npm ci && npm test` runs 133 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
+`npm ci && npm test` runs 137 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
 headless module. The same commands run in CI on every push (`.github/workflows/pages.yml`).
 
-**Deployment gating:** GitHub Pages is configured as *Deploy from a branch* (`main` / root; `build_type: legacy`), so GitHub publishes every push
+**Render (primary hosting):** `render.yaml` is covered by `tests/render-config.test.mjs` (static site, `checksPass` gating, published files, headers). The Render service must be created by the owner;
+until then the Render URL is unverified (run `verify-live.mjs` and `browser-e2e.mjs --url <RENDER_URL>` afterwards).
+
+**Deployment gating (legacy GitHub Pages):** GitHub Pages is configured as *Deploy from a branch* (`main` / root; `build_type: legacy`), so GitHub publishes every push
 to `main` regardless of test results. The CI workflow runs in parallel and verifies the live site afterwards; it does not block publishing.
 Only the optional Actions mode (`PAGES_MODE=actions`) makes the deploy job depend on the tests.
 

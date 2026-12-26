@@ -1,0 +1,38 @@
+# Render Blueprint for Legends of the Eternal Realm (free Static Site: no backend, no build dependencies).
+# Create it once: Render dashboard -> New -> Blueprint -> pick this repository -> Apply.
+# Render then redeploys on every push to main, but only after the GitHub checks (the `test` job) pass.
+services:
+  - type: web
+    name: legends-of-the-eternal-realm
+    runtime: static
+    branch: main
+    # Publish only the game files (not tests, docs or tooling).
+    buildCommand: rm -rf dist && mkdir dist && cp -r index.html css js assets dist/
+    staticPublishPath: dist
+    autoDeployTrigger: checksPass
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      # ES modules are not fingerprinted: always revalidate so players never mix old and new files.
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /js/*
+        name: Cache-Control
+        value: no-cache
+      - path: /css/*
+        name: Cache-Control
+        value: no-cache
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=86400
