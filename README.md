@@ -144,7 +144,7 @@ The official rules give equal weight to five criteria:
 
 This section is the project's case-study link for the optional **Best AI-Powered Workflow Story** bonus category:
 
-**Direct case-study URL:** https://github.com/u19725505-star/legends-of-the-eternal-realm#ai-powered-development-workflow
+**Direct case-study URL:** [Open the AI-powered development workflow case study](https://github.com/u19725505-star/legends-of-the-eternal-realm#ai-powered-development-workflow)
 
 ### Tools and responsibilities
 
