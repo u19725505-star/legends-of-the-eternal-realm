@@ -9,7 +9,7 @@ A player chooses a champion and joins two AI allies in a 3-v-3 battle against th
 - **Play the game:** https://legends-of-the-eternal-realm-qyhy.onrender.com
 - **Source code:** [View source repository](https://github.com/u19725505-star/legends-of-the-eternal-realm)
 - **Hackathon entry:** Cloud9 x JetBrains: Sky's The Limit 2026 — **Category 3: Event Mini Game**
-- **AI workflow case study:** [How JetBrains Air and Junie were used](#ai-powered-development-workflow)
+- **Bonus prize submission:** [Best AI-Powered Workflow Story — read the case study](docs/BONUS_AI_WORKFLOW_CASE_STUDY.md)
 
 ## What judges can play
 
@@ -53,21 +53,15 @@ The project is presented against the five judging criteria:
 | **Quality of the idea** | An original fantasy 3-v-3 objective game combining champion roles, AI teammates and opponents, and realm-specific mechanics. |
 | **Presentation** | The live demo and walkthrough above provide a direct route through the working game. A concise public video should show the complete player loop. |
 
-## AI-powered development workflow
+## Bonus Prize: Best AI-Powered Workflow Story
 
-**Direct case-study URL:** [Open the AI-powered development workflow case study](https://github.com/u19725505-star/legends-of-the-eternal-realm#ai-powered-development-workflow)
+**Bonus submission:** [Read the Best AI-Powered Workflow Story case study](docs/BONUS_AI_WORKFLOW_CASE_STUDY.md).
 
-- **JetBrains Air** provided the agentic development environment.
-- **Junie** assisted with implementation, defect investigation, tests, simulation tooling, and technical documentation.
-- **Human review** directed the work, evaluated diffs and test results, selected changes, and manually played the live release.
+This case study explains how I used **JetBrains Air** and **Junie** while building the game: the development challenges, where AI assistance helped accelerate implementation and problem-solving, and how I reviewed and validated the resulting work.
 
-Examples preserved in the repository:
+It includes concrete examples from the codebase, including the Astral Relic capture logic, role-based AI decision-making, and versioned save-data migration. It also links to representative commits and explains the role of automated tests, simulations, and human review.
 
-- [Gameplay balance and Astral Relic pacing](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/e29a3369fb3ff0dddeb4da55cd53c1c98aac77de) — simulation harness, AI-vs-AI experiments, gameplay adjustments, and tests.
-- [Champion-screen resilience fix](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/bf5d462944a19762726b8299bb3f5f04bb9aee8b) — failure handling and a regression test.
-- [Render hosting and deployment work](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/0e05cf226ef45ec91c9fe4ee5bd24bd327b29e58) — hosting configuration and deployment checks.
-
-The workflow treated agent output as proposed work to review and test, not as proof that a change was correct. AI-vs-AI simulations are useful engineering evidence, but they do not establish human balance or fun.
+The case study is provided as the written companion submission for the optional **Best AI-Powered Workflow Story** bonus prize, alongside the primary Category 3 entry.
 
 ## Technical overview
 
