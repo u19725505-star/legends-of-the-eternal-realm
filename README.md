@@ -133,6 +133,10 @@ The game has no runtime package dependencies; the test suite uses development de
 
 Known limitations: this is a single-player game against AI, not online multiplayer; there is no shared event leaderboard; and broader human playtesting is still needed. Automated tests and AI-vs-AI simulations do not replace human testing.
 
+## Devpost submission
+
+The complete, copy-ready Devpost Project Story (including all six image embeds and the architecture diagram) is maintained in [`docs/DEVPOST_PROJECT_STORY.md`](docs/DEVPOST_PROJECT_STORY.md). Use that file's contents in the existing Devpost project's **Project Story** field.
+
 ## Licence
 
 MIT — see [LICENSE](LICENSE).
