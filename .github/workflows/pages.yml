@@ -1,11 +1,14 @@
-# CI + GitHub Pages for Legends of the Eternal Realm (free, static site: no build step).
+# CI for Legends of the Eternal Realm (free, static site: no build step). Primary hosting is Render (see render.yaml):
+# Render deploys main only after the `test` job below passes (autoDeployTrigger: checksPass).
+# Set the repository variable RENDER_URL (e.g. https://legends-of-the-eternal-realm.onrender.com/) to make CI crawl the
+# Render site after each push to main; while RENDER_URL is set the legacy GitHub Pages check is skipped.
 #
-# Publishing modes (Settings -> Pages):
+# Legacy GitHub Pages publishing modes (Settings -> Pages):
 #  * "Deploy from a branch" (main, / root)  <- the mode currently enabled. GitHub itself publishes every
 #    push to main ("pages build and deployment"); this workflow tests the code and then verifies the live site.
 #  * "GitHub Actions"  <- optional. Set the repository variable PAGES_MODE=actions to also run the `deploy`
 #    job below, which publishes a clean copy of the static files after the tests pass.
-name: Test and publish to GitHub Pages
+name: Test and verify deployment
 
 on:
   push:
@@ -37,10 +40,23 @@ jobs:
       - name: Run test-suite (game rules, AI, realms, progression, static checks, jsdom browser flow)
         run: npm test
 
-  # Waits for GitHub's branch publishing to finish and proves every file of the game is served.
+  # Render: waits for the Render deploy (which starts once `test` passes) and proves every file of the game is served.
+  verify-render:
+    needs: test
+    if: github.event_name != 'pull_request' && vars.RENDER_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Crawl the Render site (index.html, CSS, favicon and every ES module)
+        run: node tests/tools/verify-live.mjs "${{ vars.RENDER_URL }}" --expect 'screen-realms' --retries 30 --delay 20
+
+  # Legacy: waits for GitHub's branch publishing to finish and proves every file of the game is served.
   verify-live:
     needs: test
-    if: github.event_name != 'pull_request' && vars.PAGES_MODE != 'actions'
+    if: github.event_name != 'pull_request' && vars.PAGES_MODE != 'actions' && vars.RENDER_URL == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

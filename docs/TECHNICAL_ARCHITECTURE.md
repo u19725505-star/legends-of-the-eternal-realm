@@ -74,7 +74,9 @@ clamp to range. Scrolling, zoom and text selection are blocked only while `body.
 
 ## Deployment
 
-The site is static. GitHub Pages currently publishes `main` (/ root) via "Deploy from a branch". The workflow runs `npm run check` and
+The site is static and hosted primarily on **Render** (free Static Site, `render.yaml`): the build stages `index.html`, `css`, `js`, `assets` into `dist/`,
+and `autoDeployTrigger: checksPass` deploys `main` only after the GitHub `test` check passes. With the repository variable `RENDER_URL` set, the
+`verify-render` CI job crawls the Render site. GitHub Pages remains a legacy fallback. GitHub Pages currently publishes `main` (/ root) via "Deploy from a branch". The workflow runs `npm run check` and
 `npm test`, then `tests/tools/verify-live.mjs` crawls the live site until it serves the new build. The optional `deploy` job
 publishes through Actions when the repository variable `PAGES_MODE=actions` and Pages Source = GitHub Actions. All asset paths are relative, so the
 project-site sub-path (`/legends-of-the-eternal-realm/`) works.
