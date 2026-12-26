@@ -1,0 +1,43 @@
+# Step 3B: AI role and champion adjustments (measured, AI-vs-AI only)
+
+All numbers are Warrior difficulty, the paired design of Step 3 (E1: 1,204 pairs = 2,408 matches over base seeds 1000 and 2000, `champion-audit.mjs --run --label e1 --pairs 86`), 0 errors or invalid states in every run. Adjusted win rate = champion's team result when it is on one team and absent from the other, with intervals computed over pairs. **This measures AI-team balance, not human balance.** Raw data: `docs/reports/balance/step3b-*-e1-{1000,2000}.json.gz` (plain JSON inside gzip) and the original `step3-raw-e1-*`.
+
+## Changes kept (applied in this order, each measured on the same seeds)
+
+1. **Ilyra support-follow** (`js/game/ai.js`): a Support unit no longer picks a retreating ally as its follow target, and on the objective and defensive roles ignores allies farther than `relic.radius + 230` from the circle.
+2. **Ranged objective fight leash** (`js/game/ai.js`): ranged units on the objective role choose their fight position within `relic.radius - 20` instead of `relic.radius + 110`. Melee keeps the old leash.
+3. **Nyriel maximum health 860 to 960** (`js/data/champions.js`).
+
+| Champion | Original (Step 3) | After 1 | After 1+2 | Final (1+2+3) | Circle share original to final |
+|---|---|---|---|---|---|
+| Dunmar | 72.4 ±3.0 | 73.9 | 66.1 | 65.3 ±3.2 | 32% to 36% |
+| Auren | 71.8 ±3.0 | 71.6 | 68.3 | 68.5 ±3.1 | 30% to 34% |
+| Thorne | 59.5 ±3.4 | 58.4 | 58.3 | 58.5 ±3.4 | 26% to 33% |
+| Zephyra | 43.7 ±3.5 | 41.3 | 41.5 | 40.1 ±3.4 | 23% to 30% |
+| Ilyra | 36.2 ±3.3 | 41.4 | 48.1 | 45.7 ±3.4 | 17% to 28% |
+| Sorrel | 35.2 ±3.2 | 33.5 | 41.3 | 42.1 ±3.3 | 19% to 24% |
+| Nyriel | 31.4 ±3.2 | 30.2 | 26.8 | 30.1 ±3.1 | 26% to 30% |
+| RMS distance from 50% | n/a | | 13.9 pp | 13.2 pp | |
+
+Ilyra's objective-role win rate went from 24.9% to 55.2% after step 2. Relic-ending share stayed at 78 to 79% (77.2% final); mean match duration 210 to 213 s. The first two changes are the ones the Step 3B evidence note proposed; both predictions (Ilyra and ranged circle time rise) were confirmed.
+
+## Experiments rejected (reverted, not in the code)
+
+| Candidate for Nyriel | Nyriel result | Verdict |
+|---|---|---|
+| Use Lunar Step offensively only above 65% health (keep it for escape) | 26.8% to 21.8% (deaths per minute 1.14 to 0.94) | Worse: the offensive blink is worth more than the saved escape. |
+| Cast Veil first when retreating with an enemy within 450 | 26.8% to 26.9% | No effect. |
+
+The Nyriel diagnostic (`tests/tools/nyriel-diagnostic.mjs`, output in `step3b-nyriel-diagnostic.txt`, 280 matches) found: 98% of her deaths happen while already retreating; retreats begin at about 21% health after about 390 damage in 3 s from 2+ nearby enemies; she retreats 32% of her alive time (17.6 episodes per unit); 77% of retreats end in recovery. Escape abilities were cast in 47% of retreats.
+
+## What is not solved
+
+- Against the 45 to 55% investigation band (an investigation target, not a requirement): Dunmar, Auren and Thorne are above it; Zephyra, Sorrel, Ilyra (just below) and Nyriel are below. Nyriel ends where she started (30.1% vs 31.4%): the health increase offset the loss relative to the improved ranged champions, it did not fix her. Her weakness looks structural (a burst assassin of 960 health in a 3v3 fight around a circle) and may be partly an AI-skill artefact that a human player would not share.
+- No numeric reduction of Auren or Dunmar was applied. They remain the strongest by a clear margin; E3 (swap) earlier gave about +18 pp. The next candidate lever is a small health or shield trim, to be tested alone.
+- The two baseline columns share seeds with the Step 3 data, so differences between columns are within-seed paired comparisons, but whether any of this is fun or fair for a human is unmeasured. Human playtesting is required.
+
+## Guard tests
+`tests/ai-roles.test.mjs` (4 tests): Ilyra ignores a retreating ally, still supports a near-circle hurt ally, ranged objective units pick fight goals inside the circle edge, melee keeps its wider leash. Two of the four fail on the previous `ai.js`.
+
+## Digest note
+After these changes `node tests/tools/balance-sim.mjs --seeds 30` gives digest `fd538cfe` (630 matches, 0 errors); the earlier accepted digests `cb624939` and `8c3cf954` describe the pre-3B AI and Nyriel health and are no longer reproducible on this branch by design (`git show a498da8:js/game/ai.js` reproduces them).

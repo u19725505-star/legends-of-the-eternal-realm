@@ -64,7 +64,7 @@ export const CHAMPIONS = {
       'A courier of the Moonveil Circle who walks the seams between realms. Nyriel survived the Fracture because she was standing in the one place light could not reach. ' +
       'She believes the Core\'s power is safest when no one knows where it lies — and she is very good at making things disappear.',
     identity: 'Fast, fragile and lethal. Blinks in, bursts a target down, vanishes. Punishes the careless.',
-    stats: { maxHp: 860, speed: 265, radius: 17, regen: 4 },
+    stats: { maxHp: 960, speed: 265, radius: 17, regen: 4 },
     ratings: { offense: 5, defense: 1, mobility: 5, control: 2 },
     basic: { name: 'Crescent Dagger', type: 'melee', damage: 41, cooldown: 0.42, range: 64, arc: 1.9 },
     abilities: {

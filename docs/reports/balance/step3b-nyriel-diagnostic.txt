@@ -1,0 +1,41 @@
+NYRIEL-STYLE RETREAT DIAGNOSTIC for nyriel: 280 Warrior matches (7 realms x 20 pairs x 2 halves, base seed 1000); errors/invalid: 0. AI-vs-AI only.
+units 260, alive 881 min, retreat share of alive 32%, retreat episodes 4571 (17.58 per unit), deaths 1001 (1.14 per alive-minute)
+
+Retreat episodes by outcome:
+outcome       n  share  mean dur s  mean start hp  mean dmg in prior 3s  mean enemies <400  mean dist at start
+---------  ----  -----  ----------  -------------  --------------------  -----------------  ------------------
+died        978    21%         1.4            21%                   392                2.2                 275
+recovered  3521    77%         4.3            44%                   233                1.3                 426
+ended        72     2%         2.7            21%                   323                1.7                 263
+
+Retreat start by role:
+role           n  died while retreating  mean dur s
+----------  ----  ---------------------  ----------
+objective   1181                    22%         3.6
+aggressive  1367                    26%         3.4
+defensive   2023                    17%         3.9
+
+Who dealt the damage in the 3 s before a retreat began (share of that damage):
+source   share
+-------  -----
+sorrel     23%
+zephyra    16%
+auren      16%
+nyriel     15%
+dunmar     14%
+thorne     10%
+ilyra       4%
+env         2%
+
+Deaths: AI mode just before death, whether already retreating, mean distance from circle, mean hp% in last sample:
+mode       n  share  mean dist  while retreating
+-------  ---  -----  ---------  ----------------
+retreat  978    98%        278              100%
+fight     23     2%        252                0%
+
+Escape-ability casts (a2 Lunar Step, a3 Veil): total vs during a retreat
+slot  total casts  cast during retreat  share
+----  -----------  -------------------  -----
+a2           5337                  787    15%
+a3           3709                 1752    47%
+Retreat episodes in which at least one escape ability was cast: 47%

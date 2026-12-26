@@ -275,7 +275,7 @@ The Step 3 audit report exists, the new instrumentation reproduces the accepted 
 - Write `docs/reports/step3-champion-audit.md` (inventory, metrics and gaps, observations with sample sizes and intervals, experiments, order, limits) and keep raw output under `docs/reports/balance/step3-*`.
 - Add only guard tests that do not depend on balance outcomes (harness reconciles with `unit.stats`, deterministic rerun). Run `node --check`, `npm run check`, `npm test` (109 tests must still pass). Do not commit or push. Stop and wait for approval.
 
-###   Step 3B: Apply approved champion balance changes (only after the Step 3 report is approved)
+### ✓ Step 3B: Apply approved champion balance changes (only after the Step 3 report is approved)
 Champion win rates sit in the approved band and the AI uses all four abilities usefully.
 
 - Change one lever at a time, chosen from the approved evidence; re-run the same seeds after each change.
@@ -283,7 +283,7 @@ Champion win rates sit in the approved band and the AI uses all four abilities u
 - Add harness-based guard tests with loose bands; keep `tests/champions.test.mjs` green.
 - Check ability feedback events in `js/render/fx.js`.
 
-###   Step 4: Complete realm distinction and hazard-aware AI (C1-C3)
+### * Step 4: Complete realm distinction and hazard-aware AI (C1-C3)
 Each realm measurably plays differently and the AI handles its hazards.
 
 - Add AI steering for brambles and currents in `js/game/ai.js` and consider Initiate-level hazard behaviour.

@@ -150,7 +150,8 @@ function think(match, u, ai) {
     const fightNear = t && Math.hypot(t.x - relic.x, t.y - relic.y) < relic.radius + 150;
     if (fightNear) {
       ai.mode = 'fight';
-      ai.goal = engageGoal(u, t, ai, ranged, relic, relic.radius + 110);
+      // Ranged objective units fight from inside the circle edge so their presence still counts for the capture.
+      ai.goal = engageGoal(u, t, ai, ranged, relic, ranged ? relic.radius - 20 : relic.radius + 110);
     } else {
       ai.mode = 'capture';
       ai.goal = { x: relic.x + slotOffset.x, y: relic.y + slotOffset.y };
@@ -196,6 +197,10 @@ function think(match, u, ai) {
     let worst = 0.7;
     for (const a of match.units) {
       if (!a.alive || a.team !== u.team || a === u) continue;
+      // A retreating ally is walking home; following it drags the healer out of the circle.
+      if (a.ai && a.ai.retreating) continue;
+      // Objective and defensive healers stay near the circle rather than chasing allies far from it.
+      if (ai.role !== 'aggressive' && Math.hypot(a.x - relic.x, a.y - relic.y) > relic.radius + 230) continue;
       const f = a.hp / a.maxHp;
       if (f < worst && Math.hypot(a.x - u.x, a.y - u.y) < 700) { worst = f; needy = a; }
     }
