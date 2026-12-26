@@ -1,14 +1,7 @@
-# CI for Legends of the Eternal Realm (free, static site: no build step). Primary hosting is Render (see render.yaml):
-# Render deploys main only after the `test` job below passes (autoDeployTrigger: checksPass).
-# Set the repository variable RENDER_URL (e.g. https://legends-of-the-eternal-realm.onrender.com/) to make CI crawl the
-# Render site after each push to main; while RENDER_URL is set the legacy GitHub Pages check is skipped.
-#
-# Legacy GitHub Pages publishing modes (Settings -> Pages):
-#  * "Deploy from a branch" (main, / root)  <- the mode currently enabled. GitHub itself publishes every
-#    push to main ("pages build and deployment"); this workflow tests the code and then verifies the live site.
-#  * "GitHub Actions"  <- optional. Set the repository variable PAGES_MODE=actions to also run the `deploy`
-#    job below, which publishes a clean copy of the static files after the tests pass.
-name: Test and verify deployment
+# Automated checks for the Render release.
+# Render is the only publishing destination. This workflow tests the source and
+# then crawls the live Render site after the test check has passed.
+name: Test and verify Render deployment
 
 on:
   push:
@@ -18,11 +11,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: render-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -37,54 +28,17 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Syntax and import check
         run: npm run check
-      - name: Run test-suite (game rules, AI, realms, progression, static checks, jsdom browser flow)
+      - name: Run automated test suite
         run: npm test
 
-  # Render: waits for the Render deploy (which starts once `test` passes) and proves every file of the game is served.
   verify-render:
     needs: test
-    if: github.event_name != 'pull_request' && vars.RENDER_URL != ''
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Crawl the Render site (index.html, CSS, favicon and every ES module)
-        run: node tests/tools/verify-live.mjs "${{ vars.RENDER_URL }}" --expect 'screen-realms' --retries 30 --delay 20
-
-  # Legacy: waits for GitHub's branch publishing to finish and proves every file of the game is served.
-  verify-live:
-    needs: test
-    if: github.event_name != 'pull_request' && vars.PAGES_MODE != 'actions' && vars.RENDER_URL == ''
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Crawl the live site (index.html, CSS, favicon and every ES module)
-        run: node tests/tools/verify-live.mjs "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" --expect 'screen-realms' --retries 18 --delay 20
-
-  # Opt-in: only when Pages "Source" is set to GitHub Actions and PAGES_MODE=actions.
-  deploy:
-    needs: test
-    if: github.event_name != 'pull_request' && vars.PAGES_MODE == 'actions'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: Stage static site
-        run: |
-          mkdir _site
-          cp -r index.html css js assets .nojekyll _site/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
-      - name: Verify the deployed site
-        run: node tests/tools/verify-live.mjs "${{ steps.deployment.outputs.page_url }}" --expect 'screen-realms' --retries 6 --delay 10
+      - name: Crawl the live Render site
+        run: node tests/tools/verify-live.mjs "https://legends-of-the-eternal-realm-qyhy.onrender.com/" --expect 'screen-realms' --retries 30 --delay 20
