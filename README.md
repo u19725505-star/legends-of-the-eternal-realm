@@ -61,6 +61,36 @@ This case study explains how I used **JetBrains Air** and **Junie** while buildi
 
 It includes concrete examples from the codebase, including the Astral Relic capture logic, role-based AI decision-making, and versioned save-data migration. It also links to representative commits and explains the role of automated tests, simulations, and human review.
 
+Here are two short excerpts from the actual implementation.
+
+**Contested objective handling** — in `js/game/match.js`, the Relic stops advancing when both teams occupy its zone:
+
+```js
+if (inside[0].length && inside[1].length) {
+  r.status = 'contested';
+  for (const u of [...inside[0], ...inside[1]]) {
+    u.stats.contestSeconds += dt;
+  }
+}
+```
+
+**Tactical target selection** — in `js/game/ai.js`, AI decision-making gives priority to enemies threatening the objective and encourages teammates to focus the same target:
+
+```js
+let score = -d + (1 - e.hp / e.maxHp) * 260;
+if (inZone(e)) score += 220;
+if (ai.target === e) score += 120;
+
+for (const a of match.units) {
+  if (a !== u && a.alive && a.team === u.team && a.ai && a.ai.target === e) {
+    score += 60;
+    break;
+  }
+}
+```
+
+The full [bonus case study](docs/BONUS_AI_WORKFLOW_CASE_STUDY.md) explains the engineering challenges behind these examples, how JetBrains Air and Junie supported the work, and how I reviewed and tested the changes.
+
 The case study is provided as the written companion submission for the optional **Best AI-Powered Workflow Story** bonus prize, alongside the primary Category 3 entry.
 
 ## Technical overview
