@@ -64,3 +64,25 @@ test('melee objective champions keep the wider fight leash', () => {
   const gd = Math.hypot(u.ai.goal.x - m.relic.x, u.ai.goal.y - m.relic.y);
   assert.ok(gd > m.relic.radius - 20, 'melee chase target lies beyond the ranged leash');
 });
+
+test('a defensive ally backs up a human player who is fighting away from the circle', () => {
+  const setup = (opts) => {
+    const m = startedMatch('auren', opts);
+    const ally = mates(m)[0];
+    ally.ai.role = 'defensive';
+    const foe = foes(m)[0];
+    park(m, foes(m).slice(1));
+    place(m.player, m.relic.x - 720, m.relic.y);
+    place(foe, m.relic.x - 860, m.relic.y);
+    foe.ai = null;
+    place(ally, m.relic.x, m.relic.y + 40);
+    return { m, ally };
+  };
+  const human = setup({});
+  step(human.m, 0.4);
+  assert.equal(human.ally.ai.mode, 'assist');
+  assert.ok(Math.hypot(human.ally.ai.goal.x - human.m.player.x, human.ally.ai.goal.y - human.m.player.y) < 150);
+  const auto = setup({ autopilot: true });
+  step(auto.m, 0.4);
+  assert.notEqual(auto.ally.ai.mode, 'assist', 'an AI-driven player is not "backed up"');
+});

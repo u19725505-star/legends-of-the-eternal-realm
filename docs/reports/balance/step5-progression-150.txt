@@ -1,0 +1,53 @@
+PROGRESSION PACING: 150 AI-driven matches (warrior, base seed 77), 3 matches per simulated day = 50 days. Autopilot player, not a human.
+win rate 77%, total XP 44604, level 38
+
+matches  level   XP     achievements  wins
+      1      3    329       4/17      1
+      5      6   1211      10/17      3
+     10      9   2954      13/17      7
+     25     15   7589      15/17      19
+     50     21  15088      16/17      35
+    100     31  29906      16/17      76
+    150     38  44604      16/17      115
+
+Daily challenges: completed 129 of about 150 offered (86%); pool of 10.
+Achievements unlocked: 16 of 17. Not yet unlocked:
+  - Legend of Legends: Win a match on Legend difficulty.
+Cosmetics owned: 21 of 21.
+Champion mastery ranks: auren r8, nyriel r7, thorne r7, sorrel r7, zephyra r7, ilyra r7, dunmar r7
+
+Unlock timeline (match number: item):
+1: First Victory
+1: Attuned
+1: Flawless
+1: Lifegiver
+1: cosmetic: Gilded Dawn
+1: cosmetic: Crimson Oath
+1: cosmetic: Ember Trail
+1: cosmetic: Stardust Trail
+1: cosmetic: Relicbearer
+1: cosmetic: The Unbroken
+2: First Blood
+2: Hold the Line
+2: Ultimate Power
+2: cosmetic: Void Wisps
+3: Awakened Trio
+3: Unbreakable
+3: cosmetic: Trinity Walker
+4: cosmetic: Dawn Vanguard
+5: Realm Walker
+5: cosmetic: Umbral Silver
+5: cosmetic: Realm Walker
+5: cosmetic: Stormglass
+7: Sevenfold Oath
+7: cosmetic: Sevenfold Sworn
+7: cosmetic: Tide Foam
+8: cosmetic: Petal Trail
+9: On a Roll
+10: Veteran
+12: Realm Slayer
+12: cosmetic: Azure Tide
+13: Not Today
+14: cosmetic: Verdant Bloom
+27: Master of the Seven
+27: cosmetic: Eternal Champion

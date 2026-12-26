@@ -12,6 +12,7 @@ import { ARENA, getArena } from './game/arena.js';
 import { Match } from './game/match.js';
 import { Progression } from './systems/progression.js';
 import { AudioManager } from './core/audio.js';
+import { soundsFor } from './core/audio-events.js';
 import { InputManager } from './core/input.js';
 import { FxSystem } from './render/fx.js';
 import { Renderer } from './render/renderer.js';
@@ -430,21 +431,12 @@ class Game {
     if (!events.length) return;
     this.fx.consume(events, m);
     const p = m.player;
-    const near = (x, y) => Math.hypot(x - p.x, y - p.y) < 650;
+    const sound = { player: p, near: (x, y) => Math.hypot(x - p.x, y - p.y) < 650, chance: (q) => Math.random() < q };
     for (const ev of events) {
+      for (const name of soundsFor(ev, sound)) this.audio.play(name);
       switch (ev.type) {
-        case 'basic': if (near(ev.unit.x, ev.unit.y)) this.audio.play(ev.melee ? 'swing' : 'shoot'); break;
-        case 'hit': if (near(ev.x, ev.y)) this.audio.play('hit'); break;
-        case 'cast': if (near(ev.unit.x, ev.unit.y)) this.audio.play(ev.slot === 'ult' ? 'ult' : 'cast'); break;
-        case 'heal': if (ev.target.isPlayer && Math.random() < 0.2) this.audio.play('heal'); break;
-        case 'shield': if (near(ev.target.x, ev.target.y)) this.audio.play('shield'); break;
-        case 'blink': this.audio.play('blink'); break;
-        case 'death': this.audio.play(ev.unit.isPlayer || ev.killer === p ? 'death' : 'hit'); this.killFeed(ev); break;
-        case 'respawn': if (ev.unit.isPlayer) this.audio.play('respawn'); break;
-        case 'announce':
-          this.hud.announce(ev.text, ev.tone);
-          this.audio.play(ev.tone === 'bad' ? 'alert' : 'relic');
-          break;
+        case 'death': this.killFeed(ev); break;
+        case 'announce': this.hud.announce(ev.text, ev.tone); break;
         case 'end':
           this.onMatchEnd(ev);
           break;
@@ -464,7 +456,6 @@ class Game {
     const v = el('verdict');
     v.textContent = ev.winner === 0 ? 'Victory' : 'Defeat';
     v.className = ev.winner === 0 ? 'win' : 'lose';
-    this.audio.play(ev.winner === 0 ? 'victory' : 'defeat');
     this.input.setEnabled(false);
     this.endTimer = END_DELAY;
   }

@@ -186,8 +186,18 @@ function think(match, u, ai) {
       ai.goal = engageGoal(u, t, ai, ranged, relic, relic.radius + 230);
     } else {
       const circleQuiet = enemies.every((e) => Math.hypot(e.x - relic.x, e.y - relic.y) > 520);
-      ai.mode = circleQuiet && relic.progress[u.team] < 100 ? 'capture' : 'guard';
-      ai.goal = ai.mode === 'capture' ? { x: relic.x + slotOffset.x * 0.6, y: relic.y + slotOffset.y * 0.6 } : anchor;
+      // Team play: a human teammate fighting well away from the circle gets backup while the circle is quiet.
+      const buddy = match.player;
+      const buddyBusy = buddy && buddy !== u && buddy.alive && buddy.team === u.team && !buddy.ai && !desperate
+        && Math.hypot(buddy.x - relic.x, buddy.y - relic.y) > relic.radius + 220
+        && enemies.some((e) => Math.hypot(e.x - buddy.x, e.y - buddy.y) < 480);
+      if (circleQuiet && buddyBusy && relic.status !== 'contested') {
+        ai.mode = 'assist';
+        ai.goal = { x: buddy.x - 90, y: buddy.y + 50 };
+      } else {
+        ai.mode = circleQuiet && relic.progress[u.team] < 100 ? 'capture' : 'guard';
+        ai.goal = ai.mode === 'capture' ? { x: relic.x + slotOffset.x * 0.6, y: relic.y + slotOffset.y * 0.6 } : anchor;
+      }
     }
   }
 

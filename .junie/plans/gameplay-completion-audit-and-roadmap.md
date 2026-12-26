@@ -290,14 +290,14 @@ Each realm measurably plays differently and the AI handles its hazards.
 - Tune Stormcrown, Dawnspire and other outliers in `js/data/realms.js` and `realm-mechanics.js`.
 - Add per-realm harness metrics and tests, including AI pathing per terrain type in `tests/realms.test.mjs`.
 
-### * Step 5: Team behaviour, feedback, audio and progression checks (D1, E1-E3, F1-F2)
+### ✓ Step 5: Team behaviour, feedback, audio and progression checks (D1, E1-E3, F1-F2)
 Allies respond to the match state, every game event has feedback, and rewards are paced sensibly.
 
 - Make ally roles react to the player and Relic state without adding a new command system.
 - Audit `js/core/audio.js` `SOUNDS` against emitted events; add a static test mapping events to sounds.
 - Simulate N matches of progression to check XP pacing, achievement and challenge reachability.
 
-###   Step 6: Real-browser verification, docs and honest release status (A2, C4, G2-G4)
+### * Step 6: Real-browser verification, docs and honest release status (A2, C4, G2-G4)
 Verification results are recorded accurately and the docs match the audit.
 
 - Attempt a headless real-browser run (load, console errors, screenshots per realm) if a browser can be installed; otherwise state it was not possible.
