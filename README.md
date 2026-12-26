@@ -2,6 +2,12 @@
 
 **An original browser-based fantasy action-strategy game built with JetBrains Air and Junie.**
 
+
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Watch%20Demo-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=TlFY827xF1s)
+[![Play Game](https://img.shields.io/badge/Play-Live%20Game-2EA44F?logo=googlechrome&logoColor=white)](https://legends-of-the-eternal-realm-qyhy.onrender.com)
+[![Hackathon](https://img.shields.io/badge/Hackathon-Sky's%20the%20Limit%202026-172B4D)](https://github.com/u19725505-star/legends-of-the-eternal-realm)
+
+
 A player chooses a champion and joins two AI allies in a 3-v-3 battle against three AI opponents. Teams fight to control the central Astral Relic across seven playable champions and seven distinct realms.
 
 ## Judge links
