@@ -1,197 +1,90 @@
 # Legends of the Eternal Realm
-### Chapter I: First Awakening — Complete Edition
 
 **An original browser-based fantasy action-strategy game built with JetBrains Air and Junie.**
 
-Choose a champion, enter a realm, and fight alongside two AI allies to control the Astral Relic against three AI opponents. Seven playable champions, seven distinct arenas, tactical abilities, realm hazards, and persistent local progression make each match a different contest.
+A player chooses a champion and joins two AI allies in a 3-v-3 battle against three AI opponents. Teams fight to control the central Astral Relic across seven playable champions and seven distinct realms.
 
-<details>
-<summary><strong>Judge quick links</strong></summary>
+## Judge links
 
-- **Play the live game:** https://legends-of-the-eternal-realm-qyhy.onrender.com
-- **Public source repository:** https://github.com/u19725505-star/legends-of-the-eternal-realm
-- **Category:** Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 — **Category 3: Event Mini Game**
+- **Play the game:** https://legends-of-the-eternal-realm-qyhy.onrender.com
+- **Source code:** https://github.com/u19725505-star/legends-of-the-eternal-realm
+- **Hackathon entry:** Cloud9 x JetBrains: Sky's The Limit 2026 — **Category 3: Event Mini Game**
 - **AI workflow case study:** [How JetBrains Air and Junie were used](#ai-powered-development-workflow)
-- **Demo video:** Add the public YouTube URL here before the Devpost submission. The required video must be no longer than 3 minutes.
-</details>
 
-## Play
+## What judges can play
 
-<https://legends-of-the-eternal-realm-qyhy.onrender.com>
+The game offers two ways to enter:
 
-The game is free to play in a modern browser. No account, sign-in, purchase, game download, backend, or third-party runtime service is required. Progress is stored locally in the player's browser for this site.
+- **2-Minute Quick Match:** starts directly from the title screen, uses the saved champion, realm, and difficulty, and runs a 120-second active match.
+- **Standard Match:** the full six-minute mode, with realm and champion selection and the optional guided tutorial.
 
-**Fastest first visit:** choose **⚡ 2-Minute Quick Match** on the title screen. It starts immediately with the saved champion, realm, and difficulty. For the full experience, choose **Begin Awakening**, select a realm and champion, then enter the standard match. The optional guided tutorial explains movement, the Relic, attacks, abilities, and the ultimate. The tutorial can be replayed from the title screen or Controls & Rules screen.
+Both modes use the same core 3-v-3 Astral Relic objective. Stand in the central circle without an enemy contesting it to build attunement; contesting teams interrupt progress. If the timer expires, the higher attunement wins, with kills and damage as tie-breakers.
 
-## The game in one minute
+The complete player loop is:
 
-The Eternal Core fractured into seven realms. Seven factions disagree about how its power should be used, while the Hollow Court drains the remaining Astral Relics. You are a newly awakened champion fighting to reclaim one.
-
-**Astral Relic — Capture and Defend** is a 3-v-3 objective mode:
-- You control one champion and fight with two AI allies against three AI opponents.
-- Stand in the central Relic circle while no enemy is inside to attune it.
-- If both teams occupy the circle, the objective is contested.
-- Reach 100% attunement to win. If the match clock expires first, the higher attunement wins; kills and then damage resolve a tie.
-- **2-Minute Quick Match:** a separate short-session ruleset with a 120-second clock and faster Relic attunement. It preserves the same 3-v-3 objective and is designed for event-booth turnover. The standard mode retains its six-minute clock.
-- Choose Initiate, Warrior, or Legend difficulty.
-
-Kills create openings; controlling the objective wins the match.
+**Start → choose or quick-start → play → victory/defeat and results → replay.**
 
 ## Judge walkthrough
 
-This route gives judges a clear end-to-end view of the product:
+1. Open the [live game](https://legends-of-the-eternal-realm-qyhy.onrender.com).
+2. Select **⚡ 2-Minute Quick Match** to enter a short round immediately.
+3. Move, attack, use abilities, cooperate with AI allies, and contest the Astral Relic.
+4. Review the result and replay. Then, if time permits, explore champion and realm selection or try the guided tutorial and standard match.
 
-1. **Launch:** open the live Render link. The title screen is the entry point; no account or setup is required.
-2. **Fast booth route:** tap **⚡ 2-Minute Quick Match** to begin immediately with the saved champion, realm, and difficulty. Play the 120-second round, view the result, and choose Play Again for a clean reset.
-3. **Explore the worlds:** for the full experience, open realm selection and inspect the seven distinct arenas and their signature mechanics.
-4. **Choose a play style:** open champion selection, review a champion's role and abilities, and select a difficulty.
-5. **Learn the controls (optional):** start the guided tutorial to practise movement, locating and attuning the Relic, attacking, using an ability, and using the ultimate.
-6. **Play the standard match:** move, aim, attack, manage cooldowns, work with AI allies, contest the central objective, and respond to the selected realm's hazards.
-7. **See the outcome:** finish through Relic capture or the match timer and review the results, score, and progression rewards.
-8. **Replay:** return to the game flow and start another match. Match history, realm records, mastery, and achievements persist locally.
+The game supports keyboard and mouse on desktop and touch controls on tablets and phones. No account, installation, purchase, or game download is required. Player progress is stored locally in the browser.
 
-### Controls
+## Category 3 fit
 
-| Action | Desktop | Touch (iPad / phone) |
-| --- | --- | --- |
-| Move | W A S D / arrow keys | Drag the floating joystick on the left |
-| Aim | Mouse | Auto-aim at nearest enemy; drag from an ability button to aim manually |
-| Basic attack | Left click / hold Space | Hold the attack button |
-| Abilities | Q / E / F or 1 / 2 / 3 | Tap ability buttons |
-| Ultimate | R or 4 | Tap the glowing ultimate button |
-| Pause | Esc / P | On-screen pause button; switching tabs also pauses |
+This project is designed as an immediately accessible fan activity for a Cloud9 or JetBrains event:
 
-Landscape orientation is recommended on phones and tablets.
+- **Fast entry:** a one-tap Quick Match avoids a lengthy setup before play.
+- **Short repeatable session:** the dedicated mode has a 120-second active match clock.
+- **Clear objective:** capture and defend one central Relic; the HUD communicates the timer and objective progress.
+- **Complete loop:** players reach a result screen and can start another match.
+- **Replay value:** champion choices, realm mechanics, and difficulty provide variation between sessions.
+- **Original presentation:** the game uses original characters, names, lore, procedural visuals, and synthesised audio; it does not recreate Riot characters or use Riot assets.
 
-## Seven playable champions
+The Quick Match clock measures active match time; pauses or interruptions can extend elapsed real-world time. The project does not currently include a shared event leaderboard or online multiplayer. GRID data is optional for Category 3 and is not used.
 
-| Champion | Role | Signature play style |
-| --- | --- | --- |
-| **Auren — Dawnwarden** | Guardian | Shields, stuns, and holds the Relic |
-| **Nyriel — Moonlit Edge** | Assassin | Blink, burst damage, and stealth |
-| **Thorne — Rootbound Keeper** | Warden | Roots, area control, and healing |
-| **Sorrel Vance — Cinder Marksman** | Ranged Damage | Long-range attacks, burn, and traps |
-| **Zephyra Voss — Stormbinder** | Elemental Mage | Chill → Shock → Burn combos |
-| **Ilyra — Tidesinger** | Support | Healing, pulls, shields, and ally revival |
-| **Dunmar Holdfast — Hearthforged Colossus** | Heavy Frontline | Armour, grapples, and leap-slams |
+## Judging criteria and implementation evidence
 
-Full abilities and stats: [Champion roster](docs/CHAMPION_ROSTER.md).
+The official rules give equal weight to these five criteria:
 
-## Seven playable realms
-
-| Realm | Signature mechanic |
+| Criterion | Evidence in this project |
 | --- | --- |
-| Dawnspire Reach | Sunburst Pulse pushes champions out of the Relic circle |
-| Moonveil Marches | Moonmist conceals champions until they attack |
-| Rootbound Wilds | Overgrowth brambles slow; blooms heal |
-| Cinderfall Expanse | Molten pools damage champions who enter them |
-| Stormcrown Peaks | Telegraph-marked lightning strikes stun caught champions |
-| Stillwater Deep | Tidal currents move champions around the arena |
-| Ironhold Deeps | Forge vents erupt after a warning and knock champions back |
-
-Each arena is designed symmetrically so neither team receives a structural side advantage. More detail: [Game design](docs/GAME_DESIGN.md).
-
-## Features and product design
-
-- A complete game flow: title, realm selection, champion selection, realm introduction, match, pause, victory/defeat, and results.
-- 3-v-3 objective combat with AI allies and opponents using objective, aggressive, and defensive roles.
-- Seven distinct champion kits, each with a basic attack, three abilities, an ultimate, procedural character art, and champion-aware AI behaviour.
-- Seven arenas with different layouts, visual identities, hazards, and gameplay rules.
-- Readable combat feedback: health, shields, status effects, cooldowns, objective progress, match timer, minimap, telegraphs, and results.
-- Guided tutorial with keyboard and touch instructions.
-- Local profile, XP and levels, champion mastery, achievements, daily challenges, cosmetic tints/trails/titles, match history, realm records, and Lore Codex.
-- Settings for audio, visual-effects quality, screen shake, and difficulty; save export/import, backup restore, and reset.
-- Procedural visuals and synthesised audio with distinct realm ambience.
-- Responsive desktop, tablet, and phone layouts with keyboard, mouse, and touch input.
-
-## Cloud9 x JetBrains hackathon alignment
-
-**Intended entry:** Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 — **Category 3: Event Mini Game**.
-
-The category brief asks for a fun, fast-paced game for Cloud9 and JetBrains event booths: easy to pick up, ideally playable in under three minutes, designed for repeated sessions, and able to show a complete start → play → score/end loop. It also asks entrants to demonstrate clean resets and responsiveness during sustained event use. GRID data is optional for this category.
-
-### How this project aligns
-
-| Category 3 goal | What the project demonstrates |
-| --- | --- |
-| A fan-facing game | Original fantasy world, seven champions, seven arenas, and a clear team objective |
-| A complete playable loop | Start → select or one-tap quick play → match → victory/defeat → results → replay |
-| Immediate access | Public Render browser demo; no account, install, or game backend; one-tap Quick Match starts from the title screen |
-| Accessible input choices | Keyboard/mouse on desktop and touch controls on tablets and phones |
-| Replay and retention | Multiple champions, realms, difficulties, local progression, achievements, and match history |
-| Original presentation | Original names, lore, procedural artwork, UI, and synthesised sound; no Riot characters or copied assets |
-| Repeatable hosting model | Static browser application with local saves and no runtime server dependency |
-
-### Honest booth-readiness notes
-
-The release now includes a dedicated **2-Minute Quick Match** for booth sessions. It is available directly from the title screen, starts with the saved champion/realm/difficulty, keeps the same 3-v-3 Astral Relic objective, and uses a 120-second match clock with faster objective pacing. The full standard mode remains six minutes. A completed quick round can be replayed from the results screen. A pause or interruption can extend real-world session time, so the two-minute target refers to active match time. The game stores personal match history and realm records locally, but it does **not** currently provide a shared/local live event leaderboard.
-
-These distinctions matter: the category describes under-three-minute play as ideal and explicitly asks judges to consider booth turnover, reset behaviour, and sustained responsiveness. The current build demonstrates a complete replayable game loop, but a dedicated short-session booth mode and event leaderboard would strengthen its fit. Do not describe those features as implemented.
-
-The game uses original creative content. It does not use Riot Games characters, names, artwork, or assets. GRID data is optional for Category 3 and is not required by this project.
-
-## How the judges' criteria map to the implementation
-
-The official rules give equal weight to five criteria:
-
-1. **Technological implementation:** JetBrains Air and Junie were used in the development workflow; the game has a modular JavaScript/Canvas architecture, data-driven content, AI behaviour, a deterministic simulation layer, and automated tests.
-2. **Design:** the project is a coherent product rather than a bare prototype: it includes navigation, selection, tutorial, matches, results, settings, audio, saves, progression, and responsive controls.
-3. **Potential impact:** the intended audience is Cloud9 and JetBrains fans at live events. The product's value is an original, immediately accessible fan activity that can be launched in a browser without accounts or a game backend. The six-minute standard match is the current booth-turnover limitation.
-4. **Quality of the idea:** the Astral Relic objective, seven faction identities, seven realm mechanics, and champion role interactions create an original fantasy action-strategy concept rather than a recreation of a Riot title.
-5. **Presentation:** this README provides a judge route and feature map. The Devpost entry still needs a public YouTube demonstration of no more than three minutes showing the game working end-to-end.
+| **Technological implementation** | JetBrains Air and Junie were used in development. The game has modular JavaScript systems for combat, abilities, AI, arenas, rendering, input, audio, and progression, plus automated tests. |
+| **Design** | A complete browser game experience: title screen, selection, tutorial, match HUD, pause, results, settings, local saves, and replay. |
+| **Potential impact** | A free, browser-accessible fan activity with a short-start path intended for event-booth play; no account or installation is needed. |
+| **Quality of the idea** | An original fantasy 3-v-3 objective game combining champion roles, AI teammates and opponents, and realm-specific mechanics. |
+| **Presentation** | The live demo and walkthrough above provide a direct route through the working game. The required public video should show this complete loop in under three minutes. |
 
 ## AI-powered development workflow
 
-This section is the project's case-study link for the optional **Best AI-Powered Workflow Story** bonus category:
-
 **Direct case-study URL:** [Open the AI-powered development workflow case study](https://github.com/u19725505-star/legends-of-the-eternal-realm#ai-powered-development-workflow)
 
-### Tools and responsibilities
+- **JetBrains Air** provided the agentic development environment.
+- **Junie** assisted with implementation, defect investigation, tests, simulation tooling, and technical documentation.
+- **Human review** directed the work, evaluated diffs and test results, selected changes, and manually played the live release.
 
-- **JetBrains Air:** the agentic development environment used to work with the repository and coordinate coding-agent work.
-- **Junie:** the AI coding agent used to implement and refine game systems, investigate defects, develop tests and simulation tooling, and prepare technical documentation.
-- **Human developer:** set the project direction and constraints, reviewed proposed changes and results, chose which changes to keep, checked the repository and CI, and manually played the live release.
+Examples preserved in the repository:
 
-### Where the workflow is visible in the repository
+- [Gameplay balance and Astral Relic pacing](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/e29a3369fb3ff0dddeb4da55cd53c1c98aac77de) — simulation harness, AI-vs-AI experiments, gameplay adjustments, and tests.
+- [Champion-screen resilience fix](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/bf5d462944a19762726b8299bb3f5f04bb9aee8b) — failure handling and a regression test.
+- [Render hosting and deployment work](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/0e05cf226ef45ec91c9fe4ee5bd24bd327b29e58) — hosting configuration and deployment checks.
 
-- [Gameplay balance and Astral Relic pacing work](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/e29a3369fb3ff0dddeb4da55cd53c1c98aac77de) — Junie co-authored work on the balance-simulation harness, paired AI-vs-AI experiments, champion/AI adjustments, tests, and reports.
-- [Junie planning artifact](.junie/plans/gameplay-completion-audit-and-roadmap.md) — the initial gameplay audit and roadmap are preserved in the repository as a historical planning record; later implementation, tests, and balance work superseded parts of that initial baseline.
-- [Champion-screen resilience fix](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/bf5d462944a19762726b8299bb3f5f04bb9aee8b) — Junie co-authored a fix that keeps champion selection usable if procedural portrait drawing fails, with a regression test.
-- [Render hosting and deployment verification](https://github.com/u19725505-star/legends-of-the-eternal-realm/commit/0e05cf226ef45ec91c9fe4ee5bd24bd327b29e58) — Junie co-authored hosting configuration, deployment checks, and supporting documentation.
+The workflow treated agent output as proposed work to review and test, not as proof that a change was correct. AI-vs-AI simulations are useful engineering evidence, but they do not establish human balance or fun.
 
-### What the AI-assisted process looked like
+## Technical overview
 
-1. Define the intended player experience and concrete engineering constraints before asking the agent to change code.
-2. Use Junie for implementation, focused bug fixes, test coverage, simulation tools, and documentation.
-3. Evaluate behaviour with repeatable automated tests and AI-vs-AI experiments rather than accepting an agent's claim that a feature works.
-4. Review the findings and diffs, reject or revise changes that are not supported by evidence, and keep human decisions in control of the release.
-5. Verify the deployed product separately from the source changes, then manually play the public game.
-
-The balance reports explicitly label AI-vs-AI results as simulation evidence, not proof of human balance or fun. Automated tests likewise do not replace human testing on every physical device. This distinction is part of the workflow: agent output is treated as a proposal to test and review, not as proof by itself.
-
-## Technical architecture
-
-- **Runtime:** HTML5, CSS, JavaScript ES modules, Canvas 2D, and Web Audio.
-- **Simulation:** `js/game/` contains the match, combat, abilities, AI, arena, and realm-mechanics systems. It is separated from the DOM and renderer so game rules can be tested headlessly.
+- **Runtime:** HTML, CSS, JavaScript ES modules, Canvas 2D, and Web Audio.
+- **Game systems:** `js/game/` contains match, combat, ability, AI, arena, and realm logic.
 - **Data:** `js/data/` contains champion, realm, lore, tutorial, and progression definitions.
-- **Rendering and UI:** `js/render/` creates procedural realm/champion art and effects; `js/ui/` builds screens and the HUD.
-- **Core systems:** `js/core/` handles input, audio, utilities, and versioned local storage; `js/systems/` handles progression.
-- **Hosting:** Render Static Site. The build stages `index.html`, `css/`, `js/`, and `assets/` into `dist/`. Render auto-deploys `main` after the required GitHub test check passes.
+- **UI and rendering:** `js/ui/` and `js/render/` provide the screens, HUD, procedural visuals, and effects.
+- **Hosting:** Render Static Site serves the built browser application. Gameplay and saves do not require a runtime game server.
 
-More detail: [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md).
+## Verification and limitations
 
-## Quality checks and evidence
-
-- **140 automated tests** are intended to cover combat, champion abilities, AI, realm geometry and mechanics, Relic capture/contest/drain, match outcomes, respawn, progression, save migration/recovery, tutorial, static consistency, simulated UI behaviour, and quick-match rules.
-- **Headless Chromium:** a prior audited build passed 56/56 browser checks, including navigation, pause/resume, forfeit, a complete match, saved progress after reload, and phone/tablet viewport checks.
-- **Simulation:** AI-vs-AI match and balance tools exercise match completion, realm mechanics, and champion interactions. These are simulation results, not human balance results.
-- **Live deployment:** the public game is hosted on Render at the link above. The Render CI workflow crawls the live site's HTML, CSS, and JavaScript modules after tests pass.
-
-Automated tests and headless browser runs do not replace physical-device testing, real screen-reader testing, or broad human balance feedback. The developer has manually played the live release; that personal playthrough is separate from the automated test evidence.
-
-## Run locally
-
-Requirements: Node.js 22.22 or newer and Python 3 for the simple local server.
+The repository includes automated checks for core gameplay systems, progression, persistence, tutorial behaviour, and Quick Match rules. Run the checks locally with:
 
 ```bash
 npm ci
@@ -200,33 +93,10 @@ npm test
 npm run start
 ```
 
-Open http://localhost:8080. The game itself has no runtime package dependencies; `jsdom` is used only by the automated test suite.
+Open http://localhost:8080. The game has no runtime package dependencies; the test suite uses development dependencies.
 
-## Known limitations
+Known limitations: this is a single-player game against AI, not online multiplayer; there is no shared event leaderboard; and broader human playtesting is still needed. Automated tests and AI-vs-AI simulations do not replace human testing.
 
-- Single-player only; no online multiplayer, player accounts, or network leaderboard.
-- Standard matches retain a six-minute clock; Quick Match is a separate 120-second active-play format. Pauses and interruptions can extend elapsed wall-clock time.
-- No local live event leaderboard.
-- Balance evidence is AI-vs-AI simulation; broader human playtesting is still needed.
-- Very old browsers without ES modules or Canvas 2D are unsupported.
-- Touch auto-aim for point abilities targets the nearest enemy; drag-to-aim enables manual placement.
-- Audio is synthesised; there is no music score or gamepad support.
+## Licence
 
-## Hackathon submission checklist
-
-| Requirement | Current status |
-| --- | --- |
-| Public source repository | Available at the GitHub link above |
-| Root open-source licence | MIT `LICENSE` included |
-| Working public website | Render live demo linked above |
-| Project description and JetBrains tooling explanation | Documented in this README |
-| Methodology write-up | Documented in the [AI workflow case study](#ai-powered-development-workflow) and project architecture sections |
-| Category selection | Category 3: Event Mini Game |
-| Public YouTube demo, maximum 3 minutes | **Add the final video URL to the Devpost submission** |
-| Bonus Prize case-study URL | Use the direct [AI workflow case-study URL](https://github.com/u19725505-star/legends-of-the-eternal-realm#ai-powered-development-workflow) |
-
-**Submission deadline shown on Devpost:** January 12, 2027 at 11:00 a.m. Pacific Time. The README and repository do not submit the project to Devpost; the entrant must complete the Devpost submission form and supply the required video and category.
-
-## Credits and licence
-
-Original game design, story, code, procedural art, and sound. Developed with JetBrains Air and Junie. MIT License — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
