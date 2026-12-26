@@ -1,0 +1,15 @@
+E0 instrumentation validation: 630 matches (7 realms x 3 difficulties x 30 seeds), base seed 1000
+MATCH_CONFIG {"timeLimit":360,"countdown":3.5,"baseCaptureRate":2.2,"stackBonus":0.45,"drainFactor":1.2,"idleDecay":0.6}
+instrumented digest 8c3cf954 (expected 8c3cf954)
+PASS  instrumented run reproduces the accepted digest (observer does not perturb the simulation)
+PASS  all matches ended normally with no invalid state
+PASS  sum of unit stats.damage equals sum of damage events with a source  worst relative error 3.19e-7 (rounding of 0.01 per unit)
+PASS  damage buckets (basic, 4 slots, burn, zone, other, unattributed) add up to the same total  worst relative error 3.19e-7
+PASS  stats.healing equals effective-heal events plus shield-granted events  worst relative error 1.51e-6
+PASS  credited shield absorbed never exceeds shield granted  0 violations
+PASS  time in circle never exceeds time alive  0 violations
+INFO  ability damage attribution: 28.3% same-tick (EXACT*), 71.7% delayed (APPROXIMATE), 0.0% unattributed
+INFO  crowd-control seconds with a known enemy source 326191 s, source-less 7787 s (2.3% not creditable)
+PASS  deterministic: re-running the first 12 matches reproduces outcomes and every audit number
+
+E0 RESULT: PASS

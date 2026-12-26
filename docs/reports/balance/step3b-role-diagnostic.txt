@@ -1,0 +1,62 @@
+ROLE DIAGNOSTIC: 280 Warrior matches (7 realms x 20 pairs x 2 halves, base seed 1000); matches with errors/invalid state: 0. AI-vs-AI only; no human involved.
+
+Per champion and AI role: share of ALIVE time in each AI mode; circle% = share of alive time inside the Relic circle; dist = mean distance from the Relic centre (units).
+champion  role        units  circle%  dist  capture  fight  guard  hunt  patrol  retreat  support
+--------  ----------  -----  -------  ----  -------  -----  -----  ----  ------  -------  -------
+Auren     objective      94      41%   328      23%    53%     0%    0%      0%      25%       0%
+Auren     aggressive     82      21%   442       0%    74%     0%    3%      3%      20%       0%
+Auren     defensive      58      29%   367       5%    59%    10%    0%      0%      26%       0%
+Nyriel    objective      70      32%   403      19%    48%     0%    0%      0%      33%       0%
+Nyriel    aggressive     78      20%   469       0%    64%     0%    4%      3%      30%       0%
+Nyriel    defensive     112      26%   412       5%    55%     7%    0%      0%      33%       0%
+Thorne    objective      58      34%   308      21%    60%     0%    0%      0%      18%       0%
+Thorne    aggressive    116      17%   415       0%    85%     0%    2%      2%      11%       0%
+Thorne    defensive      82      29%   328       4%    74%     6%    0%      0%      15%       0%
+Sorrel    objective      88      26%   336      22%    61%     0%    0%      0%      17%       0%
+Sorrel    aggressive     54      10%   463       0%    86%     0%    2%      3%       9%       0%
+Sorrel    defensive      92      20%   358       6%    76%     7%    0%      0%      10%       0%
+Zephyra   objective     102      28%   339      21%    59%     0%    0%      0%      20%       0%
+Zephyra   aggressive     72      17%   412       0%    83%     0%    3%      3%      11%       0%
+Zephyra   defensive      64      23%   358       4%    74%     6%    0%      0%      15%       0%
+Ilyra     objective      82      21%   344       7%    62%     0%    0%      0%      14%      17%
+Ilyra     aggressive     74      11%   467       0%    90%     0%    1%      1%       6%       1%
+Ilyra     defensive      74      20%   339       2%    80%     2%    0%      0%      11%       6%
+Dunmar    objective      66      41%   332      20%    53%     0%    0%      0%      27%       0%
+Dunmar    aggressive     84      24%   409       0%    75%     0%    3%      3%      19%       0%
+Dunmar    defensive      78      31%   352       4%    62%     7%    0%      0%      27%       0%
+
+Circle share WITHIN each mode (how much of the time in that mode is spent inside the circle):
+champion  role        capture  fight  guard  hunt  patrol  retreat  support
+--------  ----------  -------  -----  -----  ----  ------  -------  -------
+Auren     objective       56%    45%      -     -       -      19%        -
+Auren     aggressive      12%    24%      -    1%      4%      14%        -
+Auren     defensive       54%    30%    37%     -       -      18%        -
+Nyriel    objective       48%    39%      -     -       -      14%        -
+Nyriel    aggressive       9%    26%      -    3%      4%      10%        -
+Nyriel    defensive       57%    30%    34%     -       -      12%        -
+Thorne    objective       62%    30%      -     -       -      13%        -
+Thorne    aggressive      29%    19%      -    5%      4%      11%        -
+Thorne    defensive       57%    29%    48%     -       -      10%        -
+Sorrel    objective       65%    18%      -     -       -       6%        -
+Sorrel    aggressive      21%    11%      -    7%      3%       5%        -
+Sorrel    defensive       65%    15%    56%     -       -       5%        -
+Zephyra   objective       62%    22%      -     -       -      10%        -
+Zephyra   aggressive      38%    18%      -    5%      7%      10%        -
+Zephyra   defensive       60%    22%    51%     -       -       8%        -
+Ilyra     objective       41%    19%      -     -       -      10%      25%
+Ilyra     aggressive      20%    11%      -    1%      0%       8%       4%
+Ilyra     defensive       27%    20%    28%     -       -      11%      31%
+Dunmar    objective       50%    48%      -     -       -      21%        -
+Dunmar    aggressive      17%    27%      -    4%      7%      16%        -
+Dunmar    defensive       50%    36%    34%     -       -      18%        -
+
+Retreat distance (mean distance from the circle while retreating) and Ilyra support-follow target:
+champion  retreat share of alive  mean dist while retreating  support-follow share of alive  of which following a RETREATING ally
+--------  ----------------------  --------------------------  -----------------------------  ------------------------------------
+Auren                        23%                         531                             0%                                     -
+Nyriel                       32%                         604                             0%                                     -
+Thorne                       14%                         551                             0%                                     -
+Sorrel                       13%                         634                             0%                                     -
+Zephyra                      16%                         581                             0%                                     -
+Ilyra                        10%                         548                             8%                                   29%
+Dunmar                       24%                         515                             0%                                     -

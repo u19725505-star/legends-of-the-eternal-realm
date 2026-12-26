@@ -27,7 +27,7 @@ import { resolveWorld } from './arena.js';
 export const MATCH_CONFIG = {
   timeLimit: 360,
   countdown: 3.5,
-  baseCaptureRate: 2.2, // % per second for a single champion
+  baseCaptureRate: 3.4, // % per second for a single champion (was 2.2; raised so most matches end by capture, see docs/reports/step2-relic-pacing.md)
   stackBonus: 0.45, // extra rate per additional champion
   drainFactor: 1.2, // how fast an uncontested capture erodes the opposing meter
   idleDecay: 0.6, // % per second when the circle is empty

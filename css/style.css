@@ -167,7 +167,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; margin: 0 2px; 
 
 /* ---------- champion select ---------- */
 
-.select-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 400px) 1fr; gap: 14px; width: min(1100px, 100%); margin: 0 auto; }
+.select-layout { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: minmax(280px, 400px) 1fr; gap: 14px; width: min(1100px, 100%); margin: 0 auto; padding: 4px; }
 .roster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: start; }
 .champ-card {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 8px; cursor: pointer;
@@ -408,7 +408,7 @@ body.touch #player-panel { left: calc(16px + var(--sal)); transform: none; botto
 
 /* ---------- realm select ---------- */
 
-.realm-layout { flex: 1; min-height: 0; width: min(1180px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1fr minmax(240px, 320px); gap: 14px; }
+.realm-layout { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; width: min(1180px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1fr minmax(240px, 320px); gap: 14px; padding: 4px; }
 .realm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; align-content: start; }
 .realm-card {
   --accent: var(--gold); position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; cursor: pointer; text-align: left; color: inherit; font: inherit;

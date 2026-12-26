@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { CHAMPIONS, PLAYABLE_IDS, ABILITY_SLOTS } from '../js/data/champions.js';
-import { Match } from '../js/game/match.js';
+import { Match, MATCH_CONFIG } from '../js/game/match.js';
 import { ARENA } from '../js/game/arena.js';
 import { aimAt, basicAttack, castAbility, hasImplementation } from '../js/game/abilities.js';
 import {
@@ -273,7 +273,8 @@ test('standing alone in the circle attunes the Relic and wins the match', () => 
   freezeOthers(m);
   place(m.player, 0, 0);
   step(m, 10);
-  assert.ok(m.relic.progress[0] > 15 && m.relic.progress[0] < 30, `rate ~2.2/s, got ${m.relic.progress[0]}`);
+  const expected = MATCH_CONFIG.baseCaptureRate * 10;
+  assert.ok(Math.abs(m.relic.progress[0] - expected) < expected * 0.1, `rate ~${MATCH_CONFIG.baseCaptureRate}/s, got ${m.relic.progress[0]}`);
   assert.equal(m.relic.status, 'attuning-player');
   step(m, 60);
   assert.equal(m.state, 'ended');

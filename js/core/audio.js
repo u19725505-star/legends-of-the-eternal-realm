@@ -184,7 +184,7 @@ export class AudioManager {
   }
 }
 
-const SOUNDS = {
+export const SOUNDS = {
   ui: (a) => a.tone({ freq: 660, to: 880, dur: 0.07, type: 'triangle', gain: 0.12 }),
   swing: (a) => a.noise({ dur: 0.1, gain: 0.12, freq: 3200, to: 900, q: 0.8 }),
   shoot: (a) => { a.tone({ freq: 520, to: 260, dur: 0.1, type: 'triangle', gain: 0.1 }); },
@@ -200,6 +200,10 @@ const SOUNDS = {
   go: (a) => { a.tone({ freq: 660, dur: 0.4, type: 'square', gain: 0.12 }); a.tone({ freq: 990, dur: 0.5, type: 'triangle', gain: 0.1, delay: 0.1 }); },
   alert: (a) => { a.tone({ freq: 220, dur: 0.18, type: 'square', gain: 0.1 }); a.tone({ freq: 196, dur: 0.25, type: 'square', gain: 0.1, delay: 0.16 }); },
   relic: (a) => a.tone({ freq: 880, to: 1320, dur: 0.3, type: 'sine', gain: 0.1 }),
+  zap: (a) => { a.noise({ dur: 0.12, gain: 0.1, freq: 5200, to: 1800, q: 3 }); a.tone({ freq: 1400, to: 300, dur: 0.1, type: 'sawtooth', gain: 0.05 }); },
+  boom: (a) => { a.tone({ freq: 90, to: 40, dur: 0.4, type: 'sine', gain: 0.2 }); a.noise({ dur: 0.3, gain: 0.12, freq: 500, to: 120, type: 'lowpass' }); },
+  warn: (a) => a.tone({ freq: 740, dur: 0.07, type: 'square', gain: 0.045 }),
+  thunder: (a) => { a.noise({ dur: 0.08, gain: 0.16, freq: 6000, to: 2500, q: 2 }); a.tone({ freq: 70, to: 35, dur: 0.55, type: 'sawtooth', gain: 0.16, delay: 0.04 }); a.noise({ dur: 0.5, gain: 0.1, freq: 400, to: 90, type: 'lowpass', delay: 0.04 }); },
   victory: (a) => [523, 659, 784, 1046].forEach((f, i) => a.tone({ freq: f, dur: 0.5, type: 'triangle', gain: 0.14, delay: i * 0.16 })),
   defeat: (a) => [392, 349, 311, 262].forEach((f, i) => a.tone({ freq: f, dur: 0.6, type: 'sawtooth', gain: 0.1, delay: i * 0.22 })),
 };

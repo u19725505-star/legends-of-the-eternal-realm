@@ -1,11 +1,11 @@
 # Test Plan
 
 This document separates **what was actually verified** from **what still needs a human on a real device**.
-Nothing here claims real iPad Safari / iPhone / Android testing — that has **not** been performed.
+Nothing here claims real iPad Safari / iPhone / Android testing or human play — that has **not** been performed. Section 2b records a real-browser run in **headless desktop Chromium** (automated, with emulated touch), which is not a physical device.
 
 ## 1. Automated checks (`npm test`, Node ≥ 22.22)
 
-`npm ci && npm test` runs 106 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
+`npm ci && npm test` runs 133 tests (`node --test tests/*.test.mjs`). `npm run check` syntax-checks every file and imports every
 headless module. The same commands run in CI on every push (`.github/workflows/pages.yml`).
 
 **Deployment gating:** GitHub Pages is configured as *Deploy from a branch* (`main` / root; `build_type: legacy`), so GitHub publishes every push
@@ -31,6 +31,21 @@ Only the optional Actions mode (`PAGES_MODE=actions`) makes the deploy job depen
 (1280×720, 1024×768, 844×390) for every realm, including previews, minimaps and a sheet of every effect style, and writes
 PNGs. It confirmed the drawing code runs without Canvas API errors and that the seven realms and seven champions are visually distinct
 and legible (inspected by eye). These are **not** screenshots from a real browser and none are committed.
+
+## 2b. Real-browser end-to-end run (tool, not part of `npm test`)
+
+`PW_DIR=<folder with playwright-core and @sparticuz/chromium> node tests/tools/browser-e2e.mjs` (or `CHROMIUM_PATH=<browser>`) serves the working tree on a local port
+(or tests `--url <address>`) and drives **headless Chromium 158** (desktop engine, not Safari, not a physical touch device). Last run on the final code: **56 of 56 checks passed**:
+
+- load without console errors, uncaught exceptions or failed or 4xx requests; page title; all seven realm cards listed;
+- a match started in each of the seven realms with a different champion each time, keyboard movement, Esc opens and resumes the pause overlay, forfeit shows the results screen, back to the title, with no console errors after each match;
+- profile, codex, settings and how-to screens open; the tutorial match starts;
+- one complete Initiate match played to its natural end showing a verdict and XP, the save written to `localStorage` and **unchanged after a page reload**;
+- three emulated touch viewports (844x390 and 390x844 phones, 1180x820 tablet): no horizontal overflow on the title, menu navigation by clicking, HUD visible, a real touch drag shows the joystick, the attack button is at least 44 px and fully inside the viewport, tap on it, five ability buttons rendered, no console errors.
+
+**Bug found by this run and fixed:** on a landscape phone (844x390) the realm-selection screen pushed the "Choose Champion" button out of the visible area because the card grid overflowed a layout box allowed to shrink to nothing. `.realm-layout` and `.select-layout` now scroll internally (`tests/layout-css.test.mjs` guards it; the browser run re-checks it).
+
+Limits: screenshots go to a temporary folder and are not committed. This run does not test audio output, real touch feel or frame rate, iPad/iPhone Safari, or a human playing. The live site was **not** reachable from the authoring sandbox, so this tool was not run against the published URL here; run it with `--url https://u19725505-star.github.io/legends-of-the-eternal-realm/` from a networked machine.
 
 ## 3. Live-site check (`npm run verify-live`)
 
@@ -61,7 +76,7 @@ It proves the files are served; it does **not** execute the game in a browser.
 
 ## 4. Not tested (needs a human)
 
-- Real iPad Safari / iPhone / Android Chrome / desktop Chrome, Firefox, Safari: touch feel, performance, audio, notch and
+- Real iPad Safari / iPhone / Android Chrome, desktop Firefox and Safari (desktop Chromium was run headless, section 2b): touch feel, performance, audio, notch and
   orientation behaviour, `100vh` quirks, WebAudio unlock timing.
 - Frame rate on low-end devices (a Low-effects setting exists but has not been measured on hardware).
 - Human-played balance: win rates in `docs/CHAMPION_ROSTER.md` come from AI-vs-AI simulation.

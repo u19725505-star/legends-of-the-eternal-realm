@@ -1,0 +1,126 @@
+##### experiment rdef
+Digest of all outcomes in the files: a522eb17 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)      vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ----------  ---------  ---------
+Auren       589                         62.6 ±3.4  +12.6 pp *       59.0       66.1
+Nyriel      593                         29.6 ±3.1  -20.4 pp *       27.0       32.1
+Thorne      568                         63.4 ±3.4  +13.4 pp *       65.0       61.7
+Sorrel      601                         43.4 ±3.3   -6.6 pp *       48.9       37.8
+Zephyra     585                         42.5 ±3.4   -7.5 pp *       43.2       41.7
+Ilyra       575                         52.4 ±3.5     +2.4 pp       50.7       54.1
+Dunmar      595                         56.8 ±3.4   +6.8 pp *       56.3       57.4
+##### experiment tb
+Digest of all outcomes in the files: 34a37930 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)      vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ----------  ---------  ---------
+Auren       589                         64.2 ±3.3  +14.2 pp *       61.2       67.1
+Nyriel      593                         29.7 ±3.1  -20.3 pp *       28.4       30.9
+Thorne      568                         58.7 ±3.4   +8.7 pp *       60.7       56.6
+Sorrel      601                         44.7 ±3.3   -5.3 pp *       49.2       40.0
+Zephyra     585                         43.2 ±3.4   -6.8 pp *       42.7       43.8
+Ilyra       575                         52.7 ±3.5     +2.7 pp       51.3       54.1
+Dunmar      595                         57.3 ±3.4   +7.3 pp *       56.6       58.0
+##### experiment ag
+Digest of all outcomes in the files: cca66cfa (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)      vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ----------  ---------  ---------
+Auren       589                         59.9 ±3.3   +9.9 pp *       57.8       62.0
+Nyriel      593                         30.1 ±3.1  -19.9 pp *       29.3       30.9
+Thorne      568                         59.4 ±3.4   +9.4 pp *       61.6       57.1
+Sorrel      601                         44.9 ±3.3   -5.1 pp *       48.0       41.7
+Zephyra     585                         43.3 ±3.4   -6.7 pp *       43.2       43.4
+Ilyra       575                         54.3 ±3.4   +4.3 pp *       52.9       55.6
+Dunmar      595                         58.6 ±3.3   +8.6 pp *       57.4       59.8
+##### experiment nb
+Digest of all outcomes in the files: c6123c30 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)      vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ----------  ---------  ---------
+Auren       589                         58.2 ±3.3   +8.2 pp *       57.8       58.6
+Nyriel      593                         38.5 ±3.3  -11.5 pp *       37.9       39.1
+Thorne      568                         60.5 ±3.4  +10.5 pp *       60.7       60.2
+Sorrel      601                         42.0 ±3.3   -8.0 pp *       45.8       38.1
+Zephyra     585                         41.5 ±3.3   -8.5 pp *       41.4       41.7
+Ilyra       575                         52.8 ±3.4     +2.8 pp       49.6       55.7
+Dunmar      595                         57.0 ±3.3   +7.0 pp *       56.9       57.0
+##### experiment sb
+Digest of all outcomes in the files: 1e6a5435 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)      vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ----------  ---------  ---------
+Auren       589                         58.3 ±3.3   +8.3 pp *       57.3       59.3
+Nyriel      593                         37.4 ±3.2  -12.6 pp *       37.6       37.1
+Thorne      568                         61.6 ±3.4  +11.6 pp *       62.1       61.1
+Sorrel      601                         48.4 ±3.3     -1.6 pp       50.3       46.4
+Zephyra     585                         39.5 ±3.3  -10.5 pp *       39.1       39.9
+Ilyra       575                         50.8 ±3.3     +0.8 pp       49.5       52.0
+Dunmar      595                         54.5 ±3.4   +4.5 pp *       54.3       54.6
+##### experiment zb
+Digest of all outcomes in the files: f6816951 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)      vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ----------  ---------  ---------
+Auren       589                         55.3 ±3.3   +5.3 pp *       55.1       55.4
+Nyriel      593                         37.0 ±3.2  -13.0 pp *       37.2       36.8
+Thorne      568                         59.1 ±3.4   +9.1 pp *       58.7       59.5
+Sorrel      601                         47.8 ±3.3     -2.2 pp       47.6       48.0
+Zephyra     585                         46.3 ±3.3   -3.7 pp *       44.7       48.0
+Ilyra       575                         49.9 ±3.4     -0.1 pp       49.5       50.3
+Dunmar      595                         55.0 ±3.3   +5.0 pp *       57.3       52.7
+##### experiment tm
+Digest of all outcomes in the files: 327dcba1 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)      vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ----------  ---------  ---------
+Auren       589                         56.1 ±3.3   +6.1 pp *       54.6       57.6
+Nyriel      593                         38.3 ±3.2  -11.7 pp *       38.9       37.6
+Thorne      568                         56.1 ±3.4   +6.1 pp *       57.8       54.2
+Sorrel      601                         48.4 ±3.3     -1.6 pp       49.3       47.4
+Zephyra     585                         46.9 ±3.3     -3.1 pp       44.9       49.1
+Ilyra       575                         50.6 ±3.3     +0.6 pp       49.1       52.0
+Dunmar      595                         53.9 ±3.3   +3.9 pp *       55.3       52.4
+##### experiment nc
+Digest of all outcomes in the files: 91a3d881 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)      vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ----------  ---------  ---------
+Auren       589                         55.9 ±3.3   +5.9 pp *       54.8       56.9
+Nyriel      593                         38.8 ±3.2  -11.2 pp *       40.5       37.1
+Thorne      568                         55.8 ±3.5   +5.8 pp *       56.1       55.5
+Sorrel      601                         47.8 ±3.3     -2.2 pp       49.5       46.1
+Zephyra     585                         45.0 ±3.3   -5.0 pp *       43.2       46.8
+Ilyra       575                         50.9 ±3.4     +0.9 pp       49.8       51.9
+Dunmar      595                         56.1 ±3.3   +6.1 pp *       56.1       56.2
+##### experiment nd
+Digest of all outcomes in the files: 9a54cc48 (non-counterfactual rows) | errors or invalid states: 0
+
+=== E1. BASELINE: composition-vs-composition adjusted win rate per champion ===
+pairs: 1204 (2408 matches), base seeds 1000, 2000. "*" = interval excludes 50%. Right-hand columns: the same e
+champion  pairs  adjusted win% ±95CI (pair-level)     vs 50%  seed 1000  seed 2000
+--------  -----  --------------------------------  ---------  ---------  ---------
+Auren       589                         54.4 ±3.3  +4.4 pp *       55.4       53.4
+Nyriel      593                         42.9 ±3.3  -7.1 pp *       41.8       44.0
+Thorne      568                         57.0 ±3.4  +7.0 pp *       59.0       54.7
+Sorrel      601                         46.9 ±3.3    -3.1 pp       48.2       45.6
+Zephyra     585                         42.9 ±3.3  -7.1 pp *       42.4       43.4
+Ilyra       575                         50.3 ±3.3    +0.3 pp       47.0       53.5
+Dunmar      595                         55.8 ±3.3  +5.8 pp *       56.1       55.5

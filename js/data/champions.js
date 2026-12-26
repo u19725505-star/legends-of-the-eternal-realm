@@ -27,7 +27,7 @@ export const CHAMPIONS = {
       'Last captain of the Dawnspire garrison, Auren held the Observatory stairs for nine days after the First Fracture. ' +
       'When the light failed everywhere else, the dawn kept burning in his shield. He believes the Eternal Core must be sealed and guarded, never wielded.',
     identity: 'Shields allies, stuns on contact and holds the Relic like an anvil. Low damage, enormous staying power.',
-    stats: { maxHp: 1000, speed: 205, radius: 21, regen: 4 },
+    stats: { maxHp: 920, speed: 205, radius: 21, regen: 4 },
     ratings: { offense: 2, defense: 5, mobility: 2, control: 4 },
     basic: { name: 'Dawnblade Strike', type: 'melee', damage: 46, cooldown: 0.68, range: 82, arc: 2.3 },
     abilities: {
@@ -64,9 +64,9 @@ export const CHAMPIONS = {
       'A courier of the Moonveil Circle who walks the seams between realms. Nyriel survived the Fracture because she was standing in the one place light could not reach. ' +
       'She believes the Core\'s power is safest when no one knows where it lies — and she is very good at making things disappear.',
     identity: 'Fast, fragile and lethal. Blinks in, bursts a target down, vanishes. Punishes the careless.',
-    stats: { maxHp: 860, speed: 265, radius: 17, regen: 4 },
+    stats: { maxHp: 960, speed: 265, radius: 17, regen: 4 },
     ratings: { offense: 5, defense: 1, mobility: 5, control: 2 },
-    basic: { name: 'Crescent Dagger', type: 'melee', damage: 41, cooldown: 0.42, range: 64, arc: 1.9 },
+    basic: { name: 'Crescent Dagger', type: 'melee', damage: 54, cooldown: 0.42, range: 64, arc: 1.9 },
     abilities: {
       a1: {
         id: 'nyriel_crescent', name: 'Crescent Throw', icon: '☾', cooldown: 4.5, aim: 'dir', range: 560,
@@ -140,7 +140,7 @@ export const CHAMPIONS = {
     identity: 'The longest reach and highest sustained damage in the roster. Burns, snares and a devastating ultimate, but fragile when caught.',
     stats: { maxHp: 790, speed: 220, radius: 18, regen: 4 },
     ratings: { offense: 5, defense: 1, mobility: 3, control: 2 },
-    basic: { name: 'Ember Shot', type: 'ranged', damage: 40, cooldown: 0.6, range: 540, speed: 950, radius: 8, style: 'ember', effects: { burn: { time: 2, dps: 9 } } },
+    basic: { name: 'Ember Shot', type: 'ranged', damage: 45, cooldown: 0.6, range: 540, speed: 950, radius: 8, style: 'ember', effects: { burn: { time: 2, dps: 9 } } },
     abilities: {
       a1: {
         id: 'sorrel_pierce', name: 'Piercing Cinderbolt', icon: '➳', cooldown: 6, aim: 'dir', range: 780,
@@ -177,7 +177,7 @@ export const CHAMPIONS = {
     identity: 'Elemental combos: frost chills, chilled foes take amplified lightning, shocked foes take amplified fire. Rewards ordered casting.',
     stats: { maxHp: 760, speed: 210, radius: 18, regen: 3 },
     ratings: { offense: 4, defense: 1, mobility: 2, control: 4 },
-    basic: { name: 'Arc Bolt', type: 'ranged', damage: 34, cooldown: 0.7, range: 480, speed: 780, radius: 9, style: 'orb' },
+    basic: { name: 'Arc Bolt', type: 'ranged', damage: 39, cooldown: 0.7, range: 480, speed: 780, radius: 9, style: 'orb' },
     abilities: {
       a1: {
         id: 'zephyra_frost', name: 'Rime Lattice', icon: '❄', cooldown: 8, aim: 'point', range: 440,
@@ -249,7 +249,7 @@ export const CHAMPIONS = {
       'Dunmar Holdfast is more forge than man: a clockwork of iron plates around a furnace heart that has not gone cold since the First Fracture. ' +
       'The Ironhold Bastion\'s creed is simple — whoever can hold the Core owns it — and nobody holds ground like Dunmar.',
     identity: 'The tankiest champion. Each hit he takes tempers his plating (up to 5 stacks of damage reduction); grapples and leaps drag the fight to him.',
-    stats: { maxHp: 1180, speed: 190, radius: 25, regen: 4 },
+    stats: { maxHp: 980, speed: 190, radius: 25, regen: 4 },
     ratings: { offense: 3, defense: 5, mobility: 1, control: 4 },
     passive: { id: 'temper', name: 'Tempered Plate', desc: 'Every hit taken adds a stack (max 5) of 4% damage reduction for 5s.' },
     basic: { name: 'Forgehammer', type: 'melee', damage: 58, cooldown: 0.95, range: 90, arc: 2.0 },
