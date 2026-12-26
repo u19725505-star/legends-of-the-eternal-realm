@@ -128,6 +128,16 @@ These distinctions matter: the category describes under-three-minute play as ide
 
 The game uses original creative content. It does not use Riot Games characters, names, artwork, or assets. GRID data is optional for Category 3 and is not required by this project.
 
+### Award context
+
+The organizer's listed prizes for Category 3 are:
+- **Best of Category 3:** $6,000 USD, $100 Cloud9 Store gift card, one-year individual JetBrains All Products Pack discount, one-year GRID Premium Media Package for League of Legends and VALORANT, one GDC ticket, and one selected winner's GDC trip (round-trip economy airfare and standard hotel).
+- **Category 3 runner-up:** $2,000 USD, $100 Cloud9 Store gift card, and one-year individual JetBrains All Products Pack discount.
+- **Bonus — Best AI-Powered Workflow Story:** $1,000 USD, $100 Cloud9 Store gift card, and one-year individual JetBrains All Products Pack discount.
+
+The AI workflow bonus is a separate optional award for a linked case study or short video showing the use of JetBrains IDEs, Junie, or JetBrains Air. A project may receive one category prize and up to one bonus prize. These are organizer-listed awards, not a claim that this project has won or is guaranteed to win.
+
+
 ## How the judges' criteria map to the implementation
 
 The official rules give equal weight to five criteria:
