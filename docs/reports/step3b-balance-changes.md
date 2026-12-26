@@ -41,3 +41,19 @@ The Nyriel diagnostic (`tests/tools/nyriel-diagnostic.mjs`, output in `step3b-ny
 
 ## Digest note
 After these changes `node tests/tools/balance-sim.mjs --seeds 30` gives digest `fd538cfe` (630 matches, 0 errors); the earlier accepted digests `cb624939` and `8c3cf954` describe the pre-3B AI and Nyriel health and are no longer reproducible on this branch by design (`git show a498da8:js/game/ai.js` reproduces them).
+
+## Final measurement on the shipped code (after hazard-aware steering and ally assist were also added)
+
+The table above was measured before two later AI changes (soft avoidance of brambles and drift compensation in currents for non-Initiate AI; a non-player ally walks to a human teammate fighting far from a quiet circle). The same E1 design (1,204 pairs per base seed, 2,408 Warrior matches, 0 errors or invalid states, commit 234e352 plus uncommitted work) was re-run on the final code. Raw data: `docs/reports/balance/step4-final-e1-{1000,2000}.json.gz`; analysis: `docs/reports/balance/step4-final-analysis.txt`.
+
+| Champion | Final adjusted win % (pair-level 95% interval) | vs 50% | seed 1000 / seed 2000 |
+|---|---|---|---|
+| Auren | 66.8 ±3.2 | +16.8 | 66.5 / 67.1 |
+| Dunmar | 65.2 ±3.2 | +15.2 | 64.9 / 65.6 |
+| Thorne | 59.1 ±3.4 | +9.1 | 57.5 / 60.8 |
+| Ilyra | 46.5 ±3.4 | -3.5 | 45.3 / 47.6 |
+| Sorrel | 42.4 ±3.3 | -7.6 | 45.6 / 39.1 |
+| Zephyra | 39.6 ±3.4 | -10.4 | 38.9 / 40.2 |
+| Nyriel | 30.7 ±3.1 | -19.3 | 31.1 / 30.3 |
+
+These agree with the "Final (1+2+3)" column within its interval, so the later changes did not shift champion balance measurably. **The investigation band (45 to 55%) is met only by Ilyra.** Auren, Dunmar and Thorne are above it, and Sorrel, Zephyra and Nyriel below. Nyriel is weakest on the objective role (16.4%) and best on the aggressive role (40.7%); Dunmar and Auren are weakest on the objective role (53 to 56%) and strongest elsewhere (70 to 73%). These gaps are AI-vs-AI results and are not established as human balance. No Auren, Dunmar or Nyriel change has been made; any such change is a separate single-lever experiment that needs approval.

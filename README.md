@@ -98,7 +98,7 @@ ES modules require HTTP (opening `index.html` from `file://` will not work). Any
 ```bash
 npm ci               # dev-only tooling (jsdom) for the browser-flow test; the game has no dependencies
 npm run check        # syntax + import check
-npm test             # 106 tests (needs Node >= 22.22)
+npm test             # 132 tests (needs Node >= 22.22)
 ```
 
 Append `?debug` to the URL to expose `window.__eternalRealm` for experiments.
@@ -118,7 +118,10 @@ See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment
 
 ## Testing — what was and was not verified
 
-- **Automated (106 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
+- **Real browser (headless desktop Chromium, automated):** `tests/tools/browser-e2e.mjs` passed 56 of 56 checks on the final code: load with no console errors, all seven realms started and left, pause/resume, forfeit,
+  one full match to its natural result, saved progress surviving a reload, and phone / tablet touch viewports. It found and fixed a real layout bug (the "Choose Champion" button was off-screen on a landscape phone). Details in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md).
+  This is not Safari, not a physical device and not a human playthrough.
+- **Automated (132 tests, all passing locally with `npm run check` and `npm test`):** combat, all seven champions' basic attacks and abilities, every realm's layout, symmetry, navigation and mechanic, AI behaviour,
   Relic capture/contest/drain, win/loss, respawn, progression, save migration, tutorial, static consistency and a simulated-browser (jsdom) walk through the whole UI.
 - **Release audit:** valid-JSON saves with wrongly typed fields (profile, stats, mastery, history, cosmetics, codex …) used to crash match recording and are now
   repaired on load; corrupt or zero-length aim values are sanitised before any attack or ability. Both have regression tests, and a stress run of all seven champions
@@ -133,13 +136,14 @@ See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment
   - Checked by automated test: contrast of the core text colours (≥ 4.5:1), accessible names on all buttons, markup roles, focus style, and the keyboard / focus flow in jsdom.
     **Not** checked: a real screen reader (VoiceOver, TalkBack, NVDA), real colour-blind users, real devices.
 - **Rendering:** the real renderer was run on a real canvas implementation and the output inspected (not committed).
-- **Not tested:** screen readers, real iPad Safari, iPhone, Android or desktop browsers, real-device performance and audio, human-played balance.
-  The checklist is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). No screenshots are included because none were taken in a real browser.
+- **Not tested:** screen readers, real iPad Safari, iPhone, Android, Firefox or desktop Safari, real-device performance and audio, human-played balance.
+  The checklist is in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). No screenshots are committed.
 
 ## Known limitations
 
 - Single-player only (no online play, accounts or leaderboards — by design).
-- Balance comes from AI-vs-AI simulation (sturdy melee champions are favoured; roughly 35–68 % win rates). It has not been tuned by human play.
+- Balance comes from AI-vs-AI simulation (latest paired Warrior run, 2,408 matches: Auren 67 %, Dunmar 65 %, Thorne 59 %, Ilyra 47 %, Sorrel 42 %, Zephyra 40 %, Nyriel 31 %; see `docs/reports/step3b-balance-changes.md`).
+  Only Ilyra is inside a 45–55 % target; Auren and Dunmar remain strong and Nyriel weak in AI hands. It has not been tuned by human play.
 - Not tested on real devices; very old browsers without ES modules/Canvas 2D are unsupported. Large arenas use a big cached canvas, which should be fine on
   recent iPads but is unmeasured on low-memory devices (Low effects mode is available).
 - Touch auto-aim for point abilities targets the nearest enemy; use drag-to-aim for precise placement.
