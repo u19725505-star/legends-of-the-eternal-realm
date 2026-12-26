@@ -33,6 +33,9 @@ export const MATCH_CONFIG = {
   idleDecay: 0.6, // % per second when the circle is empty
 };
 
+// A booth-friendly variant: the same 3-v-3 objective with a strict two-minute clock.
+export const QUICK_MATCH_CONFIG = Object.freeze({ timeLimit: 120, baseCaptureRate: 8.5 });
+
 export class Match {
   /**
    * @param {object} opts
@@ -45,7 +48,8 @@ export class Match {
   constructor(opts) {
     this.arena = opts.arena || (opts.realmId ? getArena(opts.realmId) : ARENA);
     this.realmId = opts.realmId || (this.arena === ARENA ? 'dawnspire' : this.arena.id);
-    this.config = { ...MATCH_CONFIG, ...(opts.config || {}) };
+    this.modeId = opts.modeId === 'quick' ? 'quick' : 'standard';
+    this.config = { ...MATCH_CONFIG, ...(this.modeId === 'quick' ? QUICK_MATCH_CONFIG : {}), ...(opts.config || {}) };
     this.difficultyId = DIFFICULTIES[opts.difficulty] ? opts.difficulty : 'warrior';
     this.difficulty = DIFFICULTIES[this.difficultyId];
     this.rng = createRng(opts.seed ?? (Date.now() >>> 0));
@@ -309,6 +313,7 @@ export class Match {
       champion: this.playerChampId,
       realm: this.realmId,
       difficulty: this.difficultyId,
+      modeId: this.modeId,
       kills: p.stats.kills,
       deaths: p.stats.deaths,
       assists: p.stats.assists,
