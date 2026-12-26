@@ -229,13 +229,13 @@ class Game {
 
   goRealms() {
     this.endMatchView();
-    renderRealms(this.prog, this.selection);
+    try { renderRealms(this.prog, this.selection); } catch (e) { console.error('Realm screen render failed', e); }
     this.screens.show('realms');
   }
 
   goSelect() {
     this.endMatchView();
-    renderSelect(this.prog, this.selection);
+    try { renderSelect(this.prog, this.selection); } catch (e) { console.error('Champion screen render failed', e); }
     this.screens.show('select');
   }
 

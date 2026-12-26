@@ -73,6 +73,31 @@ export function syncPressed(root = document) {
 /* Portraits                                                            */
 /* ------------------------------------------------------------------ */
 
+/** Plain badge used when the procedural portrait cannot be drawn (keeps the champion cards usable). */
+function drawPortraitFallback(canvas, champId) {
+  try {
+    const champ = CHAMPIONS[champId];
+    const size = 152;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, size, size);
+    ctx.fillStyle = champ.palette.dark || '#241a4a';
+    ctx.beginPath(); ctx.arc(size / 2, size / 2, 52, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = champ.palette.primary || '#e8c984'; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 56px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(champ.name.charAt(0), size / 2, size / 2 + 3);
+  } catch (e) { console.error(e); }
+}
+
+/** Draws a champion portrait; never throws (a failed drawing falls back to a simple badge). */
+function safePortrait(canvas, champId, team = 0, cosmetics = null) {
+  try { drawPortrait(canvas, champId, team, cosmetics); } catch (e) {
+    console.error(`Portrait for ${champId} failed`, e);
+    drawPortraitFallback(canvas, champId);
+  }
+}
+
 /** Draws a champion with the in-game procedural art onto a small canvas. */
 export function drawPortrait(canvas, champId, team = 0, cosmetics = null) {
   const champ = CHAMPIONS[champId];
@@ -130,7 +155,6 @@ export function renderSelect(prog, state) {
     b.dataset.champ = id;
     b.innerHTML = `<span class="mastery-pip">Mastery ${m.rank}</span><canvas></canvas><b>${c.name}</b><small>${c.title}</small><small style="color:${c.palette.primary}">${c.role}</small>`;
     roster.appendChild(b);
-    drawPortrait(b.querySelector('canvas'), id, 0, null);
   }
 
   const c = CHAMPIONS[state.champ];
@@ -154,6 +178,9 @@ export function renderSelect(prog, state) {
 
   el('difficulty-picker').innerHTML = Object.values(DIFFICULTIES).map((d) =>
     `<button class="diff-btn${state.difficulty === d.id ? ' selected' : ''}" data-action="set-diff" data-diff="${d.id}">${d.name}<small>${d.desc}</small></button>`).join('');
+
+  // Portraits last: the cards, details and difficulty buttons must exist even if a drawing fails.
+  roster.querySelectorAll('.champ-card').forEach((b) => safePortrait(b.querySelector('canvas'), b.dataset.champ, 0, null));
 }
 
 /* ------------------------------------------------------------------ */
