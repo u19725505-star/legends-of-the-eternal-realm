@@ -370,7 +370,7 @@ export function renderResults(result, summary, prog) {
 
   el('results-body').innerHTML = `
     <div class="banner ${win ? 'win' : 'lose'}"><h2>${win ? 'Victory' : 'Defeat'}</h2>
-      <p class="muted">${getRealm(result.realm).arenaName} · ${getRealm(result.realm).name}</p>
+      <p class="muted">${result.modeId === 'quick' ? '2-Minute Quick Match' : 'Standard Match'} · ${getRealm(result.realm).arenaName} · ${getRealm(result.realm).name}</p>
       <p>${REASON_TEXT[result.reason] || ''} ${win ? 'The Relic is yours.' : 'The Hollow Court drains the Relic…'}</p>
       <p class="muted">Final attunement — Dawnbound ${result.attunement[0]}% · Hollow Court ${result.attunement[1]}% · ${formatTime(result.duration)} elapsed</p></div>
     <div class="card"><h3>Your Performance — ${c.name}</h3><div class="grid four">
@@ -409,8 +409,8 @@ export class Hud {
   }
 
   /** Sets icons and keys for the chosen champion. */
-  setup(champ, realm = null) {
-    if (realm) el('realm-label').textContent = `${realm.name} · ${realm.mechanicName}`;
+  setup(champ, realm = null, modeId = 'standard') {
+    if (realm) el('realm-label').textContent = `${modeId === 'quick' ? '⚡ QUICK MATCH · 2:00 · ' : ''}${realm.name} · ${realm.mechanicName}`;
     for (const slot of ABILITY_SLOTS) {
       const b = this.buttons[slot];
       b.querySelector('.ab-icon').textContent = champ.abilities[slot].icon;

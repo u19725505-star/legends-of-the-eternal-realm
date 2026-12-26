@@ -60,6 +60,7 @@ class Game {
     this.last = performance.now();
     this.endTimer = 0;
     this.recorded = false;
+    this.lastMatchQuick = false;
     this.lastCount = 99;
     this.errorCount = 0;
 
@@ -79,6 +80,7 @@ class Game {
   bindUi() {
     const actions = {
       play: () => this.goRealms(),
+      'quick-match': () => this.startMatch({ quick: true }),
       'back-title': () => this.goTitle(),
       codex: () => { renderCodex(this.prog, this.codexTab); this.screens.show('codex'); },
       'codex-tab': (t) => { this.codexTab = t.dataset.tab; renderCodex(this.prog, this.codexTab); },
@@ -95,10 +97,10 @@ class Game {
       'skip-tutorial': () => this.endTutorial(true),
       'to-select': () => this.goSelect(),
       'start-match': () => this.startMatch(),
-      'play-again': () => this.startMatch(),
+      'play-again': () => this.startMatch({ quick: this.lastMatchQuick }),
       pause: () => this.togglePause(),
       resume: () => this.togglePause(),
-      restart: () => { this.hidePause(); this.startMatch(); },
+      restart: () => { this.hidePause(); this.startMatch({ quick: this.lastMatchQuick }); },
       forfeit: () => this.forfeit(),
       equip: (t) => { if (this.prog.equip(t.dataset.cosmetic)) { renderProfile(this.prog); } },
       'save-name': () => { this.prog.setName(el('name-input').value); renderProfile(this.prog); this.refreshTitle(); },
@@ -302,8 +304,9 @@ class Game {
 
   /* ---------------- match lifecycle ---------------- */
 
-  startMatch() {
+  startMatch({ quick = false } = {}) {
     const tutorial = !!this.pendingTutorial;
+    this.lastMatchQuick = !!quick;
     this.pendingTutorial = false;
     // The tutorial always uses its own setup and must not overwrite the player's preferences.
     if (!tutorial) this.prog.updateSettings({ lastChampion: this.selection.champ, difficulty: this.selection.difficulty, lastRealm: this.selection.realm });
@@ -315,12 +318,13 @@ class Game {
       playerChampId: this.selection.champ,
       realmId: realm.id,
       difficulty: this.selection.difficulty,
+      modeId: quick ? 'quick' : 'standard',
       cosmetics: this.prog.matchCosmetics(),
     });
     this.fx.clear();
     this.applyQualitySettings();
     this.renderer.updateCamera(this.match, 0, true);
-    this.hud.setup(CHAMPIONS[this.selection.champ], realm);
+    this.hud.setup(CHAMPIONS[this.selection.champ], realm, quick ? 'quick' : 'standard');
     this.tutorial = tutorial ? new TutorialTracker(this.match) : null;
     this.showTutorialStep();
     this.screens.show(null);
