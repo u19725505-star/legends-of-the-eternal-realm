@@ -6,7 +6,7 @@
 const args = process.argv.slice(2);
 const flag = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const base = (args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--expect' && args[i - 1] !== '--retries' && args[i - 1] !== '--delay')
-  || 'https://u19725505-star.github.io/legends-of-the-eternal-realm/').replace(/\/?$/, '/');
+  || 'https://legends-of-the-eternal-realm-qyhy.onrender.com/').replace(/\/?$/, '/');
 const expectText = flag('--expect', 'Legends of the Eternal Realm');
 const retries = Number(flag('--retries', 1));
 const delay = Number(flag('--delay', 20));
