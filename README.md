@@ -4,34 +4,6 @@
 
 A player chooses a champion and joins two AI allies in a 3-v-3 battle against three AI opponents. Teams fight to control the central Astral Relic across seven playable champions and seven distinct realms.
 
-## Game screenshots and architecture
-
-These six images are stored in this repository. The embeds below use repository-relative paths so GitHub can render them directly in this README. For Devpost, use the copy-ready story in [`docs/DEVPOST_PROJECT_STORY.md`](docs/DEVPOST_PROJECT_STORY.md), which uses public absolute image URLs.
-
-### Architecture diagram
-
-![Legends of the Eternal Realm software architecture](docs/images/legends_eternal_realm_architecture.png)
-
-### Main menu
-
-![Legends of the Eternal Realm main menu](docs/images/IMG_3039.jpg)
-
-### Training briefing
-
-![Legends of the Eternal Realm training briefing](docs/images/IMG_3040.jpg)
-
-### Tutorial movement
-
-![Legends of the Eternal Realm tutorial movement](docs/images/IMG_3041.jpg)
-
-### Astral Relic objective tutorial
-
-![Legends of the Eternal Realm Astral Relic objective tutorial](docs/images/IMG_3042.jpg)
-
-### Arena gameplay
-
-![Legends of the Eternal Realm arena gameplay](docs/images/IMG_3043.jpg)
-
 ## Judge links
 
 - **Play the game:** https://legends-of-the-eternal-realm-qyhy.onrender.com
