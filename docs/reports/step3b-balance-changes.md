@@ -57,3 +57,25 @@ The table above was measured before two later AI changes (soft avoidance of bram
 | Nyriel | 30.7 ±3.1 | -19.3 | 31.1 / 30.3 |
 
 These agree with the "Final (1+2+3)" column within its interval, so the later changes did not shift champion balance measurably. **The investigation band (45 to 55%) is met only by Ilyra.** Auren, Dunmar and Thorne are above it, and Sorrel, Zephyra and Nyriel below. Nyriel is weakest on the objective role (16.4%) and best on the aggressive role (40.7%); Dunmar and Auren are weakest on the objective role (53 to 56%) and strongest elsewhere (70 to 73%). These gaps are AI-vs-AI results and are not established as human balance. No Auren, Dunmar or Nyriel change has been made; any such change is a separate single-lever experiment that needs approval.
+
+## Health trims for Auren and Dunmar (one lever at a time, same 1,204 pairs per base seed)
+
+Each row is a full re-run (2,408 Warrior matches, 0 errors or invalid states) with one change on top of the previous row. Adjusted win %, pair-level 95% interval about ±3.2.
+
+| Change | Auren | Dunmar | Thorne | Ilyra | Sorrel | Zephyra | Nyriel |
+|---|---|---|---|---|---|---|---|
+| Before (shipped in 1d22dcb) | 66.8 | 65.2 | 59.1 | 46.5 | 42.4 | 39.6 | 30.7 |
+| Auren max health 1000 to 920 | 63.7 | 66.0 | 58.6 | 48.0 | 41.0 | 40.2 | 32.9 |
+| + Dunmar max health 1180 to 1080 | 64.0 | 62.0 | 61.2 | 47.7 | 40.0 | 40.4 | 35.2 |
+| + Dunmar max health 1080 to 980 (**kept**) | 63.6 | 58.7 | 61.4 | 52.2 | 39.9 | 42.2 | 32.7 |
+| Auren max health 920 to 840 (**rejected**, reverted) | 63.2 | 57.7 | 62.9 | 50.3 | 42.9 | 41.9 | 31.7 |
+
+Kept: Auren 920, Dunmar 980. Raw data and analysis for the kept state: `docs/reports/balance/step5-final-e1-{1000,2000}.json.gz`, `step5-final-analysis.txt`.
+
+Findings: Dunmar responds to health (about 3 to 4 pp per 100 health). **Auren does not**: 920 to 840 changed him by under 1 pp, so his edge comes from his abilities (shield, stun, knockback and slow), not his health pool. Further Auren health cuts would only make him fragile without changing his result. Differences between rows of 1 to 2 pp are inside the noise, and rows share seeds.
+
+## Still not solved (this is not a balanced game)
+- Outside 45 to 55%: Auren 63.6, Thorne 61.4, Dunmar 58.7 (above); Zephyra 42.2, Sorrel 39.9, Nyriel 32.7 (below). Only Ilyra is inside.
+- Next single levers to test, each needing its own run: Auren Aegis shield value or Shield Bash stun time; Thorne Verdant Mending heal; Nyriel damage or Lunar Step cooldown; Sorrel and Zephyra basic damage. Nyriel is weakest on the objective role (about 16%), so her result is partly an AI-role effect.
+- All of this is AI-vs-AI. No human has played these champions, so human balance is unknown.
+

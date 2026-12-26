@@ -142,8 +142,8 @@ See [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md#deployment
 ## Known limitations
 
 - Single-player only (no online play, accounts or leaderboards — by design).
-- Balance comes from AI-vs-AI simulation (latest paired Warrior run, 2,408 matches: Auren 67 %, Dunmar 65 %, Thorne 59 %, Ilyra 47 %, Sorrel 42 %, Zephyra 40 %, Nyriel 31 %; see `docs/reports/step3b-balance-changes.md`).
-  Only Ilyra is inside a 45–55 % target; Auren and Dunmar remain strong and Nyriel weak in AI hands. It has not been tuned by human play.
+- Balance comes from AI-vs-AI simulation (latest paired Warrior run, 2,408 matches: Auren 64 %, Thorne 61 %, Dunmar 59 %, Ilyra 52 %, Zephyra 42 %, Sorrel 40 %, Nyriel 33 %; see `docs/reports/step3b-balance-changes.md`).
+  Only Ilyra is inside a 45–55 % target; Auren, Thorne and Dunmar remain strong and Nyriel, Sorrel and Zephyra weak in AI hands. It has not been tuned by human play.
 - Not tested on real devices; very old browsers without ES modules/Canvas 2D are unsupported. Large arenas use a big cached canvas, which should be fine on
   recent iPads but is unmeasured on low-memory devices (Low effects mode is available).
 - Touch auto-aim for point abilities targets the nearest enemy; use drag-to-aim for precise placement.

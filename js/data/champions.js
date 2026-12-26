@@ -27,7 +27,7 @@ export const CHAMPIONS = {
       'Last captain of the Dawnspire garrison, Auren held the Observatory stairs for nine days after the First Fracture. ' +
       'When the light failed everywhere else, the dawn kept burning in his shield. He believes the Eternal Core must be sealed and guarded, never wielded.',
     identity: 'Shields allies, stuns on contact and holds the Relic like an anvil. Low damage, enormous staying power.',
-    stats: { maxHp: 1000, speed: 205, radius: 21, regen: 4 },
+    stats: { maxHp: 920, speed: 205, radius: 21, regen: 4 },
     ratings: { offense: 2, defense: 5, mobility: 2, control: 4 },
     basic: { name: 'Dawnblade Strike', type: 'melee', damage: 46, cooldown: 0.68, range: 82, arc: 2.3 },
     abilities: {
@@ -249,7 +249,7 @@ export const CHAMPIONS = {
       'Dunmar Holdfast is more forge than man: a clockwork of iron plates around a furnace heart that has not gone cold since the First Fracture. ' +
       'The Ironhold Bastion\'s creed is simple — whoever can hold the Core owns it — and nobody holds ground like Dunmar.',
     identity: 'The tankiest champion. Each hit he takes tempers his plating (up to 5 stacks of damage reduction); grapples and leaps drag the fight to him.',
-    stats: { maxHp: 1180, speed: 190, radius: 25, regen: 4 },
+    stats: { maxHp: 980, speed: 190, radius: 25, regen: 4 },
     ratings: { offense: 3, defense: 5, mobility: 1, control: 4 },
     passive: { id: 'temper', name: 'Tempered Plate', desc: 'Every hit taken adds a stack (max 5) of 4% damage reduction for 5s.' },
     basic: { name: 'Forgehammer', type: 'melee', damage: 58, cooldown: 0.95, range: 90, arc: 2.0 },
