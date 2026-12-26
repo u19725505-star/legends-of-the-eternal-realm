@@ -1,4 +1,4 @@
-// Static consistency checks: module imports, HTML ids, handlers and GitHub Pages-friendly relative paths.
+// Static consistency checks: module imports, HTML ids, handlers and portable static-host paths.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -19,7 +19,7 @@ function walk(dir, out = []) {
 const jsFiles = walk(join(ROOT, 'js')).filter((f) => f.endsWith('.js'));
 
 test('every relative import in js/ resolves to an existing file (case-sensitive)', () => {
-  const re = /(?:import|export)[^'"]*?from\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+  const re = /(?:import|export)[^'"]*?from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
   for (const file of jsFiles) {
     const src = readFileSync(file, 'utf8');
     for (const m of src.matchAll(re)) {
@@ -31,12 +31,12 @@ test('every relative import in js/ resolves to an existing file (case-sensitive)
   }
 });
 
-test('index.html only references local assets by relative paths that exist', () => {
+test('index.html only references local assets by portable relative paths that exist', () => {
   const html = read('index.html');
   const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((r) => !r.startsWith('#') && !r.startsWith('http'));
   assert.ok(refs.length >= 3);
   for (const r of refs) {
-    assert.ok(!r.startsWith('/'), `${r} must be relative (GitHub Pages project site)`);
+    assert.ok(!r.startsWith('/'), `${r} must be relative for static hosting at any base path`);
     assert.ok(existsSync(join(ROOT, r)), `missing ${r}`);
   }
   assert.ok(!/https?:\/\/(?!github\.com)/.test(html.replace(/<meta[^>]*>/g, '')), 'no third-party hosts');
@@ -60,7 +60,6 @@ test('every el("id") lookup in JS has a matching id in index.html', () => {
     for (const m of src.matchAll(/\bel\(\s*['"]([\w-]+)['"]\s*\)/g)) if (!ids.has(m[1])) missing.push(`${relative(ROOT, file)}: ${m[1]}`);
     for (const m of src.matchAll(/getElementById\(\s*['"]([\w-]+)['"]\s*\)/g)) if (!ids.has(m[1])) missing.push(`${relative(ROOT, file)}: ${m[1]}`);
   }
-  // screens are looked up via template strings
   for (const s of ['title', 'realms', 'select', 'intro', 'codex', 'profile', 'howto', 'settings', 'results']) assert.ok(ids.has(`screen-${s}`), `screen-${s}`);
   assert.deepEqual(missing, []);
 });
@@ -77,15 +76,15 @@ test('every data-action used in markup/templates has a handler in main.js', () =
   for (const a of used) assert.ok(handlers.has(a), `no handler for data-action="${a}"`);
 });
 
-test('required documentation and deployment files exist', () => {
-  for (const f of ['README.md', 'docs/GAME_DESIGN.md', 'docs/TECHNICAL_ARCHITECTURE.md', 'docs/TEST_PLAN.md', 'docs/CHAMPION_ROSTER.md', '.github/workflows/pages.yml', '.nojekyll']) {
+test('required documentation and Render deployment files exist', () => {
+  for (const f of ['README.md', 'LICENSE', 'docs/GAME_DESIGN.md', 'docs/TECHNICAL_ARCHITECTURE.md', 'docs/TEST_PLAN.md', 'docs/CHAMPION_ROSTER.md', '.github/workflows/render-ci.yml', 'render.yaml']) {
     assert.ok(existsSync(join(ROOT, f)), `${f} missing`);
   }
-  const wf = read('.github/workflows/pages.yml');
+  const wf = read('.github/workflows/render-ci.yml');
   assert.match(wf, /npm test/, 'CI runs the test-suite');
-  assert.match(wf, /verify-live/, 'CI verifies the live site');
-  assert.match(wf, /actions\/deploy-pages/, 'optional Actions deployment kept');
-  assert.match(wf, /upload-pages-artifact/);
+  assert.match(wf, /verify-render/, 'CI verifies the Render deployment');
+  assert.match(wf, /legends-of-the-eternal-realm-qyhy\.onrender\.com/, 'CI targets the public Render site');
+  assert.doesNotMatch(wf, /deploy-pages|upload-pages-artifact|github\.io/, 'GitHub Pages is not a publishing destination');
   assert.ok(existsSync(join(ROOT, 'tests/tools/verify-live.mjs')));
 });
 
@@ -94,8 +93,8 @@ test('page zoom stays available in menus (accessibility); CSS and gesture guards
   assert.doesNotMatch(html, /user-scalable=no/);
   assert.match(read('js/main.js'), /gesturestart/);
   const css = read('css/style.css');
-  assert.match(css, /body\.playing[^{]*\{[^}]*user-select:\s*none/);
-  assert.match(css, /#touch-layer[^{]*\{[^}]*touch-action:\s*none/);
+  assert.match(css, /body\.playing[^\{]*\{[^}]*user-select:\s*none/);
+  assert.match(css, /#touch-layer[^\{]*\{[^}]*touch-action:\s*none/);
 });
 
 test('responsive layout: breakpoints for tablets, phones and short landscape screens, touch layout and safe areas', () => {
@@ -107,7 +106,6 @@ test('responsive layout: breakpoints for tablets, phones and short landscape scr
   assert.match(css, /env\(safe-area-inset-top/, 'notch / safe areas');
   assert.match(css, /\.realm-layout/, 'realm select layout');
   assert.match(css, /prefers-reduced-motion/);
-  // touch targets of at least 40px for the small buttons and 64px for ability buttons
   assert.match(css, /\.btn\.small \{[^}]*min-height: 40px/);
   assert.match(css, /body\.touch \.ab \{[^}]*width: 76px/);
   assert.match(read('index.html'), /viewport-fit=cover/);
