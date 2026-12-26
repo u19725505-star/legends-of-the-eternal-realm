@@ -1,0 +1,44 @@
+# Automated checks for the Render release.
+# Render is the only publishing destination. This workflow tests the source and
+# then crawls the live Render site after the test check has passed.
+name: Test and verify Render deployment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install test tooling (jsdom, dev-only; the game itself has no dependencies)
+        run: npm ci --no-audit --no-fund
+      - name: Syntax and import check
+        run: npm run check
+      - name: Run automated test suite
+        run: npm test
+
+  verify-render:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Crawl the live Render site
+        run: node tests/tools/verify-live.mjs "https://legends-of-the-eternal-realm-qyhy.onrender.com/" --expect 'screen-realms' --retries 30 --delay 20
