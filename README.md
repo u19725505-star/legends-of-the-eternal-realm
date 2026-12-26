@@ -1,4 +1,4 @@
-# Legends of the Eternal Realm
+# Legends of the Eternal Realm ⚔️
 
 **An original browser-based fantasy action-strategy game built with JetBrains Air and Junie.**
 
@@ -6,7 +6,7 @@ A player chooses a champion and joins two AI allies in a 3-v-3 battle against th
 
 ## Game screenshots and architecture
 
-These images are stored in this repository. The public raw-image URLs below can be embedded in Devpost's Project Story using standard Markdown image syntax.
+These six images are stored in this repository. The embeds below use repository-relative paths so GitHub can render them directly in this README. For Devpost, use the copy-ready story in [`docs/DEVPOST_PROJECT_STORY.md`](docs/DEVPOST_PROJECT_STORY.md), which uses public absolute image URLs.
 
 ### Architecture diagram
 
@@ -31,8 +31,6 @@ These images are stored in this repository. The public raw-image URLs below can 
 ### Arena gameplay
 
 ![Legends of the Eternal Realm arena gameplay](docs/images/IMG_3043.jpg)
-
-**Devpost tip:** paste the image Markdown itself into the Project Story editor, or upload the six original image files separately in Devpost's Image Gallery. A plain link to a GitHub `blob` page is not an image embed.
 
 ## Judge links
 
@@ -73,7 +71,7 @@ The standard match uses a six-minute game clock. The project does not currently 
 
 ## Judging criteria and implementation evidence
 
-The official rules give equal weight to these five criteria:
+The project is presented against the five judging criteria:
 
 | Criterion | Evidence in this project |
 | --- | --- |
@@ -81,7 +79,7 @@ The official rules give equal weight to these five criteria:
 | **Design** | A complete browser game experience: title screen, selection, tutorial, match HUD, pause, results, settings, local saves, and replay. |
 | **Potential impact** | A free, browser-accessible fan activity with a short-start path intended for event-booth play; no account or installation is needed. |
 | **Quality of the idea** | An original fantasy 3-v-3 objective game combining champion roles, AI teammates and opponents, and realm-specific mechanics. |
-| **Presentation** | The live demo and walkthrough above provide a direct route through the working game. The required public video should show this complete loop in under three minutes. |
+| **Presentation** | The live demo and walkthrough above provide a direct route through the working game. A concise public video should show the complete player loop. |
 
 ## AI-powered development workflow
 
@@ -105,7 +103,7 @@ The workflow treated agent output as proposed work to review and test, not as pr
 - **Game systems:** `js/game/` contains match, combat, ability, AI, arena, and realm logic.
 - **Data:** `js/data/` contains champion, realm, lore, tutorial, and progression definitions.
 - **UI and rendering:** `js/ui/` and `js/render/` provide the screens, HUD, procedural visuals, and effects.
-- **Hosting:** Render Static Site serves the built browser application. Gameplay and saves do not require a runtime game server.
+- **Hosting:** Render Static Site serves the browser application. Gameplay and saves do not require a runtime game server.
 
 ## Verification and limitations
 
@@ -135,7 +133,7 @@ Known limitations: this is a single-player game against AI, not online multiplay
 
 ## Devpost submission
 
-The complete, copy-ready Devpost Project Story (including all six image embeds and the architecture diagram) is maintained in [`docs/DEVPOST_PROJECT_STORY.md`](docs/DEVPOST_PROJECT_STORY.md). Use that file's contents in the existing Devpost project's **Project Story** field.
+The copy-ready Devpost Project Story, including all six image embeds and the architecture diagram, is maintained in [`docs/DEVPOST_PROJECT_STORY.md`](docs/DEVPOST_PROJECT_STORY.md). Use that file's contents in the existing Devpost project's **Project Story** field.
 
 ## Licence
 
