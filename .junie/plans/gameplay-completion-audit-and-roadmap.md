@@ -283,14 +283,14 @@ Champion win rates sit in the approved band and the AI uses all four abilities u
 - Add harness-based guard tests with loose bands; keep `tests/champions.test.mjs` green.
 - Check ability feedback events in `js/render/fx.js`.
 
-### * Step 4: Complete realm distinction and hazard-aware AI (C1-C3)
+### ✓ Step 4: Complete realm distinction and hazard-aware AI (C1-C3)
 Each realm measurably plays differently and the AI handles its hazards.
 
 - Add AI steering for brambles and currents in `js/game/ai.js` and consider Initiate-level hazard behaviour.
 - Tune Stormcrown, Dawnspire and other outliers in `js/data/realms.js` and `realm-mechanics.js`.
 - Add per-realm harness metrics and tests, including AI pathing per terrain type in `tests/realms.test.mjs`.
 
-###   Step 5: Team behaviour, feedback, audio and progression checks (D1, E1-E3, F1-F2)
+### * Step 5: Team behaviour, feedback, audio and progression checks (D1, E1-E3, F1-F2)
 Allies respond to the match state, every game event has feedback, and rewards are paced sensibly.
 
 - Make ally roles react to the player and Relic state without adding a new command system.

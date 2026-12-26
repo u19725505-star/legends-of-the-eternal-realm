@@ -448,7 +448,7 @@ function buildIntent(match, u, ai, dt) {
 }
 
 /** Steering: head for the goal, swerve around pillars, unstick when wedged. */
-function steer(match, u, ai, goal, dt) {
+export function steer(match, u, ai, goal, dt) {
   // stuck detection
   if (ai.lastPos === null) ai.lastPos = { x: u.x, y: u.y, t: match.time };
   if (match.time - ai.lastPos.t > 0.6) {
@@ -473,15 +473,25 @@ function steer(match, u, ai, goal, dt) {
     // pillars plus lava pools: both are routed around (cached on the arena)
     Object.defineProperty(arena, 'avoid', {
       enumerable: false,
-      value: [...arena.obstacles, ...arena.terrain.filter((t) => t.type === 'lava').map((t) => ({ x: t.x, y: t.y, r: t.r + 14, lava: true }))],
+      value: [
+        ...arena.obstacles,
+        ...arena.terrain.filter((t) => t.type === 'lava').map((t) => ({ x: t.x, y: t.y, r: t.r + 14, lava: true })),
+        ...arena.terrain.filter((t) => t.type === 'bramble').map((t) => ({ x: t.x, y: t.y, r: t.r, soft: true })),
+      ],
     });
   }
+  const hazardAware = ai.diff.id !== 'initiate';
   for (const o of arena.avoid) {
     if (o.lava && distSq(u.x, u.y, o.x, o.y) < (o.r + u.radius) ** 2) { // already in the lava: get out
       return normalize(u.x - o.x || 1, u.y - o.y);
     }
   }
   for (const o of arena.avoid) {
+    if (o.soft) {
+      // Brambles only slow: skip them on the easiest difficulty, when the goal or the unit is already inside, or when fleeing.
+      if (!hazardAware || ai.retreating) continue;
+      if (distSq(goal.x, goal.y, o.x, o.y) < o.r * o.r || distSq(u.x, u.y, o.x, o.y) < o.r * o.r) continue;
+    }
     const ox = o.x - u.x;
     const oy = o.y - u.y;
     const od = Math.hypot(ox, oy);
@@ -492,8 +502,49 @@ function steer(match, u, ai, goal, dt) {
     const px = -dir.y;
     const py = dir.x;
     const side = px * ox + py * oy >= 0 ? -1 : 1; // steer away from the pillar's side
-    const w = (1 - Math.max(0, gap) / look) * 2.2 * ahead;
+    const w = (1 - Math.max(0, gap) / look) * (o.soft ? 1.1 : 2.2) * ahead;
     dir = normalize(dir.x + px * side * w, dir.y + py * side * w);
   }
+  if (hazardAware && currentsOf(arena).length) dir = compensateCurrent(arena, u, dir);
   return dir;
+}
+
+function currentsOf(arena) {
+  if (!arena.currents) Object.defineProperty(arena, 'currents', { enumerable: false, value: arena.terrain.filter((t) => t.type === 'current') });
+  return arena.currents;
+}
+
+/** The drift a water current adds to a unit this frame (units per second), or null outside every current. */
+export function currentPush(arena, u) {
+  let px = 0;
+  let py = 0;
+  let hit = false;
+  for (const t of currentsOf(arena)) {
+    if (distSq(u.x, u.y, t.x, t.y) > (t.r + u.radius * 0.3) ** 2) continue;
+    const speed = t.speed || 100;
+    let vx = t.vx || 0;
+    let vy = t.vy || 0;
+    if (t.swirl) {
+      const rx = u.x - t.x;
+      const ry = u.y - t.y;
+      const d = Math.hypot(rx, ry) || 1;
+      vx = (-ry / d) * t.swirl;
+      vy = (rx / d) * t.swirl;
+    }
+    px += vx * speed;
+    py += vy * speed;
+    hit = true;
+  }
+  return hit ? { x: px, y: py } : null;
+}
+
+/** Steer against the drift so the unit still travels where it intends to go. */
+function compensateCurrent(arena, u, dir) {
+  const push = currentPush(arena, u);
+  if (!push || !(u.speed > 0)) return dir;
+  const x = dir.x - push.x / u.speed;
+  const y = dir.y - push.y / u.speed;
+  const len = Math.hypot(x, y);
+  if (len < 0.05) return dir;
+  return len > 1 ? { x: x / len, y: y / len } : { x, y };
 }
