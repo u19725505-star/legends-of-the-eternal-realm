@@ -21,7 +21,7 @@ Choose a champion, enter a realm, and fight alongside two AI allies to control t
 
 The game is free to play in a modern browser. No account, sign-in, purchase, game download, backend, or third-party runtime service is required. Progress is stored locally in the player's browser for this site.
 
-**Suggested first visit:** choose **Play**, select a realm, choose a champion and difficulty, then enter the match. The optional guided tutorial explains movement, the Relic, attacks, abilities, and the ultimate. The tutorial can be replayed from the title screen or Controls & Rules screen.
+**Fastest first visit:** choose **⚡ 2-Minute Quick Match** on the title screen. It starts immediately with the saved champion, realm, and difficulty. For the full experience, choose **Begin Awakening**, select a realm and champion, then enter the standard match. The optional guided tutorial explains movement, the Relic, attacks, abilities, and the ultimate. The tutorial can be replayed from the title screen or Controls & Rules screen.
 
 ## The game in one minute
 
@@ -31,7 +31,8 @@ The Eternal Core fractured into seven realms. Seven factions disagree about how 
 - You control one champion and fight with two AI allies against three AI opponents.
 - Stand in the central Relic circle while no enemy is inside to attune it.
 - If both teams occupy the circle, the objective is contested.
-- Reach 100% attunement to win. If the six-minute match clock expires first, the higher attunement wins; kills and then damage resolve a tie.
+- Reach 100% attunement to win. If the match clock expires first, the higher attunement wins; kills and then damage resolve a tie.
+- **2-Minute Quick Match:** a separate short-session ruleset with a 120-second clock and faster Relic attunement. It preserves the same 3-v-3 objective and is designed for event-booth turnover. The standard mode retains its six-minute clock.
 - Choose Initiate, Warrior, or Legend difficulty.
 
 Kills create openings; controlling the objective wins the match.
@@ -41,12 +42,13 @@ Kills create openings; controlling the objective wins the match.
 This route gives judges a clear end-to-end view of the product:
 
 1. **Launch:** open the live Render link. The title screen is the entry point; no account or setup is required.
-2. **Explore the worlds:** open realm selection and inspect the seven distinct arenas and their signature mechanics.
-3. **Choose a play style:** open champion selection, review a champion's role and abilities, and select a difficulty.
-4. **Learn the controls (optional):** start the guided tutorial to practise movement, locating and attuning the Relic, attacking, using an ability, and using the ultimate.
-5. **Play the match:** move, aim, attack, manage cooldowns, work with AI allies, contest the central objective, and respond to the selected realm's hazards.
-6. **See the outcome:** finish through Relic capture or the match timer and review the results, score, and progression rewards.
-7. **Replay:** return to the game flow and start another match. Match history, realm records, mastery, and achievements persist locally.
+2. **Fast booth route:** tap **⚡ 2-Minute Quick Match** to begin immediately with the saved champion, realm, and difficulty. Play the 120-second round, view the result, and choose Play Again for a clean reset.
+3. **Explore the worlds:** for the full experience, open realm selection and inspect the seven distinct arenas and their signature mechanics.
+4. **Choose a play style:** open champion selection, review a champion's role and abilities, and select a difficulty.
+5. **Learn the controls (optional):** start the guided tutorial to practise movement, locating and attuning the Relic, attacking, using an ability, and using the ultimate.
+6. **Play the standard match:** move, aim, attack, manage cooldowns, work with AI allies, contest the central objective, and respond to the selected realm's hazards.
+7. **See the outcome:** finish through Relic capture or the match timer and review the results, score, and progression rewards.
+8. **Replay:** return to the game flow and start another match. Match history, realm records, mastery, and achievements persist locally.
 
 ### Controls
 
@@ -113,8 +115,8 @@ The category brief asks for a fun, fast-paced game for Cloud9 and JetBrains even
 | Category 3 goal | What the project demonstrates |
 | --- | --- |
 | A fan-facing game | Original fantasy world, seven champions, seven arenas, and a clear team objective |
-| A complete playable loop | Start → select → match → victory/defeat → results → replay |
-| Immediate access | Public Render browser demo; no account, install, or game backend |
+| A complete playable loop | Start → select or one-tap quick play → match → victory/defeat → results → replay |
+| Immediate access | Public Render browser demo; no account, install, or game backend; one-tap Quick Match starts from the title screen |
 | Accessible input choices | Keyboard/mouse on desktop and touch controls on tablets and phones |
 | Replay and retention | Multiple champions, realms, difficulties, local progression, achievements, and match history |
 | Original presentation | Original names, lore, procedural artwork, UI, and synthesised sound; no Riot characters or copied assets |
@@ -122,7 +124,7 @@ The category brief asks for a fun, fast-paced game for Cloud9 and JetBrains even
 
 ### Honest booth-readiness notes
 
-The current release is a deeper arena game, not yet a purpose-built sub-three-minute booth build. Its standard match clock is **six minutes**, and matches can run close to that limit. The optional tutorial helps new players, but the experience is not yet reduced to a one-screen, no-instruction quick-play format. The game stores personal match history and realm records locally, but it does **not** currently provide a shared/local live event leaderboard.
+The release now includes a dedicated **2-Minute Quick Match** for booth sessions. It is available directly from the title screen, starts with the saved champion/realm/difficulty, keeps the same 3-v-3 Astral Relic objective, and uses a 120-second match clock with faster objective pacing. The full standard mode remains six minutes. A completed quick round can be replayed from the results screen. A pause or interruption can extend real-world session time, so the two-minute target refers to active match time. The game stores personal match history and realm records locally, but it does **not** currently provide a shared/local live event leaderboard.
 
 These distinctions matter: the category describes under-three-minute play as ideal and explicitly asks judges to consider booth turnover, reset behaviour, and sustained responsiveness. The current build demonstrates a complete replayable game loop, but a dedicated short-session booth mode and event leaderboard would strengthen its fit. Do not describe those features as implemented.
 
@@ -190,7 +192,7 @@ More detail: [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md).
 
 ## Quality checks and evidence
 
-- **137 automated tests** cover combat, champion abilities, AI, realm geometry and mechanics, Relic capture/contest/drain, match outcomes, respawn, progression, save migration/recovery, tutorial, static consistency, and simulated UI behaviour.
+- **140 automated tests** are intended to cover combat, champion abilities, AI, realm geometry and mechanics, Relic capture/contest/drain, match outcomes, respawn, progression, save migration/recovery, tutorial, static consistency, simulated UI behaviour, and quick-match rules.
 - **Headless Chromium:** a prior audited build passed 56/56 browser checks, including navigation, pause/resume, forfeit, a complete match, saved progress after reload, and phone/tablet viewport checks.
 - **Simulation:** AI-vs-AI match and balance tools exercise match completion, realm mechanics, and champion interactions. These are simulation results, not human balance results.
 - **Live deployment:** the public game is hosted on Render at the link above. The Render CI workflow crawls the live site's HTML, CSS, and JavaScript modules after tests pass.
@@ -213,7 +215,7 @@ Open http://localhost:8080. The game itself has no runtime package dependencies;
 ## Known limitations
 
 - Single-player only; no online multiplayer, player accounts, or network leaderboard.
-- Standard match clock is six minutes; a dedicated under-three-minute event mode is not implemented.
+- Standard matches retain a six-minute clock; Quick Match is a separate 120-second active-play format. Pauses and interruptions can extend elapsed wall-clock time.
 - No local live event leaderboard.
 - Balance evidence is AI-vs-AI simulation; broader human playtesting is still needed.
 - Very old browsers without ES modules or Canvas 2D are unsupported.
